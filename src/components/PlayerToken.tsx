@@ -35,8 +35,8 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
       {isActive && size !== 'xs' && (
         <div className="absolute -top-7 sm:-top-8 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none z-40 animate-bounce">
           <span 
-            className="px-1.5 py-0.2 rounded-full text-[7px] sm:text-[8px] font-black tracking-wider uppercase text-white shadow-[0_2px_8px_rgba(0,0,0,0.8)] border border-white/60 whitespace-nowrap flex items-center gap-1"
-            style={{ backgroundColor: player.color }}
+            className="px-1.5 py-0.2 rounded-full text-[7px] sm:text-[8px] font-black tracking-wider uppercase text-white bg-slate-950 shadow-[0_2px_8px_rgba(0,0,0,0.8)] border whitespace-nowrap flex items-center gap-1"
+            style={{ borderColor: player.color }}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
             <span>GILIRAN</span>
@@ -107,8 +107,8 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
 
         {/* Always-Visible Player Tag Badge (e.g., P1, P2) */}
         <span 
-          className="absolute -bottom-1 -right-1 text-[7px] sm:text-[8px] font-black font-mono text-white px-1 py-0 rounded-full border border-slate-950 shadow-md leading-tight pointer-events-none z-20"
-          style={{ backgroundColor: player.color }}
+          className="absolute -bottom-1 -right-1 text-[7px] sm:text-[8px] font-black font-mono text-white px-1 py-0 rounded-full border border-slate-950 shadow-md leading-tight pointer-events-none z-20 bg-slate-950"
+          style={{ outline: `1px solid ${player.color}` }}
           title={`Pemain: ${player.name} (${playerTag})`}
         >
           {playerTag}
@@ -136,8 +136,8 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
         {showTooltip && (
           <div className="absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 transform group-hover:translate-y-0 translate-y-1 z-50 whitespace-nowrap">
             <div
-              className="px-2.5 py-1 rounded-lg text-[10px] font-bold text-white shadow-2xl flex flex-col items-center gap-0.5 backdrop-blur-md border border-white/30"
-              style={{ backgroundColor: `${player.color}ee` }}
+              className="px-2.5 py-1 rounded-lg text-[10px] font-bold text-white shadow-2xl flex flex-col items-center gap-0.5 backdrop-blur-md border bg-slate-950"
+              style={{ borderColor: player.color }}
             >
               <div className="flex items-center gap-1">
                 <span>{player.avatar}</span>

@@ -58,11 +58,11 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
                 isActive
                   ? 'bg-amber-500/10 border-l-2 border-amber-400'
                   : 'hover:bg-slate-700/30'
-              } ${p.isBankrupt ? 'opacity-50' : ''}`}
+              }`}
             >
               <span
                 className={`w-4 text-center font-bold ${
-                  rank === 0 ? 'text-amber-400' : rank === 1 ? 'text-slate-300' : rank === 2 ? 'text-amber-700' : 'text-slate-400'
+                  rank === 0 ? 'text-amber-400' : rank === 1 ? 'text-slate-300' : rank === 2 ? 'text-amber-400' : 'text-slate-400'
                 }`}
               >
                 {p.isBankrupt ? <Skull size={10} className="text-red-500 mx-auto" /> : `#${rank + 1}`}
@@ -71,9 +71,10 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: p.color }}
               />
-              <span className={`flex-1 truncate font-medium ${isActive ? 'text-amber-200' : 'text-slate-200'}`}>
+              <span className={`flex-1 truncate font-medium ${p.isBankrupt ? 'text-slate-400 line-through' : isActive ? 'text-amber-200' : 'text-slate-200'}`}>
                 {p.name}
               </span>
+              {p.isBankrupt && <span className="text-[9px] font-bold uppercase text-rose-300">Bangkrut</span>}
               <span className="text-slate-400 tabular-nums">{formatRupiahShort(p.cash)}</span>
             </li>
           );

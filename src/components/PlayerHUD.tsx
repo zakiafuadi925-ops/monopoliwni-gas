@@ -94,15 +94,15 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
       <div className={`flex flex-wrap items-center justify-between gap-2 ${compact ? 'mb-2 pb-2' : 'mb-3 pb-2.5'} border-b border-slate-800/90`}>
         <div className="flex items-center gap-2">
           <span 
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.8 rounded-full text-[10px] font-black uppercase text-white shadow-md border"
-            style={{ backgroundColor: player.color, borderColor: `${player.color}ee` }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.8 rounded-full text-[10px] font-black uppercase text-white bg-slate-950 shadow-md border"
+            style={{ borderColor: player.color }}
           >
             <span className="w-2 h-2 rounded-full bg-white animate-ping shrink-0" />
             <span>GILIRAN AKTIF</span>
           </span>
           <span 
-            className="text-[10px] font-mono font-black px-2 py-0.5 rounded-full border shadow-sm text-white"
-            style={{ backgroundColor: `${player.color}40`, borderColor: player.color }}
+            className="text-[10px] font-mono font-black px-2 py-0.5 rounded-full border shadow-sm text-white bg-slate-950"
+            style={{ borderColor: player.color }}
           >
             {player.id.startsWith('player_') ? `P${player.id.replace('player_', '')}` : 'P'}
           </span>
@@ -131,8 +131,8 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
           >
             {player.avatar}
             <span 
-              className="absolute -bottom-1 -right-1 text-[8px] font-black font-mono text-white px-1.5 py-0 rounded-full border border-slate-950 shadow-md leading-tight"
-              style={{ backgroundColor: player.color }}
+              className="absolute -bottom-1 -right-1 text-[8px] font-black font-mono text-white px-1.5 py-0 rounded-full border border-slate-950 shadow-md leading-tight bg-slate-950"
+              style={{ outline: `1px solid ${player.color}` }}
             >
               {player.id.startsWith('player_') ? `P${player.id.replace('player_', '')}` : 'P'}
             </span>
@@ -143,8 +143,8 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
                 {player.name}
               </h3>
               <span 
-                className="text-[10px] font-bold px-2 py-0.5 rounded-full border max-w-full truncate"
-                style={{ backgroundColor: `${player.color}30`, borderColor: `${player.color}60`, color: player.color }}
+                className="text-[10px] font-bold px-2 py-0.5 rounded-full border max-w-full truncate text-white bg-slate-950"
+                style={{ borderColor: player.color }}
               >
                 {player.title}
               </span>
@@ -160,7 +160,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
                   <span className="font-mono font-black text-rose-400">
                     KPK {player.kpkSuspicionLevel}%
                   </span>
-                  <span className="text-[9px] font-mono text-rose-300 font-extrabold uppercase animate-pulse">
+                  <span className="text-[9px] font-mono text-rose-200 font-extrabold uppercase animate-pulse">
                     [OTT]
                   </span>
                 </div>

@@ -151,7 +151,6 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
         onKeyDown={e => { if (interactive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenInfo(e); } }}
         role={interactive ? 'button' : undefined}
         tabIndex={interactive ? 0 : undefined}
-        aria-label={interactive ? `Buka rincian radar KPK ${player.name}` : undefined}
         className={`
           group relative select-none transition-all
           ${variant === 'hud' 
@@ -224,8 +223,7 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
 
         {/* Radar Progress Bar with Tier Markers */}
         <div className="relative w-full h-1.5 sm:h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
-            className={`h-full transition-all duration-500 ${
+          <div className={`h-full transition-all duration-500 ${
               status.isCritical 
                 ? 'bg-gradient-to-r from-rose-600 via-rose-500 to-red-400' 
                 : player.kpkSuspicionLevel > 50 
@@ -262,7 +260,7 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setShowInfo(false)}
         >
-          <div 
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
             className="max-w-md w-full bg-slate-900 border-2 border-rose-500/70 rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
             onClick={e => e.stopPropagation()}
           >
@@ -501,7 +499,6 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
         onKeyDown={e => { if (interactive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenInfo(e); } }}
         role={interactive ? 'button' : undefined}
         tabIndex={interactive ? 0 : undefined}
-        aria-label={interactive ? `Buka rincian stres ${player.name}` : undefined}
         className={`
           group relative select-none transition-all
           ${variant === 'hud'
@@ -532,8 +529,7 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
 
         {/* Progress Bar with 80% and 100% Notches */}
         <div className="relative w-full h-1.5 sm:h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
-            className={`h-full transition-all duration-500 ${
+          <div className={`h-full transition-all duration-500 ${
               status.isCritical 
                 ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600 animate-pulse' 
                 : player.stress >= 60 
@@ -570,7 +566,7 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setShowInfo(false)}
         >
-          <div 
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
             className="max-w-md w-full bg-slate-900 border-2 border-rose-500/70 rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
             onClick={e => e.stopPropagation()}
           >
@@ -738,7 +734,6 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
         onKeyDown={e => { if (interactive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenInfo(e); } }}
         role={interactive ? 'button' : undefined}
         tabIndex={interactive ? 0 : undefined}
-        aria-label={interactive ? `Buka rincian politik ${player.name}` : undefined}
         className={`
           group relative select-none transition-all
           ${variant === 'hud'
@@ -771,8 +766,7 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
 
         {/* Progress Bar with Legislative Quorum Markers */}
         <div className="relative w-full h-1.5 sm:h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
-            className="h-full bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400 transition-all duration-500"
+          <div className="h-full bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400 transition-all duration-500"
             style={{ width: `${Math.min(100, Math.max(4, player.politicalInfluence))}%` }}
           />
 
@@ -806,7 +800,7 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setShowInfo(false)}
         >
-          <div 
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
             className="max-w-md w-full bg-slate-900 border-2 border-amber-500/70 rounded-2xl p-5 shadow-2xl space-y-4 text-slate-100"
             onClick={e => e.stopPropagation()}
           >

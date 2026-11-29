@@ -287,6 +287,7 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
                       <select
                         value={pCfg.archetypeId}
                         onChange={e => updateConfig(idx, { archetypeId: e.target.value })}
+                        aria-label={`Pilih karakter pemain ${idx + 1}`}
                         className="min-h-[40px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400 flex-1 min-w-[180px] max-w-full"
                       >
                         {CHARACTER_ARCHETYPES.map(arch => (

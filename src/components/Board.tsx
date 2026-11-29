@@ -278,8 +278,8 @@ export const Board: React.FC<BoardProps> = ({
                 {/* Active Player Standing Marker Banner */}
                 {isCurrentActivePlayerHere && activePlayer && (
                   <div 
-                    className="absolute top-0 inset-x-0 py-0.5 text-center text-[7px] sm:text-[8px] font-black tracking-wider uppercase text-white shadow-md z-30 flex items-center justify-center gap-1 animate-pulse"
-                    style={{ backgroundColor: activePlayer.color }}
+                    className="absolute top-0 inset-x-0 py-0.5 text-center text-[7px] sm:text-[8px] font-black tracking-wider uppercase text-white bg-slate-950 border-b-2 shadow-md z-30 flex items-center justify-center gap-1 animate-pulse"
+                    style={{ borderColor: activePlayer.color }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0" />
                     <span className="truncate">📍 {activePlayer.name}</span>
@@ -302,7 +302,7 @@ export const Board: React.FC<BoardProps> = ({
                   {owner && (
                     <div 
                       className="flex items-center px-0.5 sm:px-1 py-0 rounded text-[7px] sm:text-[9px] font-bold shadow-sm"
-                      style={{ backgroundColor: owner.color, color: '#fff' }}
+                      style={{ backgroundColor: '#020617', color: '#fff', border: `1px solid ${owner.color}` }}
                       title={`Surat Tanah Milik: ${owner.name}`}
                     >
                       <span>L{tile.level || 1}</span>
@@ -549,7 +549,7 @@ export const Board: React.FC<BoardProps> = ({
                       `}
                     >
                       <div>
-                        <span className="text-[8px] sm:text-[9px] font-mono text-slate-400 block font-bold">
+                        <span className="text-[8px] sm:text-[9px] font-mono text-white block font-bold">
                           #{cTile.id}
                         </span>
                         <p className="text-[8px] sm:text-[11px] font-bold line-clamp-1 mt-0.5">
@@ -657,7 +657,7 @@ export const Board: React.FC<BoardProps> = ({
                             {owner ? (
                               <span 
                                 className="text-[9px] font-bold px-1 rounded shadow-sm"
-                                style={{ backgroundColor: owner.color, color: '#fff' }}
+                                style={{ backgroundColor: '#020617', color: '#fff', border: `1px solid ${owner.color}` }}
                                 title={`Milik: ${owner.name}`}
                               >
                                 L{tile.level || 1}
