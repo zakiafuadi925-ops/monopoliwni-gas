@@ -72,6 +72,9 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
     activePlayer.cash >= adjustedUpgrade;
 
   const canEndTurn = hasRolled && !isBusy && !isOnlineTurnLocked;
+  const isOpenPropertyOpportunity = hasRolled &&
+    currentLandingTile.actionType === 'PROPERTY' &&
+    !currentLandingTile.ownerId;
   const canRoll = !hasRolled && !isBusy && !isOnlineTurnLocked && !activePlayer.inJail;
   const canPayJail =
     !hasRolled && !isBusy && !isOnlineTurnLocked && activePlayer.inJail;
@@ -182,9 +185,10 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
           {canEndTurn && (
             <button
               onClick={onEndTurn}
+              title={isOpenPropertyOpportunity ? 'Lewati kesempatan membeli properti ini dan akhiri giliran' : 'Akhiri giliran'}
               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
             >
-              <ArrowRight size={15} /> Akhiri
+              <ArrowRight size={15} /> {isOpenPropertyOpportunity ? 'Lewati' : 'Akhiri'}
             </button>
           )}
 

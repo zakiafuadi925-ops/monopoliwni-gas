@@ -2,6 +2,8 @@
 
 Dokumen ini mencatat dua jalur kerja yang berbeda: modularisasi teknis dan pengembangan gameplay. Status fitur gameplay di bagian bawah adalah usulan yang belum dikerjakan kecuali ditandai selesai. Perbarui statusnya saat implementasi benar-benar masuk.
 
+Rencana khusus antarmuka lintas perangkat: [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
+
 ## Jalur A — Modularisasi Kode
 
 Bagian ini menjadi panduan bertahap untuk memecah [src/App.tsx](src/App.tsx) (~3.383 baris saat roadmap ini disusun) menjadi modul-modul yang lebih kecil, terfokus, dan mudah diuji tanpa mematahkan alur permainan.
@@ -129,15 +131,15 @@ Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk mere
 
 ### Prioritas 2 — Pilihan Strategis di Petak
 
-**Status: Diusulkan**
+**Status: Sedang dikerjakan — pilihan beli/lewati sudah ada; kejelasan UI ditingkatkan.**
 
-Tambahkan pilihan tindakan ketika mendarat pada properti netral: beli, lewati, atau (bila memenuhi syarat) ajukan penawaran/ambil opsi pembiayaan. Fokus awalnya pada kejelasan konsekuensi dan keputusan penggunaan kas, bukan menambah banyak jalur papan.
+Saat mendarat pada properti netral, pemain sudah dapat membeli atau mengakhiri giliran untuk melewatinya. Tombol akhiri giliran kini menyebut "Lewati Properti" di desktop dan "Lewati" di mobile pada situasi tersebut. Opsi pembiayaan/penawaran dan percabangan rute masih menjadi pekerjaan lanjutan, bukan bagian dari perubahan ini.
 
 Setelah itu, uji satu percabangan rute berbiaya: rute langsung yang mahal dibanding rute biasa yang lebih panjang atau berisiko. Jangan menambahkan percabangan sebelum pemain dapat melihat tujuan, biaya, dan konsekuensinya sebelum memilih.
 
 **Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
 
-**Selesai jika:** biaya dan hasil pilihan ditampilkan sebelum konfirmasi; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log.
+**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log. Tahap ini belum selesai sampai percabangan rute atau opsi tindakan tambahan diputuskan dan diprototipekan.
 
 ### Prioritas 3 — Negosiasi Aset Antarpemain
 

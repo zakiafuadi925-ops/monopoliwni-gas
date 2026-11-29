@@ -76,6 +76,10 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
     (currentTile.level || 1) < 3 && 
     player.cash >= adjustedUpgrade;
 
+  const isOpenPropertyOpportunity = hasRolled &&
+    currentTile.actionType === 'PROPERTY' &&
+    !currentTile.ownerId;
+
   const isStressCritical = player.stress >= 80;
 
   return (
@@ -294,7 +298,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
               }
             `}
           >
-            <span>{player.isAi ? `Giliran ${player.name}...` : 'Akhiri Giliran'}</span>
+            <span>{player.isAi ? `Giliran ${player.name}...` : isOpenPropertyOpportunity ? 'Lewati Properti' : 'Akhiri Giliran'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

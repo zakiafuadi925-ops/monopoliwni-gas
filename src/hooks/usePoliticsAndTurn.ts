@@ -284,6 +284,15 @@ export function usePoliticsAndTurn({
 
     checkStressThreshold(activePlayer);
 
+    const landingTile = perimeterTiles.find(tile => tile.id === activePlayer.position);
+    if (landingTile?.actionType === 'PROPERTY' && !landingTile.ownerId) {
+      addLog(
+        `${activePlayer.name} melewati kesempatan membeli ${landingTile.shortName || landingTile.name}. Properti tetap tersedia bagi pemain lain.`,
+        'INFO',
+        activePlayer.id,
+      );
+    }
+
     const contract = getPublicContract(cycleRound);
     if (
       !publicContractClaims.includes(activePlayer.id) &&

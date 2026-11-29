@@ -1,0 +1,108 @@
+# Roadmap UI/UX — Monopoli WNI Simulator
+
+Dokumen ini merencanakan penyempurnaan antarmuka untuk desktop, tablet, dan mobile dalam satu sistem responsif. Istilah desktop mencakup penggunaan PC/laptop; keduanya tidak membutuhkan roadmap terpisah.
+
+Roadmap ini berfokus pada hierarki informasi, pemanfaatan ruang, keterbacaan, dan kemudahan aksi. Perubahan mekanik permainan dicatat di [ROADMAP.md](ROADMAP.md), sedangkan aturan permainan ada di [GAME_DESIGN.md](GAME_DESIGN.md).
+
+## Prinsip UI/UX
+
+- **Papan tetap menjadi pusat permainan.** Panel pendukung tidak boleh mengalahkan ruang papan atau menutupi bidak dan petak penting.
+- **Aksi giliran mudah ditemukan.** Lempar dadu, beli/lewati properti, bayar kewajiban, dan akhiri giliran harus jelas serta mudah dijangkau.
+- **Informasi padat, bukan bertumpuk.** Ringkasan cukup tampil di layar utama; detail panjang dibuka saat dibutuhkan.
+- **Satu sistem untuk semua ukuran layar.** Komponen dan istilah konsisten, dengan susunan yang menyesuaikan lebar layar.
+- **Keterbacaan dan aksesibilitas.** Teks, kontras, fokus keyboard, label kontrol, dan area sentuh tetap layak pada berbagai perangkat.
+
+## Kondisi saat ini
+
+Berikut fondasi yang sudah tersedia di komponen aktif. Status ini mencatat keberadaan implementasi, bukan hasil audit visual lengkap di seluruh ukuran layar.
+
+- **Desktop:** area permainan memakai papan pada kolom utama, indikator makro di atas, HUD giliran dan panel sekunder di sidebar.
+- **Mobile:** `MobileGameWorkspace` memisahkan papan, HUD, klasemen, dan ekonomi ke tab; `MobileActionDock` menempatkan aksi utama dekat jempol.
+- **Log:** papan menampilkan beberapa log terbaru dan `GameLogsModal` menyediakan riwayat yang lebih lengkap.
+- **Komponen informasi:** tersedia banner notifikasi, indikator makro, radar KPK, klasemen, serta panel/modal untuk detail.
+
+Referensi implementasi: `src/components/GameContent.tsx`, `src/components/MobileGameWorkspace.tsx`, `src/components/MobileActionDock.tsx`, `src/components/Board.tsx`, dan `src/components/GameLogsModal.tsx`.
+
+## Prioritas pengerjaan
+
+### 1. Rapikan hierarki desktop dan cegah panel menumpuk
+
+**Status: Selesai untuk viewport sasaran awal.**
+
+Tinjau ulang komposisi layar desktop pada ukuran 1280×720, 1440×900, dan 1920×1080. Jaga papan sebagai area terbesar; kelompokkan informasi sekunder di sidebar dengan tinggi yang terkendali. Pastikan HUD giliran, panel radar/klasemen, indikator makro, notifikasi, dan log tidak memaksa pengguna menggulir tanpa kebutuhan.
+
+Untuk log, pertahankan ringkasan beberapa kejadian terbaru di layar utama dan pindahkan penelusuran panjang ke modal log. Cegah beberapa daftar log atau panel aktivitas tampil sekaligus dengan isi yang sama.
+
+**Perubahan dan hasil inspeksi:**
+
+- Panel kontrak dipindahkan ke tab sidebar desktop agar tidak menambah satu baris panel di atas papan. Di mobile, kontrak tetap tersedia di area kerja utama.
+- Grafik intelijen pada sidebar memakai mode ringkas: kontrol metrik dan rincian pemain tampil saat grafik diperbesar. Grafik tetap dapat diperluas untuk analisis lengkap.
+- Papan menyesuaikan tinggi viewport pendek: batas ukurannya turun pada desktop dengan tinggi layar maksimal 760 piksel.
+- Pada 1280×720, 1440×900, dan 1920×1080, dokumen mengisi tinggi viewport tanpa scroll vertikal maupun horizontal. `Warta Papan` tetap menjadi ringkasan log di papan; riwayat penuh tersedia melalui modal.
+
+**Kriteria selesai:**
+
+- Papan dan aksi giliran terlihat tanpa tumpang-tindih pada tiga resolusi sasaran.
+- Sidebar tidak memotong konten penting; panel sekunder dapat diganti atau dibuka saat diperlukan.
+- Ringkasan log tidak menggandakan riwayat penuh.
+- Tidak ada scrollbar horizontal pada viewport sasaran.
+
+### 2. Selesaikan alur satu layar mobile
+
+**Status: Fondasi tersedia; perlu playtest dan penyesuaian.**
+
+Uji tab papan, HUD, klasemen, dan ekonomi bersama dock aksi tetap. Periksa apakah dock menutupi konten, apakah informasi status yang dibutuhkan pemain tersedia pada tab yang tepat, serta apakah perpindahan tab mempertahankan konteks giliran.
+
+Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset`). Jangan memaksakan seluruh informasi muat tanpa scroll jika akibatnya teks atau kontrol menjadi terlalu kecil; informasi sekunder dapat berada di tab atau panel gulir.
+
+**Kriteria selesai:**
+
+- Pada lebar 360, 390, dan 430 piksel, tombol utama tidak tertutup dock atau area sistem.
+- Kontrol sentuh memiliki area tekan yang memadai dan labelnya tidak terpotong.
+- Papan tetap dapat dibaca dan digerakkan tanpa scroll horizontal halaman.
+- Modal panjang dapat digulir dan tetap menyediakan cara menutup yang jelas.
+
+### 3. Buat respons tablet konsisten
+
+**Status: Belum ditinjau secara khusus.**
+
+Periksa breakpoint di rentang sekitar 768–1100 piksel. Tentukan kapan layout beralih dari workspace mobile ke layout desktop. Hindari keadaan peralihan dengan papan terlalu kecil, sidebar terlalu sempit, atau aksi yang berpindah mendadak.
+
+**Kriteria selesai:**
+
+- Peralihan tab, dock, papan, dan sidebar terasa konsisten pada orientasi potret maupun lanskap.
+- Tidak ada elemen yang terjepit pada lebar breakpoint.
+- Perubahan orientasi tidak menghilangkan status permainan atau aksi yang sedang berlangsung.
+
+### 4. Samakan pola komponen dan aksesibilitas
+
+**Status: Belum diaudit menyeluruh.**
+
+Rapikan pola judul panel, badge status, tombol utama/sekunder, jarak, dan pesan kosong. Pastikan kontrol interaktif memiliki label yang jelas, urutan fokus masuk akal, fokus keyboard terlihat, dan status tidak disampaikan lewat warna saja.
+
+**Kriteria selesai:**
+
+- Semua tombol ikon memiliki nama aksesibel atau tooltip yang membantu.
+- Modal mengelola fokus dan dapat ditutup dengan pola yang konsisten.
+- Teks penting terbaca dengan kontras memadai di tema gelap.
+- Status aktif, terkunci, berhasil, dan berbahaya memiliki penanda teks selain warna.
+
+### 5. Verifikasi visual sebelum menutup pekerjaan
+
+**Status: Berlaku untuk setiap tahap UI.**
+
+Untuk perubahan layout, verifikasi setidaknya satu ukuran desktop, satu tablet, dan satu mobile. Tinjau keadaan normal dan keadaan padat: notifikasi tampil, log bertambah, modal terbuka, giliran AI, krisis pembayaran, serta nama atau nilai panjang.
+
+Catat resolusi, keadaan permainan, temuan, dan perubahan yang dilakukan. Pastikan pembaruan UI tidak mengubah perhitungan aturan permainan.
+
+## Urutan kerja
+
+1. Audit ulang komposisi desktop dan log yang tampak bertumpuk.
+2. Perbaiki hierarki desktop serta kepadatan panel tanpa mengubah mekanik.
+3. Uji dock dan tab pada mobile dengan area aman perangkat.
+4. Atur breakpoint tablet berdasarkan hasil inspeksi nyata.
+5. Audit konsistensi kontrol, aksesibilitas, dan tampilan modal.
+
+## Catatan status
+
+Perbarui status setiap tahap setelah implementasi dan pemeriksaan visual benar-benar dilakukan. Jangan tandai selesai hanya karena komponen sudah tersedia di kode; hasilnya harus diperiksa pada ukuran layar dan keadaan permainan yang disebutkan di atas.

@@ -476,7 +476,8 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
         </button>
       </div>
 
-      {/* Metric Mode Switcher Tabs */}
+      {/* Detail controls stay available when the compact chart is expanded. */}
+      {(!compact || isExpanded) && <>
       <div className="flex items-center justify-between gap-1 mb-2 bg-slate-900/80 p-1 rounded-xl border border-slate-800 text-[10px] font-mono font-bold">
         <button
           onClick={() => setMetricMode('SUSPICION')}
@@ -550,6 +551,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
           );
         })}
       </div>
+      </>}
 
       {/* D3 SVG Canvas Area */}
       <div className="relative w-full rounded-xl bg-slate-950 border border-slate-800/80 overflow-hidden shadow-inner">
@@ -584,7 +586,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
       </div>
 
       {/* Interactive Tooltip & Live Point Details Bar */}
-      {activeDetailPoint && (
+      {activeDetailPoint && (!compact || isExpanded) && (
         <div className="mt-2 p-2 bg-slate-900/95 border border-slate-800 rounded-xl space-y-1.5 text-xs">
           <div className="flex items-center justify-between pb-1 border-b border-slate-800 text-[10px] font-mono">
             <span className="text-amber-400 font-bold flex items-center gap-1">

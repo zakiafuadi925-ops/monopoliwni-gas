@@ -77,7 +77,7 @@ export function GameContent() {
   const [showQuickGuide, setShowQuickGuide] = useState<boolean>(() => route.path === '/panduan');
   const [showTradeModal, setShowTradeModal] = useState<boolean>(() => route.path === '/dagang');
   const [gameSpeed, setGameSpeed] = useState<1 | 2 | 4>(1);
-  const [desktopSidebarTab, setDesktopSidebarTab] = useState<'INTELIJEN' | 'KLASEMEN'>('INTELIJEN');
+  const [desktopSidebarTab, setDesktopSidebarTab] = useState<'INTELIJEN' | 'KLASEMEN' | 'KONTRAK'>('INTELIJEN');
   const [mobileTab, setMobileTab] = useState<MobileTab>('BOARD');
   const pace = (ms: number) => Math.max(120, Math.round(ms / gameSpeed));
 
@@ -523,13 +523,15 @@ export function GameContent() {
           isGameOver={isGameOver}
         />
 
-        <PublicContractCard
-          contract={getPublicContract(cycleRound)}
-          players={players}
-          tiles={perimeterTiles}
-          claimedPlayerIds={publicContractClaims}
-          visible={!isSetupOpen && !isGameOver}
-        />
+        <div className="lg:hidden">
+          <PublicContractCard
+            contract={getPublicContract(cycleRound)}
+            players={players}
+            tiles={perimeterTiles}
+            claimedPlayerIds={publicContractClaims}
+            visible={!isSetupOpen && !isGameOver}
+          />
+        </div>
 
         {/* Mobile App Single-Screen Tabbed Workspace (zero-scroll on mobile) */}
         <MobileGameWorkspace
@@ -579,7 +581,7 @@ export function GameContent() {
           <div className="grid grid-cols-12 gap-3 items-start">
             {/* Monopoly Board Viewport (isolated stacking context so internal z-index never bleeds over header/dock) */}
             <div className="col-span-8 flex flex-col items-center justify-center isolate relative z-0">
-              <div className="w-full" style={{ maxWidth: 'min(100%, 70dvh)' }}>
+              <div className="desktop-board-viewport w-full">
               <Board
                 perimeterTiles={perimeterTiles}
                 corruptionTiles={corruptionTiles}
@@ -622,7 +624,7 @@ export function GameContent() {
                 <div
                   role="tablist"
                   aria-label="Panel informasi permainan"
-                  className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1"
+                  className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1"
                 >
                   <button
                     type="button"
@@ -632,7 +634,7 @@ export function GameContent() {
                     className={`flex min-h-9 items-center justify-center gap-2 rounded-lg px-2 text-xs font-bold transition-colors ${desktopSidebarTab === 'INTELIJEN' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'}`}
                   >
                     <ShieldAlert className="h-3.5 w-3.5" />
-                    Radar KPK
+                    Intelijen
                   </button>
                   <button
                     type="button"
@@ -644,6 +646,15 @@ export function GameContent() {
                     <Trophy className="h-3.5 w-3.5" />
                     Klasemen
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={desktopSidebarTab === 'KONTRAK'}
+                    onClick={() => setDesktopSidebarTab('KONTRAK')}
+                    className={`flex min-h-9 items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-bold transition-colors ${desktopSidebarTab === 'KONTRAK' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'}`}
+                  >
+                    Kontrak
+                  </button>
                 </div>
 
                 {desktopSidebarTab === 'INTELIJEN' ? (
@@ -652,11 +663,11 @@ export function GameContent() {
                       players={players}
                       history={corruptionHistory}
                       currentRound={cycleRound}
-                      height={110}
+                      height={70}
                       compact
                     />
                   </div>
-                ) : (
+                ) : desktopSidebarTab === 'KLASEMEN' ? (
                   <div role="tabpanel" aria-label="Klasemen">
                     <LiveStandingsCard
                       players={players}
@@ -666,6 +677,16 @@ export function GameContent() {
                       showActivity={false}
                       onOpenStats={() => navigate('/statistik')}
                       onOpenLogs={() => navigate('/log')}
+                    />
+                  </div>
+                ) : (
+                  <div role="tabpanel" aria-label="Kontrak publik">
+                    <PublicContractCard
+                      contract={getPublicContract(cycleRound)}
+                      players={players}
+                      tiles={perimeterTiles}
+                      claimedPlayerIds={publicContractClaims}
+                      visible={!isSetupOpen && !isGameOver}
                     />
                   </div>
                 )}
