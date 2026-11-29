@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { soundManager } from '../utils/sound';
 import { PoliticalInfluenceGauge, getPoliticalCloutInfo } from './VitalIndicators';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 export interface ParliamentModalProps {
   player: Player;
@@ -36,6 +37,7 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
   onVetoLaw,
   onClose
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, onClose);
   const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'ALL' | 'COALITION' | 'REGULAR'>('ALL');
 
@@ -210,13 +212,13 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="max-w-2xl w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 flex flex-col max-h-[92vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="parliament-modal-title" tabIndex={-1} className="max-w-2xl w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-slate-950 px-5 py-3.5 flex items-center justify-between shrink-0 shadow-md">
           <div className="flex items-center gap-2.5">
             <Crown className="w-5 h-5 text-slate-950" />
             <div>
-              <h3 className="font-extrabold text-sm sm:text-base uppercase tracking-wide">
+              <h3 id="parliament-modal-title" className="font-extrabold text-sm sm:text-base uppercase tracking-wide">
                 GEDUNG DPR RI SENAYAN: SIDANG PARIPURNA
               </h3>
               <span className="text-[11px] font-medium text-amber-950 block">
@@ -228,6 +230,8 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
             onClick={onClose}
             className="p-1 rounded-lg hover:bg-amber-700/40 text-slate-950 transition-colors cursor-pointer"
             title="Tutup Sidang"
+            aria-label="Tutup Sidang"
+            data-modal-initial-focus
           >
             <X className="w-5 h-5" />
           </button>

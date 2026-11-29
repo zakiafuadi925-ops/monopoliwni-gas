@@ -10,6 +10,7 @@ import {
   deleteCloudSave,
   listCloudSaves
 } from '../engine/cloudApi';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface SetupGameModalProps {
   onStartGame: (players: Player[], gameMode: GameMode) => void;
@@ -37,6 +38,7 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
   onResumeCloudGame,
   onOpenOnlineLobby
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, onClose ?? (() => undefined), Boolean(onClose));
   const [numPlayers, setNumPlayers] = useState<number>(3);
   const [gameMode, setGameMode] = useState<GameMode>('SURVIVAL');
   const [cloudOnline, setCloudOnline] = useState<boolean>(false);
@@ -123,12 +125,14 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md">
-      <div className="relative max-w-2xl w-full bg-slate-900 border-2 border-amber-500/80 rounded-2xl shadow-2xl overflow-hidden text-slate-100 my-auto max-h-[95vh] flex flex-col">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="setup-game-title" tabIndex={-1} className="relative max-w-2xl w-full bg-slate-900 border-2 border-amber-500/80 rounded-2xl shadow-2xl overflow-hidden text-slate-100 my-auto max-h-[95vh] flex flex-col">
         {onClose && (
           <button
             onClick={onClose}
             className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-950/80 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 flex items-center justify-center cursor-pointer transition-colors"
             title="Tutup / Kembali ke permainan"
+            aria-label="Tutup pengaturan permainan"
+            data-modal-initial-focus
           >
             ✕
           </button>
@@ -145,7 +149,7 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
             <span className="text-[10px] sm:text-[11px] uppercase font-bold text-amber-400 tracking-wider">
               Mode Multiplayer & Persaingan Politik
             </span>
-            <h1 className="text-lg sm:text-2xl font-black text-white leading-tight">
+            <h1 id="setup-game-title" className="text-lg sm:text-2xl font-black text-white leading-tight">
               MONOPOLI WNI: SURVIVAL & RUTE KORUPSI
             </h1>
           </div>

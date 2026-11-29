@@ -4,6 +4,7 @@ import { ShieldAlert, ArrowRight, Dices, AlertOctagon, Scale, Landmark, Lock, Ga
 import { soundManager } from '../utils/sound';
 import { formatRupiah } from '../utils/format';
 import { CorruptionRadarScan } from './CorruptionRadarScan';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface CorruptionGateModalProps {
   player: Player;
@@ -18,9 +19,10 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
   onStayOnNormalPath,
   crestImage
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="max-w-md w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="corruption-gate-title" tabIndex={-1} className="max-w-md w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto">
         <div className="relative h-24 bg-slate-950 flex items-center justify-center border-b border-amber-500/40 overflow-hidden">
           <img
             src={crestImage}
@@ -36,7 +38,7 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
             <span className="text-[11px] font-mono text-amber-400 uppercase tracking-widest font-bold">
               PORTAL JALUR TIKUS ORDAL
             </span>
-            <h3 className="text-lg font-extrabold text-white mt-1">
+            <h3 id="corruption-gate-title" className="text-lg font-extrabold text-white mt-1">
               Masuk Rute Korupsi & Proyek Siluman?
             </h3>
             <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
@@ -75,6 +77,7 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
                 soundManager.playClick();
                 onStayOnNormalPath();
               }}
+              data-modal-initial-focus
               className="min-h-[44px] py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-colors border border-slate-700 flex items-center justify-center cursor-pointer active:scale-95"
             >
               Jalur Rakyat (Aman)
@@ -106,6 +109,7 @@ export const CorruptionAuditModal: React.FC<CorruptionAuditModalProps> = ({
   player,
   onAuditResolve
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
   const [rolling, setRolling] = useState(false);
   const [rolledNumber, setRolledNumber] = useState<number | null>(null);
 
@@ -153,7 +157,7 @@ export const CorruptionAuditModal: React.FC<CorruptionAuditModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/92 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="max-w-md w-full bg-slate-900 border-2 border-rose-600 rounded-2xl shadow-2xl p-5 text-slate-100 text-center space-y-3.5 max-h-[92vh] overflow-y-auto">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="corruption-audit-title" tabIndex={-1} className="max-w-md w-full bg-slate-900 border-2 border-rose-600 rounded-2xl shadow-2xl p-5 text-slate-100 text-center space-y-3.5 max-h-[92vh] overflow-y-auto">
         <div className="inline-flex p-2.5 bg-rose-500/10 border border-rose-500/30 rounded-full mx-auto">
           <ShieldAlert className="w-7 h-7 text-rose-500 animate-pulse" />
         </div>
@@ -162,7 +166,7 @@ export const CorruptionAuditModal: React.FC<CorruptionAuditModalProps> = ({
           <span className="text-[11px] font-mono text-rose-400 uppercase tracking-widest font-black">
             SIDAK BPK & RADAR OPERASI KPK (#103)!
           </span>
-          <h3 className="text-xl font-extrabold text-white mt-0.5">
+          <h3 id="corruption-audit-title" className="text-xl font-extrabold text-white mt-0.5">
             Penyadapan & Pertaruhan OTT
           </h3>
           <p className="text-xs text-slate-300 mt-1">
@@ -207,6 +211,7 @@ export const CorruptionAuditModal: React.FC<CorruptionAuditModalProps> = ({
 
         <button
           onClick={handleTestFate}
+          data-modal-initial-focus
           disabled={rolling}
           className={`
             w-full py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg
@@ -237,11 +242,12 @@ export const KPKBribeModal: React.FC<KPKBribeModalProps> = ({
   onPayBribe,
   onRefuseBribe
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
   const canAfford = player.cash >= bribeAmount;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="max-w-lg w-full bg-slate-900 border-2 border-rose-600 rounded-2xl shadow-2xl p-5 text-slate-100 text-center space-y-4 max-h-[92vh] overflow-y-auto">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kpk-bribe-title" tabIndex={-1} className="max-w-lg w-full bg-slate-900 border-2 border-rose-600 rounded-2xl shadow-2xl p-5 text-slate-100 text-center space-y-4 max-h-[92vh] overflow-y-auto">
         <div className="inline-flex p-3 bg-rose-500/10 border border-rose-500/40 rounded-full mx-auto">
           <ShieldAlert className="w-10 h-10 text-rose-500 animate-bounce" />
         </div>
@@ -250,7 +256,7 @@ export const KPKBribeModal: React.FC<KPKBribeModalProps> = ({
           <span className="text-[11px] font-mono text-rose-400 uppercase tracking-widest font-black block">
             🚨 OPERASI TANGKAP TANGAN (OTT KPK) TERKONFIRMASI!
           </span>
-          <h3 className="text-xl font-black text-white mt-1">
+          <h3 id="kpk-bribe-title" className="text-xl font-black text-white mt-1">
             Vonis Tipikor Menanti: {player.name}
           </h3>
           <p className="text-xs text-slate-300 mt-2 leading-relaxed">
@@ -299,6 +305,7 @@ export const KPKBribeModal: React.FC<KPKBribeModalProps> = ({
           <div className="space-y-2.5 pt-1">
             <button
               onClick={onPayBribe}
+              data-modal-initial-focus
               className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
               <span>Bayar Uang Damai {formatRupiah(bribeAmount)} (-30 Politik, Lolos Bui)</span>
@@ -318,6 +325,7 @@ export const KPKBribeModal: React.FC<KPKBribeModalProps> = ({
             </div>
             <button
               onClick={onPayBribe}
+              data-modal-initial-focus
               className="w-full py-2.5 px-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-xs rounded-xl transition-all cursor-pointer"
             >
               Jual Aset Tanah untuk Bayar Suap {formatRupiah(bribeAmount)}

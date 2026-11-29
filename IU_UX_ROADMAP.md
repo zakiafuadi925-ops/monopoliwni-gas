@@ -53,7 +53,7 @@ Untuk log, pertahankan ringkasan beberapa kejadian terbaru di layar utama dan pi
 
 Uji tab papan, HUD, klasemen, dan ekonomi bersama dock aksi tetap. Periksa apakah dock menutupi konten, apakah informasi status yang dibutuhkan pemain tersedia pada tab yang tepat, serta apakah perpindahan tab mempertahankan konteks giliran.
 
-Pemeriksaan terbaru pada 360×800, 390×844, dan 430×932 menemukan tidak ada overflow horizontal. Kartu kontrak mobile dipadatkan dengan progres pemain yang bisa dibuka saat diperlukan; tinggi ringkasnya sekitar 142 px. Tab ekonomi tetap menampilkan kontrol metrik dan filter pemain. Dock aksi tetap berada di bawah layar dengan tinggi 88 px. Logbook diuji pada 360×800, 390×844, serta lanskap 600×360 dan 800×360: judul ringkas tampil di ponsel, footer tetap di dalam modal, dan daftar log mendapat area gulir. Fixture visual tiga notifikasi dengan nama dan isi panjang diuji di 360×800 serta 600×360; tumpukan tetap di atas dock, dan pada lanskap pendek dapat digulir tanpa overflow horizontal. Overlay logbook dan warta kilat kini memakai inset area aman pada viewport sempit. Pengujian memakai fixture DOM, jadi kombinasi notifikasi yang dipicu langsung dari gameplay dan perangkat bertakik fisik masih perlu playtest.
+Pemeriksaan terbaru pada 360×800, 390×844, dan 430×932 menemukan tidak ada overflow horizontal. Kartu kontrak mobile dipadatkan dengan progres pemain yang bisa dibuka saat diperlukan; tinggi ringkasnya sekitar 142 px. Tab ekonomi tetap menampilkan kontrol metrik dan filter pemain. Dock aksi tetap berada di bawah layar dengan tinggi 88 px. Logbook diuji pada 360×800, 390×844, serta lanskap 600×360 dan 800×360: judul ringkas tampil di ponsel, footer tetap di dalam modal, dan daftar log mendapat area gulir. Fixture visual tiga notifikasi dengan nama dan isi panjang diuji di 360×800 serta 600×360; tumpukan tetap di atas dock, dan pada lanskap pendek dapat digulir tanpa overflow horizontal. Dalam sesi gameplay, Warta Kilat muncul alami dan diperiksa pada potret 360×800 serta lanskap 600×360; tombol lanjut tetap terlihat. Pergantian ke Februari pada Putaran #9 juga memunculkan notifikasi bulan. Overlay logbook dan warta kilat memakai inset area aman pada viewport sempit. Notifikasi dengan nama pemain panjang belum dipicu langsung dari gameplay, dan perangkat bertakik fisik masih perlu playtest.
 
 Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset`). Jangan memaksakan seluruh informasi muat tanpa scroll jika akibatnya teks atau kontrol menjadi terlalu kecil; informasi sekunder dapat berada di tab atau panel gulir.
 
@@ -66,9 +66,11 @@ Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset
 
 ### 3. Buat respons tablet konsisten
 
-**Status: Belum ditinjau secara khusus.**
+**Status: Perapian awal selesai; uji interaksi di perangkat masih diperlukan.**
 
 Periksa breakpoint di rentang sekitar 768–1100 piksel. Tentukan kapan layout beralih dari workspace mobile ke layout desktop. Hindari keadaan peralihan dengan papan terlalu kecil, sidebar terlalu sempit, atau aksi yang berpindah mendadak.
+
+Pada 768×1024 dan 820×1180 (potret), workspace mobile mempertahankan papan lebar sekitar 717–772 px. Pada lanskap 900×768 dan 1023×768, papan sebelumnya mengikuti lebar layar dan memaksa halaman lebih panjang; kini lebar area papan dibatasi menjadi 65% tinggi viewport dan dipusatkan. Padding bawah diperkuat di rentang tablet agar dock aksi tetap punya ruang saat halaman digulir. Di 1024×768 layout beralih ke desktop dengan papan sekitar 538 px dan sidebar. Semua ukuran tidak menunjukkan overflow horizontal. Perubahan orientasi dan titik breakpoint sudah diperiksa pada browser; uji sentuh dan sesi permainan di tablet fisik/emulator belum dilakukan.
 
 **Kriteria selesai:**
 
@@ -78,9 +80,11 @@ Periksa breakpoint di rentang sekitar 768–1100 piksel. Tentukan kapan layout b
 
 ### 4. Samakan pola komponen dan aksesibilitas
 
-**Status: Belum diaudit menyeluruh.**
+**Status: Fondasi fokus dan 21 dialog/drawer sudah diperbaiki; audit menyeluruh masih berjalan.**
 
 Rapikan pola judul panel, badge status, tombol utama/sekunder, jarak, dan pesan kosong. Pastikan kontrol interaktif memiliki label yang jelas, urutan fokus masuk akal, fokus keyboard terlihat, dan status tidak disampaikan lewat warna saja.
+
+Pemeriksaan browser pada halaman permainan menemukan semua tombol yang terlihat memiliki nama. Tombol ikon statistik dan suara di header mobile kini memiliki label aksesibel eksplisit; tombol menu menyatakan status buka/tutup. Fokus keyboard mendapat outline kuning global. Logbook, Warta Kilat, panduan, rincian petak, negosiasi, kartu dilema, krisis kas, pembayaran sewa, lobi multiplayer, sidang parlemen, tiga dialog KPK/jalur korupsi, kartu peristiwa, setup permainan, akhir permainan, pencucian uang, drawer statistik, rincian makro, radar KPK, stres, dan pengaruh politik kini memakai semantik dialog serta pengelolaan fokus dan Tab. Indikator radar, stres, dan politik juga dapat dibuka lewat Enter/Spasi dan memiliki nama aksesibel. Toggle rincian makro dan kebijakan drastis menyatakan status buka/tutup; pada dock mobile, stres ≥80% dan radar KPK ≥60% kini menampilkan label Siaga/Radar tinggi, bukan mengandalkan warna. Dialog yang aman untuk ditinggalkan dapat ditutup dengan Escape; dialog dengan keputusan wajib tetap meminta pilihan eksplisit. Logbook diuji di browser: fokus awal ke tombol tutup, Tab tetap dalam dialog, dan Escape menutup modal. Dialog dan indikator yang baru ditambahkan belum diuji interaksinya lewat browser, audit kontras/status masih perlu ditinjau sistematis.
 
 **Kriteria selesai:**
 

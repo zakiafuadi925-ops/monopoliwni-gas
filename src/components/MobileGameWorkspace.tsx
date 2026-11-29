@@ -176,7 +176,7 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
             </div>
           )}
 
-          <div className="isolate relative z-0">
+          <div className="tablet-board-viewport isolate relative z-0">
             <Board
               perimeterTiles={perimeterTiles}
               corruptionTiles={corruptionTiles}

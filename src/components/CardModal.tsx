@@ -2,6 +2,7 @@ import React from 'react';
 import { DilemmaCard, Player } from '../types/game';
 import { HelpCircle, AlertCircle, ArrowRight, ShieldCheck, Flame } from 'lucide-react';
 import { soundManager } from '../utils/sound';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface CardModalProps {
   card: DilemmaCard | null;
@@ -16,6 +17,7 @@ export const CardModal: React.FC<CardModalProps> = ({
   onChooseOption,
   cardImage
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(Boolean(card), () => undefined, false);
   if (!card) return null;
 
   const handleSelect = (key: 'optionA' | 'optionB') => {
@@ -25,7 +27,7 @@ export const CardModal: React.FC<CardModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="max-w-lg w-full bg-slate-900 border-2 border-amber-500/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100 max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-200">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="dilemma-card-title" tabIndex={-1} className="max-w-lg w-full bg-slate-900 border-2 border-amber-500/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100 max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-200">
         {/* Draw card pill */}
         <div className="bg-amber-500/20 border-b border-amber-500/40 px-4 py-1.5 flex items-center justify-between text-[11px] font-mono">
           <span className="text-amber-400 font-bold flex items-center gap-1.5">
@@ -54,7 +56,7 @@ export const CardModal: React.FC<CardModalProps> = ({
                   Ditarik oleh {activePlayer.name}
                 </span>
               </div>
-              <h2 className="text-lg font-extrabold text-white leading-tight">
+              <h2 id="dilemma-card-title" className="text-lg font-extrabold text-white leading-tight">
                 {card.title}
               </h2>
             </div>
@@ -76,6 +78,7 @@ export const CardModal: React.FC<CardModalProps> = ({
             {/* Option A */}
             <button
               onClick={() => handleSelect('optionA')}
+              data-modal-initial-focus
               className="p-3.5 rounded-xl border-2 border-amber-500/60 bg-amber-950/30 hover:bg-amber-900/40 hover:border-amber-400 text-left transition-all group flex flex-col justify-between"
             >
               <div>

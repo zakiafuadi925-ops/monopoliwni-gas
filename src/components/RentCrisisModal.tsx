@@ -3,6 +3,7 @@ import { Player, BoardTile, MacroEconomy } from '../types/game';
 import { formatRupiah } from '../utils/format';
 import { soundManager } from '../utils/sound';
 import { calculatePropertySellValue } from '../engine/economy';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 export { calculatePropertySellValue };
 import { 
   AlertTriangle, 
@@ -70,6 +71,7 @@ export const RentCrisisModal: React.FC<RentCrisisModalProps> = ({
   onDeclareBankruptcy,
   onUseSpecialCard
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, () => undefined, false);
   if (!isOpen) return null;
 
   const cost = amountDue ?? rentCost ?? 0;
@@ -113,7 +115,7 @@ export const RentCrisisModal: React.FC<RentCrisisModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="rent-crisis-title" tabIndex={-1}
         className="w-full max-w-lg bg-slate-900 border-2 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         style={{
           borderColor: canAfford ? '#10b981' : '#f43f5e',
@@ -142,7 +144,7 @@ export const RentCrisisModal: React.FC<RentCrisisModalProps> = ({
               }`}>
                 {displaySubtitle}
               </span>
-              <h2 className="text-base sm:text-lg font-black text-white leading-tight">
+              <h2 id="rent-crisis-title" className="text-base sm:text-lg font-black text-white leading-tight">
                 {displayTitle}
               </h2>
             </div>

@@ -18,6 +18,7 @@ import {
   TrendingUp,
   FileText
 } from 'lucide-react';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface DrawCardModalProps {
   player: Player;
@@ -39,6 +40,7 @@ export const DrawCardModal: React.FC<DrawCardModalProps> = ({
   ownedTiles,
   onConfirmOutcome
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
   // States: 'READY_TO_ROLL' | 'ROLLING' | 'REVEALED'
   const [phase, setPhase] = useState<'READY_TO_ROLL' | 'ROLLING' | 'REVEALED'>('READY_TO_ROLL');
   const [diceNumber, setDiceNumber] = useState<number>(1);
@@ -163,7 +165,7 @@ export const DrawCardModal: React.FC<DrawCardModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 select-none overflow-y-auto">
-      <div className={`max-w-xl w-full bg-slate-900 border-2 rounded-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100 my-auto ${
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="draw-card-title" tabIndex={-1} className={`max-w-xl w-full bg-slate-900 border-2 rounded-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100 my-auto ${
         isMusibah ? 'border-rose-600 shadow-rose-950/60' : 'border-amber-500 shadow-amber-950/60'
       }`}>
         {/* Top Header Banner */}
@@ -182,7 +184,7 @@ export const DrawCardModal: React.FC<DrawCardModalProps> = ({
               }`}>
                 HAL TAK TERDUGA · KARTU {isMusibah ? 'MUSIBAH' : 'TAKDIR'} WNI {player.isAi ? '(GILIRAN BOT AI)' : ''}
               </span>
-              <h3 className="text-sm sm:text-base font-black text-white leading-tight">
+              <h3 id="draw-card-title" className="text-sm sm:text-base font-black text-white leading-tight">
                 {player.isAi ? `🤖 [AI] ${player.name}` : player.name}: {isMusibah ? 'Uji Ketahanan Bencana' : 'Uji Nasib & Keberuntungan'}
               </h3>
             </div>

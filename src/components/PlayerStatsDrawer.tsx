@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { Player, BoardTile, MacroEconomy, GameLogItem, MacroHistoryPoint, PlayerCorruptionHistoryPoint } from '../types/game';
 import { formatRupiah, formatRupiahShort, formatPercent } from '../utils/format';
 import { MacroHistoryChart } from './MacroHistoryChart';
@@ -53,6 +54,7 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
   activePlayerId,
   onOpenFullHistory
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, onClose);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string>(activePlayerId);
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'MACRO' | 'CORRUPTION' | 'PROPERTIES' | 'LOGS'>('OVERVIEW');
 
@@ -82,17 +84,19 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-xl h-full bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col text-slate-100">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="player-stats-title" tabIndex={-1} className="w-full max-w-xl h-full bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col text-slate-100">
         {/* Drawer Header */}
         <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-amber-400" />
-            <h3 className="font-extrabold text-base text-white tracking-wide">
+            <h3 id="player-stats-title" className="font-extrabold text-base text-white tracking-wide">
               Statistik & Transparansi Pemain
             </h3>
           </div>
           <button
             onClick={onClose}
+            aria-label="Tutup statistik pemain"
+            data-modal-initial-focus
             className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />

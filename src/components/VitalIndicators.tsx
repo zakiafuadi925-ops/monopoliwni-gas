@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Player } from '../types/game';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { 
   ShieldAlert, 
   HeartCrack, 
@@ -130,10 +131,12 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
   interactive = true
 }) => {
   const [showInfo, setShowInfo] = useState(false);
+  const dialogId = useId();
+  const dialogRef = useModalAccessibility<HTMLDivElement>(showInfo, () => setShowInfo(false));
   const status = getKPKStatusInfo(player.kpkSuspicionLevel);
   const isHighRiskPing = player.kpkSuspicionLevel > 60;
 
-  const handleOpenInfo = (e: React.MouseEvent) => {
+  const handleOpenInfo = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (interactive) {
       soundManager.playClick();
@@ -145,6 +148,10 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
     <>
       <div 
         onClick={handleOpenInfo}
+        onKeyDown={e => { if (interactive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenInfo(e); } }}
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={interactive ? `Buka rincian radar KPK ${player.name}` : undefined}
         className={`
           group relative select-none transition-all
           ${variant === 'hud' 
@@ -217,7 +224,7 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
 
         {/* Radar Progress Bar with Tier Markers */}
         <div className="relative w-full h-1.5 sm:h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-          <div 
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
             className={`h-full transition-all duration-500 ${
               status.isCritical 
                 ? 'bg-gradient-to-r from-rose-600 via-rose-500 to-red-400' 
@@ -266,7 +273,7 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
                   <ShieldAlert className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-white flex items-center gap-2">
+                  <h3 id={`${dialogId}-title`} className="font-extrabold text-base text-white flex items-center gap-2">
                     RADAR PENYADAPAN KPK & BPK
                   </h3>
                   <span className="text-xs text-slate-400">
@@ -276,6 +283,8 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
               </div>
               <button 
                 onClick={() => setShowInfo(false)}
+                aria-label="Tutup rincian radar KPK"
+                data-modal-initial-focus
                 className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />
@@ -473,9 +482,11 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
   interactive = true
 }) => {
   const [showInfo, setShowInfo] = useState(false);
+  const dialogId = useId();
+  const dialogRef = useModalAccessibility<HTMLDivElement>(showInfo, () => setShowInfo(false));
   const status = getStressStatusInfo(player.stress);
 
-  const handleOpenInfo = (e: React.MouseEvent) => {
+  const handleOpenInfo = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (interactive) {
       soundManager.playClick();
@@ -487,6 +498,10 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
     <>
       <div
         onClick={handleOpenInfo}
+        onKeyDown={e => { if (interactive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenInfo(e); } }}
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={interactive ? `Buka rincian stres ${player.name}` : undefined}
         className={`
           group relative select-none transition-all
           ${variant === 'hud'
@@ -517,7 +532,7 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
 
         {/* Progress Bar with 80% and 100% Notches */}
         <div className="relative w-full h-1.5 sm:h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-          <div 
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
             className={`h-full transition-all duration-500 ${
               status.isCritical 
                 ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600 animate-pulse' 
@@ -565,7 +580,7 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
                   <Brain className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-white">
+                  <h3 id={`${dialogId}-title`} className="font-extrabold text-base text-white">
                     KESEHATAN MENTAL & TINGKAT STRES
                   </h3>
                   <span className="text-xs text-slate-400">
@@ -575,6 +590,8 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
               </div>
               <button 
                 onClick={() => setShowInfo(false)}
+                aria-label="Tutup rincian stres"
+                data-modal-initial-focus
                 className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />
@@ -702,9 +719,11 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
   interactive = true
 }) => {
   const [showInfo, setShowInfo] = useState(false);
+  const dialogId = useId();
+  const dialogRef = useModalAccessibility<HTMLDivElement>(showInfo, () => setShowInfo(false));
   const clout = getPoliticalCloutInfo(player.politicalInfluence);
 
-  const handleOpenInfo = (e: React.MouseEvent) => {
+  const handleOpenInfo = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (interactive) {
       soundManager.playClick();
@@ -716,6 +735,10 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
     <>
       <div
         onClick={handleOpenInfo}
+        onKeyDown={e => { if (interactive && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenInfo(e); } }}
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={interactive ? `Buka rincian politik ${player.name}` : undefined}
         className={`
           group relative select-none transition-all
           ${variant === 'hud'
@@ -748,7 +771,7 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
 
         {/* Progress Bar with Legislative Quorum Markers */}
         <div className="relative w-full h-1.5 sm:h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-          <div 
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${dialogId}-title`}
             className="h-full bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400 transition-all duration-500"
             style={{ width: `${Math.min(100, Math.max(4, player.politicalInfluence))}%` }}
           />
@@ -793,7 +816,7 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
                   <Landmark className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-white">
+                  <h3 id={`${dialogId}-title`} className="font-extrabold text-base text-white">
                     MODAL POLITIK & PENGARUH DEWAN
                   </h3>
                   <span className="text-xs text-slate-400">
@@ -803,6 +826,8 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
               </div>
               <button 
                 onClick={() => setShowInfo(false)}
+                aria-label="Tutup rincian politik"
+                data-modal-initial-focus
                 className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />

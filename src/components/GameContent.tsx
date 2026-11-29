@@ -509,7 +509,7 @@ export function GameContent() {
       </div>
 
       {/* Main Game Arena */}
-      <main className="flex-1 w-full max-w-7xl mx-auto p-2 sm:p-4 md:p-6 lg:p-3 space-y-4 pb-32 lg:space-y-3 lg:pb-3">
+      <main className="flex-1 w-full max-w-7xl mx-auto p-2 sm:p-4 md:p-6 lg:p-3 space-y-4 pb-32 md:pb-32 lg:space-y-3 lg:pb-3">
         <GameNoticesBanner
           eliminationNotice={eliminationNotice}
           onDismissElimination={() => setEliminationNotice(null)}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import {
   AlertTriangle,
   Building2,
@@ -15,6 +16,7 @@ interface QuickGuideModalProps {
 }
 
 export const QuickGuideModal: React.FC<QuickGuideModalProps> = ({ isOpen, onClose }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, onClose);
   if (!isOpen) return null;
 
   const sections = [
@@ -52,16 +54,17 @@ export const QuickGuideModal: React.FC<QuickGuideModalProps> = ({ isOpen, onClos
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-sm">
-      <div className="w-full max-w-2xl bg-slate-900 border border-amber-500/60 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="quick-guide-title" tabIndex={-1} className="w-full max-w-2xl bg-slate-900 border border-amber-500/60 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-950/80">
           <div className="flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-amber-400" />
-            <h2 className="text-sm sm:text-base font-black text-white tracking-tight">
+            <h2 id="quick-guide-title" className="text-sm sm:text-base font-black text-white tracking-tight">
               Panduan Singkat Monopoli WNI
             </h2>
           </div>
           <button
             onClick={onClose}
+            data-modal-initial-focus
             className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
             aria-label="Tutup panduan"
           >

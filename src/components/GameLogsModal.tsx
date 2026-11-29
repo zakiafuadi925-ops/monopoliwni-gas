@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { GameLogItem, Player, MacroEconomy } from '../types/game';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { 
   History, 
   Search, 
@@ -40,6 +41,7 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
   const [selectedPlayerId, setSelectedPlayerId] = useState<string>('ALL');
   const [sortOrder, setSortOrder] = useState<'NEWEST' | 'OLDEST'>('NEWEST');
   const [copied, setCopied] = useState<boolean>(false);
+  const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, onClose);
 
   // Filtered and sorted logs
   const filteredLogs = useMemo(() => {
@@ -140,7 +142,14 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
 
   return (
     <div className="logbook-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="logbook-modal-dialog w-full max-w-4xl h-[90vh] bg-slate-900 border-2 border-slate-700/80 rounded-2xl shadow-2xl flex flex-col text-slate-100 overflow-hidden">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="game-logs-title"
+        tabIndex={-1}
+        className="logbook-modal-dialog w-full max-w-4xl h-[90vh] bg-slate-900 border-2 border-slate-700/80 rounded-2xl shadow-2xl flex flex-col text-slate-100 overflow-hidden"
+      >
         
         {/* Top Header */}
         <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
@@ -150,7 +159,7 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
             </div>
             <div>
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <h2 className="text-sm sm:text-lg font-black text-amber-400 tracking-wide">
+                <h2 id="game-logs-title" className="text-sm sm:text-lg font-black text-amber-400 tracking-wide">
                   <span className="sm:hidden">LOGBOOK KONOHA</span>
                   <span className="hidden sm:inline">ARSIP SEJARAH & LOGBOOK NASIONAL KONOHA</span>
                 </h2>
@@ -178,6 +187,8 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
             </button>
             <button
               onClick={onClose}
+              aria-label="Tutup logbook"
+              data-modal-initial-focus
               className="shrink-0 p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
               title="Tutup"
             >

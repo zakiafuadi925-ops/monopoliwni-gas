@@ -8,6 +8,7 @@ import {
   validateTradeOffer
 } from '../engine/trade';
 import { soundManager } from '../utils/sound';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface TradeModalProps {
   isOpen: boolean;
@@ -40,6 +41,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const [requestedCash, setRequestedCash] = useState<number>(0);
   const [feedback, setFeedback] = useState<{ type: 'error' | 'info'; message: string } | null>(null);
   const [pendingHumanApproval, setPendingHumanApproval] = useState<TradeOffer | null>(null);
+  const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -87,16 +89,17 @@ export const TradeModal: React.FC<TradeModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-sm">
-      <div className="w-full max-w-2xl bg-slate-900 border border-amber-500/60 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="trade-modal-title" tabIndex={-1} className="w-full max-w-2xl bg-slate-900 border border-amber-500/60 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-950/80">
           <div className="flex items-center gap-2">
             <ArrowLeftRight className="w-5 h-5 text-amber-400" />
-            <h2 className="text-sm sm:text-base font-black text-white">
+            <h2 id="trade-modal-title" className="text-sm sm:text-base font-black text-white">
               Negosiasi & Barter Properti
             </h2>
           </div>
           <button
             onClick={onClose}
+            data-modal-initial-focus
             className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
             aria-label="Tutup negosiasi"
           >

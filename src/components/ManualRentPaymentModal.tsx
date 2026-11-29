@@ -15,6 +15,7 @@ import {
   Receipt
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 export interface RentTransferData {
   payer: Player;
@@ -37,6 +38,7 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
   onConfirmPayment,
   onUseSpecialCard
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
   const { payer, owner, tile, rentCost, multiplier = 1 } = data;
   const [phase, setPhase] = useState<'PROMPT' | 'COUNTING' | 'TRANSFERRING' | 'DONE'>('PROMPT');
   const [transferredAmount, setTransferredAmount] = useState<number>(0);
@@ -105,7 +107,7 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manual-rent-title" tabIndex={-1}
         className="w-full max-w-lg bg-slate-900 border-2 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] relative"
         style={{
           borderColor: owner.color || '#f59e0b',
@@ -150,7 +152,7 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400 block">
                 FAKTUR PEMBAYARAN SEWA PROPERTI
               </span>
-              <h2 className="text-sm sm:text-base font-black text-white leading-tight">
+              <h2 id="manual-rent-title" className="text-sm sm:text-base font-black text-white leading-tight">
                 {tile.certificateTitle || tile.name} (Tingkat {tile.level || 1})
               </h2>
             </div>
@@ -383,6 +385,7 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
               {/* Or Quick Click Button */}
               <button
                 onClick={executePaymentAnimation}
+                data-modal-initial-focus
                 className="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
               >
                 <HandCoins className="w-4 h-4 text-emerald-200" />

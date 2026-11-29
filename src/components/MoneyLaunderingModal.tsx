@@ -20,6 +20,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { KPKRadarGauge } from './VitalIndicators';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface MoneyLaunderingModalProps {
   player: Player;
@@ -42,6 +43,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
   onLaunderBuyPerimeter,
   onSkipLaundering
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, onSkipLaundering);
   const [activeTab, setActiveTab] = useState<'LUXURY_ESTATES' | 'PERIMETER_PROPERTIES'>('LUXURY_ESTATES');
   const [selectedLuxuryId, setSelectedLuxuryId] = useState<number | null>(LUXURY_LAUNDER_PROPERTIES[0]?.id || 15);
   const [selectedPerimeterId, setSelectedPerimeterId] = useState<number | null>(null);
@@ -119,7 +121,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="max-w-2xl w-full bg-slate-900 border-2 border-emerald-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 flex flex-col max-h-[92vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="money-laundering-title" tabIndex={-1} className="max-w-2xl w-full bg-slate-900 border-2 border-emerald-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-600 px-5 py-3.5 flex items-center justify-between shrink-0 shadow-md">
           <div className="flex items-center gap-2.5">
@@ -127,7 +129,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
               <Briefcase className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-sm sm:text-base uppercase tracking-wider text-white flex items-center gap-2">
+              <h3 id="money-laundering-title" className="font-black text-sm sm:text-base uppercase tracking-wider text-white flex items-center gap-2">
                 <span>PENCUCIAN UANG DI PETAK #0 SAMPAI #28</span>
                 <span className="px-2 py-0.2 rounded-full bg-slate-950/50 text-[10px] font-mono text-emerald-200 border border-emerald-400/40">
                   TAX HAVEN
@@ -145,6 +147,8 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
             }}
             className="p-1 rounded-lg hover:bg-slate-900/40 text-emerald-100 hover:text-white transition-colors cursor-pointer"
             title="Tutup & Lewati"
+            aria-label="Lewati pencucian uang"
+            data-modal-initial-focus
           >
             <X className="w-5 h-5" />
           </button>

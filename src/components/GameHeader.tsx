@@ -211,6 +211,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
           <button
             onClick={onOpenStats}
             className="p-1.5 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors"
+            aria-label="Buka statistik pemain"
             title="Statistik"
           >
             <BarChart3 size={16} />
@@ -218,6 +219,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
           <button
             onClick={onToggleSound}
             className="p-1.5 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors"
+            aria-label={isSoundMuted ? 'Aktifkan suara permainan' : 'Bisukan suara permainan'}
             title={isSoundMuted ? 'Aktifkan suara' : 'Bisukan'}
           >
             {isSoundMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
@@ -226,6 +228,8 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
             onClick={() => setMobileMenuOpen(o => !o)}
             className="p-1.5 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors"
             aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-header-menu"
           >
             {mobileMenuOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
@@ -234,7 +238,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
 
       {/* Mobile collapsible drawer menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-700/60 bg-slate-900/98 px-3 py-2 grid grid-cols-3 gap-2">
+        <div id="mobile-header-menu" className="lg:hidden border-t border-slate-700/60 bg-slate-900/98 px-3 py-2 grid grid-cols-3 gap-2">
           <DrawerBtn onClick={() => { onOpenStats(); setMobileMenuOpen(false); }}>
             <BarChart3 size={14} /> Statistik
           </DrawerBtn>

@@ -105,7 +105,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
                 : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Stres {activePlayer.stress}%
+            Stres {activePlayer.stress}%{activePlayer.stress >= 80 ? ' · Siaga' : ''}
           </span>
           <span
             className={`px-1 py-0.5 rounded ${
@@ -114,7 +114,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
                 : 'bg-slate-800 text-slate-300'
             }`}
           >
-            KPK {activePlayer.kpkSuspicionLevel}%
+            KPK {activePlayer.kpkSuspicionLevel}%{activePlayer.kpkSuspicionLevel >= 60 ? ' · Radar tinggi' : ''}
           </span>
         </div>
         <span className="flex-1 text-right text-xs text-amber-400 font-bold tabular-nums">

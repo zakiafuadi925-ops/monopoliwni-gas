@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MacroEconomy, ActiveLaw } from '../types/game';
 import { formatPercent, formatRupiahShort } from '../utils/format';
 import { TrendingUp, AlertTriangle, ShieldCheck, Scale, Landmark, ChevronDown, ChevronUp, Volume2, Sparkles, X, Crown } from 'lucide-react';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface MacroIndicatorProps {
   macro: MacroEconomy;
@@ -28,6 +29,8 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
   const [showBuffsModal, setShowBuffsModal] = useState<boolean>(false);
+  const buffsDialogId = useId();
+  const buffsDialogRef = useModalAccessibility<HTMLDivElement>(showBuffsModal, () => setShowBuffsModal(false));
   const currentMonthName = MONTH_NAMES[(macro.monthIndex - 1) % 12];
   const isCrisis = macro.trend === 'CRISIS';
 
@@ -163,6 +166,8 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
           {/* Mobile Collapse Toggle Button */}
           <button
             onClick={() => setIsExpanded(!isExpanded)}
+            aria-expanded={isExpanded}
+            aria-label={isExpanded ? 'Sembunyikan rincian makroekonomi' : 'Tampilkan rincian makroekonomi'}
             className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors min-h-[32px] min-w-[32px] flex items-center justify-center sm:hidden"
             title={isExpanded ? 'Sembunyikan Rincian' : 'Tampilkan Rincian'}
           >
@@ -278,7 +283,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
       {/* Modal Rincian Kebijakan Takdir Konoha */}
       {showBuffsModal && macro.activeKonohaBuffs && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="max-w-md w-full bg-slate-900 border-2 border-emerald-500 rounded-2xl shadow-2xl p-4 sm:p-5 text-slate-100 space-y-3.5 my-auto max-h-[90vh] flex flex-col">
+          <div ref={buffsDialogRef} role="dialog" aria-modal="true" aria-labelledby={`${buffsDialogId}-title`} tabIndex={-1} className="max-w-md w-full bg-slate-900 border-2 border-emerald-500 rounded-2xl shadow-2xl p-4 sm:p-5 text-slate-100 space-y-3.5 my-auto max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-emerald-900/80 pb-2.5">
               <div className="flex items-center gap-2">
                 <span className="text-2xl">🍃</span>
@@ -286,13 +291,15 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
                   <span className="text-[10px] font-mono font-black text-emerald-400 uppercase tracking-wider block">
                     KABINET MAKROEKONOMI
                   </span>
-                  <h3 className="text-sm sm:text-base font-black text-white">
+                  <h3 id={`${buffsDialogId}-title`} className="text-sm sm:text-base font-black text-white">
                     Kebijakan Takdir Konoha Aktif
                   </h3>
                 </div>
               </div>
               <button
                 onClick={() => setShowBuffsModal(false)}
+                aria-label="Tutup rincian kebijakan"
+                data-modal-initial-focus
                 className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />

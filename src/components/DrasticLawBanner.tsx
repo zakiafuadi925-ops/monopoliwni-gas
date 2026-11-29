@@ -44,6 +44,8 @@ export const DrasticLawBanner: React.FC<DrasticLawBannerProps> = ({
             </span>
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
+              aria-expanded={!isCollapsed}
+              aria-label={isCollapsed ? 'Buka detail kebijakan drastis' : 'Sembunyikan detail kebijakan drastis'}
               className="p-1 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-amber-500/30 text-amber-300 hover:text-white transition-colors cursor-pointer text-xs flex items-center gap-1"
               title={isCollapsed ? 'Buka detail kebijakan drastis' : 'Sembunyikan detail'}
             >

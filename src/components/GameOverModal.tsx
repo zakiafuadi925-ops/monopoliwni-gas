@@ -5,6 +5,7 @@ import { Trophy, RotateCcw, Crown, Globe } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { soundManager } from '../utils/sound';
 import { calculatePlayerNetWorth } from '../engine/economy';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import {
   CloudLeaderboardEntry,
   fetchGlobalLeaderboard,
@@ -32,6 +33,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   gameMode = 'SURVIVAL',
   cycleRound = 1
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
   const [globalEntries, setGlobalEntries] = useState<CloudLeaderboardEntry[]>([]);
   const [leaderboardOnline, setLeaderboardOnline] = useState<boolean>(false);
   const submittedRef = useRef<boolean>(false);
@@ -81,7 +83,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto">
-      <div className="max-w-lg w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 text-center p-6 space-y-5">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="game-over-title" tabIndex={-1} className="max-w-lg w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 text-center p-6 space-y-5">
         <div className="inline-flex p-3 bg-amber-500/10 border border-amber-500/30 rounded-full mx-auto">
           <Trophy className="w-10 h-10 text-amber-400 animate-bounce" />
         </div>
@@ -90,7 +92,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <span className="text-xs font-mono uppercase font-bold text-amber-400 tracking-widest block">
             PERTARUNGAN SELESAI · SURVIVAL KONOHA
           </span>
-          <h2 className="text-2xl font-black text-white mt-1">
+          <h2 id="game-over-title" className="text-2xl font-black text-white mt-1">
             KEMENANGAN SEJATI!
           </h2>
           <p className="text-xs text-slate-300 mt-1 max-w-sm mx-auto">

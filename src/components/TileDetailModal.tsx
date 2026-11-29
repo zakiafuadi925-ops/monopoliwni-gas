@@ -1,4 +1,5 @@
 import React from 'react';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { BoardTile, Player, MacroEconomy } from '../types/game';
 import { formatRupiah, formatRupiahShort } from '../utils/format';
 import { Building2, X, AlertTriangle, ShieldCheck, Coins } from 'lucide-react';
@@ -16,6 +17,7 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
   macro,
   onClose
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(Boolean(tile), onClose);
   if (!tile) return null;
 
   const inflationFactor = 1 + (macro.inflationRate / 100);
@@ -27,7 +29,7 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="max-w-md w-full bg-slate-900 border-2 border-slate-700 rounded-2xl shadow-2xl p-5 text-slate-100 space-y-4">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="tile-detail-title" tabIndex={-1} className="max-w-md w-full bg-slate-900 border-2 border-slate-700 rounded-2xl shadow-2xl p-5 text-slate-100 space-y-4">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
@@ -46,12 +48,14 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
                 </span>
               )}
             </div>
-            <h3 className="text-base sm:text-lg font-black text-white mt-1">
+            <h3 id="tile-detail-title" className="text-base sm:text-lg font-black text-white mt-1">
               {tile.certificateTitle || tile.name}
             </h3>
           </div>
           <button
             onClick={onClose}
+            aria-label="Tutup rincian petak"
+            data-modal-initial-focus
             className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />

@@ -18,6 +18,13 @@
   }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) {
+  .tablet-board-viewport {
+    width: min(100%, 65dvh);
+    margin-inline: auto;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   .logbook-modal-overlay {
     padding: max(env(safe-area-inset-top), 0.25rem) max(env(safe-area-inset-right), 0.5rem)
@@ -66,6 +73,11 @@
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
 }
 
 /* Crisis Glitch & Shake Keyframes */

@@ -22,6 +22,7 @@ import {
 import { SavedGameSnapshot } from '../engine/persistence';
 import { formatRupiahShort } from '../utils/format';
 import { soundManager } from '../utils/sound';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 interface MultiplayerLobbyModalProps {
   isOpen: boolean;
@@ -42,6 +43,7 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
   onClose,
   onEnterOnlineGame
 }) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, onClose);
   const [playerName, setPlayerName] = useState<string>('Pemain Online');
   const [archetypeId, setArchetypeId] = useState<string>(CHARACTER_ARCHETYPES[0].id);
   const [gameMode, setGameMode] = useState<GameMode>('SURVIVAL');
@@ -195,12 +197,12 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
-      <div className="max-w-2xl w-full bg-slate-900 border-2 border-sky-500/70 rounded-2xl shadow-2xl overflow-hidden text-slate-100 my-auto">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="multiplayer-lobby-title" tabIndex={-1} className="max-w-2xl w-full bg-slate-900 border-2 border-sky-500/70 rounded-2xl shadow-2xl overflow-hidden text-slate-100 my-auto">
         <div className="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Globe className="w-5 h-5 text-sky-400 shrink-0" />
             <div>
-              <h2 className="text-base font-black text-white">Lobby Multiplayer Online</h2>
+              <h2 id="multiplayer-lobby-title" className="text-base font-black text-white">Lobby Multiplayer Online</h2>
               <p className="text-[11px] text-slate-400">Main bareng lintas tab atau perangkat via Room Code</p>
             </div>
           </div>
@@ -219,6 +221,8 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
               onClick={() => void handleLeave()}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 cursor-pointer"
               title="Tutup Lobby"
+              aria-label="Tutup Lobby"
+              data-modal-initial-focus
             >
               <X className="w-4 h-4" />
             </button>
