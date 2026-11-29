@@ -57,7 +57,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
     activePlayer.id !== clientId;
 
   return (
-    <div className="space-y-2">
+    <div className="game-notices-stack space-y-2">
       {/* Pemain Dieliminasi */}
       {eliminationNotice && (
         <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs sm:text-sm shadow-lg">

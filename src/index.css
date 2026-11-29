@@ -59,6 +59,15 @@
   }
 }
 
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .game-notices-stack {
+    max-height: calc(100dvh - 9rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 /* Crisis Glitch & Shake Keyframes */
 @keyframes crisis-shake {
   0%, 100% { transform: translate(0, 0); }
