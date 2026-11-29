@@ -194,6 +194,7 @@ export interface GameState {
   corruptionHistory: PlayerCorruptionHistoryPoint[];
   activeLaws: ActiveLaw[];
   cycleRound: number;
+  publicContractClaims: string[];
   logs: GameLogItem[];
 }
 
@@ -214,6 +215,7 @@ export function createInitialGameState(): GameState {
     corruptionHistory: createInitialCorruptionHistory(defaultPlayers),
     activeLaws: [],
     cycleRound: 1,
+    publicContractClaims: [],
     logs: []
   };
 }
@@ -240,6 +242,7 @@ export type GameAction =
   | { type: 'SET_CORRUPTION_HISTORY'; payload: Updater<PlayerCorruptionHistoryPoint[]> }
   | { type: 'SET_ACTIVE_LAWS'; payload: Updater<ActiveLaw[]> }
   | { type: 'SET_CYCLE_ROUND'; payload: Updater<number> }
+  | { type: 'SET_PUBLIC_CONTRACT_CLAIMS'; payload: Updater<string[]> }
   | { type: 'SET_LOGS'; payload: Updater<GameLogItem[]> };
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
@@ -261,6 +264,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         corruptionHistory: createInitialCorruptionHistory(action.players),
         activeLaws: [],
         cycleRound: 1,
+        publicContractClaims: [],
         logs: []
       };
     case 'RESUME_GAME':
@@ -280,6 +284,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         corruptionHistory: action.snapshot.corruptionHistory,
         activeLaws: action.snapshot.activeLaws,
         cycleRound: action.snapshot.cycleRound,
+        publicContractClaims: action.snapshot.publicContractClaims ?? [],
         logs: action.snapshot.logs
       };
     case 'SET_IS_SETUP_OPEN':
@@ -308,6 +313,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, activeLaws: applyUpdater(state.activeLaws, action.payload) };
     case 'SET_CYCLE_ROUND':
       return { ...state, cycleRound: applyUpdater(state.cycleRound, action.payload) };
+    case 'SET_PUBLIC_CONTRACT_CLAIMS':
+      return { ...state, publicContractClaims: applyUpdater(state.publicContractClaims, action.payload) };
     case 'SET_LOGS':
       return { ...state, logs: applyUpdater(state.logs, action.payload) };
   }
@@ -329,6 +336,7 @@ interface GameContextValue {
   setCorruptionHistory: (val: Updater<PlayerCorruptionHistoryPoint[]>) => void;
   setActiveLaws: (val: Updater<ActiveLaw[]>) => void;
   setCycleRound: (val: Updater<number>) => void;
+  setPublicContractClaims: (val: Updater<string[]>) => void;
   setLogs: (val: Updater<GameLogItem[]>) => void;
 }
 
@@ -350,6 +358,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const setCorruptionHistory = useCallback((payload: Updater<PlayerCorruptionHistoryPoint[]>) => dispatch({ type: 'SET_CORRUPTION_HISTORY', payload }), []);
   const setActiveLaws = useCallback((payload: Updater<ActiveLaw[]>) => dispatch({ type: 'SET_ACTIVE_LAWS', payload }), []);
   const setCycleRound = useCallback((payload: Updater<number>) => dispatch({ type: 'SET_CYCLE_ROUND', payload }), []);
+  const setPublicContractClaims = useCallback((payload: Updater<string[]>) => dispatch({ type: 'SET_PUBLIC_CONTRACT_CLAIMS', payload }), []);
   const setLogs = useCallback((payload: Updater<GameLogItem[]>) => dispatch({ type: 'SET_LOGS', payload }), []);
 
   const value = useMemo<GameContextValue>(() => ({
@@ -368,6 +377,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCorruptionHistory,
     setActiveLaws,
     setCycleRound,
+    setPublicContractClaims,
     setLogs
   }), [
     state,
@@ -384,6 +394,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCorruptionHistory,
     setActiveLaws,
     setCycleRound,
+    setPublicContractClaims,
     setLogs
   ]);
 

@@ -26,6 +26,7 @@ export interface SavedGameSnapshot {
   corruptionHistory: PlayerCorruptionHistoryPoint[];
   activeLaws: ActiveLaw[];
   cycleRound: number;
+  publicContractClaims?: string[];
   logs: GameLogItem[];
 }
 

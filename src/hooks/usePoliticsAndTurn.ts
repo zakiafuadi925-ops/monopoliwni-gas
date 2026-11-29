@@ -18,6 +18,13 @@ import { computeCoalitionDeduction, findWealthiestRivalTarget } from '../engine/
 import { applySeasonalEvent, SeasonalEvent } from '../engine/seasonalEvents';
 import { buildNarratorContext, fetchDynamicBreakingNews } from '../engine/narrator';
 import { formatRupiah } from '../utils/format';
+import {
+  canClaimPublicContract,
+  getPublicContract,
+  PUBLIC_CONTRACT_PERIOD_ROUNDS,
+  PUBLIC_CONTRACT_REWARD_CASH,
+  PUBLIC_CONTRACT_REWARD_INFLUENCE,
+} from '../engine/publicContracts';
 import { soundManager } from '../utils/sound';
 import { DrawCardEventState, RentCrisisState } from '../components/GameModals';
 import { RentTransferData } from '../components/ManualRentPaymentModal';
@@ -38,6 +45,7 @@ interface UsePoliticsAndTurnParams {
   macro: MacroEconomy;
   activeLaws: ActiveLaw[];
   cycleRound: number;
+  publicContractClaims: string[];
   gameMode: GameMode;
   isRolling: boolean;
   isMoving: boolean;
@@ -57,6 +65,7 @@ interface UsePoliticsAndTurnParams {
   setActiveLaws: React.Dispatch<React.SetStateAction<ActiveLaw[]>>;
   setShowParliament: React.Dispatch<React.SetStateAction<boolean>>;
   setCycleRound: React.Dispatch<React.SetStateAction<number>>;
+  setPublicContractClaims: React.Dispatch<React.SetStateAction<string[]>>;
   setMacro: React.Dispatch<React.SetStateAction<MacroEconomy>>;
   setMacroHistory: React.Dispatch<React.SetStateAction<MacroHistoryPoint[]>>;
   setCorruptionHistory: React.Dispatch<React.SetStateAction<PlayerCorruptionHistoryPoint[]>>;
@@ -79,6 +88,7 @@ export function usePoliticsAndTurn({
   macro,
   activeLaws,
   cycleRound,
+  publicContractClaims,
   gameMode,
   isRolling,
   isMoving,
@@ -98,6 +108,7 @@ export function usePoliticsAndTurn({
   setActiveLaws,
   setShowParliament,
   setCycleRound,
+  setPublicContractClaims,
   setMacro,
   setMacroHistory,
   setCorruptionHistory,
@@ -114,6 +125,9 @@ export function usePoliticsAndTurn({
   const advanceCycle = () => {
     const nextRound = cycleRound + 1;
     setCycleRound(nextRound);
+    if ((nextRound - 1) % PUBLIC_CONTRACT_PERIOD_ROUNDS === 0) {
+      setPublicContractClaims([]);
+    }
 
     const { nextMacro, weekNumber, isNewMonth } = advanceMacroCycle(macro, nextRound);
     const {
@@ -269,6 +283,26 @@ export function usePoliticsAndTurn({
     }
 
     checkStressThreshold(activePlayer);
+
+    const contract = getPublicContract(cycleRound);
+    if (
+      !publicContractClaims.includes(activePlayer.id) &&
+      canClaimPublicContract(contract, activePlayer, perimeterTiles)
+    ) {
+      setPublicContractClaims(prev => prev.includes(activePlayer.id) ? prev : [...prev, activePlayer.id]);
+      setPlayers(prev => prev.map(p => p.id === activePlayer.id
+        ? {
+            ...p,
+            cash: p.cash + PUBLIC_CONTRACT_REWARD_CASH,
+            politicalInfluence: Math.min(100, p.politicalInfluence + PUBLIC_CONTRACT_REWARD_INFLUENCE),
+          }
+        : p));
+      addLog(
+        `Kontrak publik "${contract.title}" tuntas! ${activePlayer.name} menerima ${formatRupiah(PUBLIC_CONTRACT_REWARD_CASH)} dan +${PUBLIC_CONTRACT_REWARD_INFLUENCE} pengaruh politik.`,
+        'POLITIC',
+        activePlayer.id,
+      );
+    }
 
     if (activePlayer.inJail && !activePlayer.isBankrupt) {
       if (activePlayer.jailTurnsLeft <= 1) {

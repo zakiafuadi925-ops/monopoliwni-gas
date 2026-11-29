@@ -41,6 +41,7 @@ interface UsePersistenceAndMultiplayerParams {
   corruptionHistory: PlayerCorruptionHistoryPoint[];
   activeLaws: ActiveLaw[];
   cycleRound: number;
+  publicContractClaims: string[];
   logs: GameLogItem[];
   dispatch: React.Dispatch<GameAction>;
   onResetTurnUi: () => void;
@@ -64,6 +65,7 @@ export function usePersistenceAndMultiplayer({
   corruptionHistory,
   activeLaws,
   cycleRound,
+  publicContractClaims,
   logs,
   dispatch,
   onResetTurnUi,
@@ -100,6 +102,7 @@ export function usePersistenceAndMultiplayer({
       corruptionHistory,
       activeLaws,
       cycleRound,
+      publicContractClaims,
       logs,
     });
   }, [
@@ -118,6 +121,7 @@ export function usePersistenceAndMultiplayer({
     corruptionHistory,
     activeLaws,
     cycleRound,
+    publicContractClaims,
     logs,
   ]);
 
@@ -158,6 +162,7 @@ export function usePersistenceAndMultiplayer({
         corruptionHistory,
         activeLaws,
         cycleRound,
+        publicContractClaims,
         logs,
       }).then(version => {
         if (typeof version === 'number' && version > lastRemoteVersionRef.current) {
@@ -184,6 +189,7 @@ export function usePersistenceAndMultiplayer({
     corruptionHistory,
     activeLaws,
     cycleRound,
+    publicContractClaims,
     logs,
   ]);
 
@@ -244,6 +250,7 @@ export function usePersistenceAndMultiplayer({
         corruptionHistory,
         activeLaws,
         cycleRound,
+        publicContractClaims,
         logs,
       },
       title,

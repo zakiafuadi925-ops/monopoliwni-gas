@@ -17,6 +17,7 @@ import { useCorruptionAndJail } from '../hooks/useCorruptionAndJail';
 import { usePoliticsAndTurn, MonthNoticeState } from '../hooks/usePoliticsAndTurn';
 import { useAiAutomation } from '../hooks/useAiAutomation';
 import { useAppRouter } from '../hooks/useAppRouter';
+import { getPublicContract } from '../engine/publicContracts';
 import { ShieldAlert, Trophy } from 'lucide-react';
 
 import { Board } from './Board';
@@ -27,6 +28,7 @@ import { DrasticLawBanner } from './DrasticLawBanner';
 import { GameHeader } from './GameHeader';
 import { GameNoticesBanner } from './GameNoticesBanner';
 import { LiveStandingsCard } from './LiveStandingsCard';
+import { PublicContractCard } from './PublicContractCard';
 import { MobileActionDock } from './MobileActionDock';
 import { MobileGameWorkspace, type MobileTab } from './MobileGameWorkspace';
 import { GameModals, DrawCardEventState, RentCrisisState } from './GameModals';
@@ -49,6 +51,7 @@ export function GameContent() {
       corruptionHistory,
       activeLaws,
       cycleRound,
+      publicContractClaims,
       logs,
     },
     dispatch,
@@ -65,6 +68,7 @@ export function GameContent() {
     setCorruptionHistory,
     setActiveLaws,
     setCycleRound,
+    setPublicContractClaims,
     setLogs,
   } = useGame();
 
@@ -188,6 +192,7 @@ export function GameContent() {
     corruptionHistory,
     activeLaws,
     cycleRound,
+    publicContractClaims,
     logs,
     dispatch,
     onResetTurnUi: () => {
@@ -366,6 +371,7 @@ export function GameContent() {
     macro,
     activeLaws,
     cycleRound,
+    publicContractClaims,
     gameMode,
     isRolling,
     isMoving,
@@ -385,6 +391,7 @@ export function GameContent() {
     setActiveLaws,
     setShowParliament,
     setCycleRound,
+    setPublicContractClaims,
     setMacro,
     setMacroHistory,
     setCorruptionHistory,
@@ -514,6 +521,14 @@ export function GameContent() {
           activePlayer={activePlayer}
           clientId={clientId}
           isGameOver={isGameOver}
+        />
+
+        <PublicContractCard
+          contract={getPublicContract(cycleRound)}
+          players={players}
+          tiles={perimeterTiles}
+          claimedPlayerIds={publicContractClaims}
+          visible={!isSetupOpen && !isGameOver}
         />
 
         {/* Mobile App Single-Screen Tabbed Workspace (zero-scroll on mobile) */}

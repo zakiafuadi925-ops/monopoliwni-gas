@@ -117,15 +117,15 @@ Meningkatkan jumlah keputusan bermakna per giliran dan membuat strategi pemain t
 
 ### Prioritas 1 — Kontrak dan Tujuan Putaran
 
-**Status: Diusulkan**
+**Status: Selesai — prototipe dasar diterapkan.**
 
 Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk merencanakan pembelian dan rute. Contoh: kuasai dua properti di pulau yang sama, kumpulkan pendapatan sewa tertentu, atau akhiri putaran dengan kas minimum. Tampilkan sasaran, progres, hadiah, dan sisa waktunya dengan jelas.
 
 **Nilai gameplay:** memberi tujuan alternatif selain mengumpulkan properti sebanyak mungkin dan menciptakan keputusan yang relevan pada setiap putaran.
 
-**Batas prototipe:** satu kontrak publik aktif untuk semua pemain, pergantian setiap empat putaran, progres dihitung dari state permainan, dan hadiah berupa kas/pengaruh. Mulai dari sasaran yang tidak memerlukan UI atau aturan baru yang kompleks.
+**Implementasi:** satu kontrak publik aktif untuk semua pemain, berganti setiap empat putaran. Tiga sasaran awal menguji kepemilikan properti satu pulau, pengaruh politik, dan simpanan kas. Progres tampil untuk seluruh pemain; hadiah Rp20 juta dan +8 pengaruh diberikan otomatis saat giliran berakhir, maksimal sekali per pemain per kontrak.
 
-**Selesai jika:** progres dan hadiah konsisten di semua giliran; kontrak tidak memberi hadiah ganda; kedua mode dapat mengakhiri kontrak dengan benar; hasilnya tercatat di log.
+**Verifikasi:** log mencatat klaim, status klaim ikut tersimpan/tersinkron, dan logika target memiliki unit test. Lakukan playtest untuk menilai ambang serta besaran hadiah sebelum menambah sasaran.
 
 ### Prioritas 2 — Pilihan Strategis di Petak
 
