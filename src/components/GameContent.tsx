@@ -571,6 +571,9 @@ export function GameContent() {
                 diceRollAnimation={diceRollAnimation}
                 onRollAnimationComplete={handleRollAnimationComplete}
                 isMoving={isMoving}
+                logs={logs}
+                onOpenLogs={() => navigate('/log')}
+                showActivityFeed
               />
             </div>
 
@@ -604,6 +607,7 @@ export function GameContent() {
                 activePlayerIndex={activePlayerIndex}
                 aliveCount={aliveCount}
                 logs={logs}
+                showActivity={false}
                 onOpenStats={() => navigate('/statistik')}
                 onOpenLogs={() => navigate('/log')}
               />

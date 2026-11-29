@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BoardTile, Player, MacroEconomy, IslandType } from '../types/game';
+import { BoardTile, Player, MacroEconomy, IslandType, GameLogItem } from '../types/game';
 import { formatRupiahShort } from '../utils/format';
 import { 
   Building2, 
@@ -42,6 +42,9 @@ interface BoardProps {
   } | null;
   onRollAnimationComplete?: () => void;
   isMoving?: boolean;
+  logs?: GameLogItem[];
+  onOpenLogs?: () => void;
+  showActivityFeed?: boolean;
 }
 
 // Map each tile ID 0..27 to grid row (0..7) and col (0..7)
@@ -74,10 +77,14 @@ export const Board: React.FC<BoardProps> = ({
   crestImage,
   diceRollAnimation,
   onRollAnimationComplete,
-  isMoving = false
+  isMoving = false,
+  logs = [],
+  onOpenLogs,
+  showActivityFeed = false,
 }) => {
   const [boardViewMode, setBoardViewMode] = useState<'GRID' | 'ISLANDS' | 'TRACK'>('GRID');
   const activePlayer = players[activePlayerIndex] || null;
+  const recentLogs = logs.slice(-3).reverse();
 
   // KPK Radar Scan parameters for Corruption Route
   const playersOnCorruption = players.filter(p => !p.isBankrupt && (p.isInCorruptionRoute || (p.position >= 100 && p.position <= 103)));
@@ -361,6 +368,79 @@ export const Board: React.FC<BoardProps> = ({
                 </h2>
               </div>
             </div>
+
+            {showActivityFeed && (
+              <section className="my-1 sm:my-2 flex min-h-0 flex-1 flex-col rounded-lg sm:rounded-xl border border-slate-700/80 bg-slate-950/70 p-2 sm:p-3 shadow-inner">
+                <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sky-500/30 bg-sky-950/60 text-sky-300">
+                      <FileText className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-200 sm:text-xs">
+                        Warta Papan
+                      </h3>
+                      <p className="text-[8px] text-slate-500 sm:text-[10px]">
+                        Catatan terbaru dari meja permainan
+                      </p>
+                    </div>
+                  </div>
+                  {onOpenLogs && (
+                    <button
+                      type="button"
+                      onClick={onOpenLogs}
+                      className="shrink-0 rounded-md border border-slate-700 px-2 py-1 text-[8px] font-bold text-slate-400 transition-colors hover:border-amber-500/50 hover:text-amber-300 sm:text-[10px]"
+                    >
+                      Semua log
+                    </button>
+                  )}
+                </div>
+
+                {recentLogs.length > 0 ? (
+                  <ul className="flex min-h-0 flex-1 flex-col gap-1.5">
+                    {recentLogs.map((log, index) => {
+                      const accent = log.type === 'DANGER'
+                        ? 'border-rose-500/60 bg-rose-950/25'
+                        : log.type === 'CASH'
+                          ? 'border-emerald-500/50 bg-emerald-950/20'
+                          : log.type === 'POLITIC'
+                            ? 'border-amber-500/50 bg-amber-950/20'
+                            : 'border-slate-700/70 bg-slate-900/55';
+
+                      return (
+                        <li
+                          key={log.id}
+                          className={`flex min-h-0 flex-1 items-center gap-2 rounded-lg border px-2.5 py-1.5 sm:px-3 ${accent}`}
+                        >
+                          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${index === 0 ? 'bg-amber-400' : 'bg-slate-600'}`} />
+                          <div className="min-w-0 flex-1">
+                            <div className="mb-0.5 flex items-center gap-1.5 text-[8px] font-mono text-slate-500 sm:text-[9px]">
+                              <time>{log.timestamp}</time>
+                              {log.playerName && (
+                                <>
+                                  <span>·</span>
+                                  <span className="truncate" style={{ color: log.playerColor || undefined }}>
+                                    {log.playerName}
+                                  </span>
+                                </>
+                              )}
+                              {index === 0 && <span className="text-amber-400">· TERBARU</span>}
+                            </div>
+                            <p className="line-clamp-2 text-[9px] leading-relaxed text-slate-300 sm:text-[11px]">
+                              {log.message}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-800 px-3 text-center text-[10px] text-slate-500">
+                    Belum ada kabar. Permainan menunggu keputusan pertama.
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* Middle of Center: THE CORRUPTION ROUTE (Jalur Korupsi & Nepotisme) with DYNAMIC RADAR SCAN */}
             <div 

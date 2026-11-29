@@ -8,6 +8,7 @@ interface LiveStandingsCardProps {
   activePlayerIndex: number;
   aliveCount: number;
   logs: GameLogItem[];
+  showActivity?: boolean;
   onOpenStats: () => void;
   onOpenLogs: () => void;
 }
@@ -17,6 +18,7 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
   activePlayerIndex,
   aliveCount,
   logs,
+  showActivity = true,
   onOpenStats,
   onOpenLogs,
 }) => {
@@ -79,7 +81,7 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
       </ul>
 
       {/* Activity ticker */}
-      {recentLogs.length > 0 && (
+      {showActivity && recentLogs.length > 0 && (
         <div className="border-t border-slate-700/50">
           <div className="flex items-center justify-between px-3 py-1.5">
             <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">
