@@ -49,9 +49,11 @@ Untuk log, pertahankan ringkasan beberapa kejadian terbaru di layar utama dan pi
 
 ### 2. Selesaikan alur satu layar mobile
 
-**Status: Fondasi tersedia; perlu playtest dan penyesuaian.**
+**Status: Perapian awal selesai; validasi alur penuh masih berjalan.**
 
 Uji tab papan, HUD, klasemen, dan ekonomi bersama dock aksi tetap. Periksa apakah dock menutupi konten, apakah informasi status yang dibutuhkan pemain tersedia pada tab yang tepat, serta apakah perpindahan tab mempertahankan konteks giliran.
+
+Pemeriksaan terbaru pada 360×800, 390×844, dan 430×932 menemukan tidak ada overflow horizontal. Kartu kontrak mobile dipadatkan dengan progres pemain yang bisa dibuka saat diperlukan; tinggi ringkasnya sekitar 142 px. Tab ekonomi tetap menampilkan kontrol metrik dan filter pemain. Dock aksi tetap berada di bawah layar dengan tinggi 88 px. Pemeriksaan ini memakai sesi lokal 3 pemain pada putaran 1; variasi nama panjang, notifikasi padat, safe area perangkat, modal panjang, dan orientasi lanskap belum divalidasi.
 
 Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset`). Jangan memaksakan seluruh informasi muat tanpa scroll jika akibatnya teks atau kontrol menjadi terlalu kecil; informasi sekunder dapat berada di tab atau panel gulir.
 

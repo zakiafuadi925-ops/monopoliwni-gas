@@ -13,6 +13,7 @@ interface CorruptionD3AreaChartProps {
   initialMetric?: ChartMetricMode;
   height?: number;
   compact?: boolean;
+  condensed?: boolean;
 }
 
 export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
@@ -21,7 +22,8 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
   currentRound,
   initialMetric = 'SUSPICION',
   height = 240,
-  compact = false
+  compact = false,
+  condensed = false,
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -477,7 +479,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
       </div>
 
       {/* Detail controls stay available when the compact chart is expanded. */}
-      {(!compact || isExpanded) && <>
+      {(!condensed || isExpanded) && <>
       <div className="flex items-center justify-between gap-1 mb-2 bg-slate-900/80 p-1 rounded-xl border border-slate-800 text-[10px] font-mono font-bold">
         <button
           onClick={() => setMetricMode('SUSPICION')}
@@ -586,7 +588,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
       </div>
 
       {/* Interactive Tooltip & Live Point Details Bar */}
-      {activeDetailPoint && (!compact || isExpanded) && (
+      {activeDetailPoint && (!condensed || isExpanded) && (
         <div className="mt-2 p-2 bg-slate-900/95 border border-slate-800 rounded-xl space-y-1.5 text-xs">
           <div className="flex items-center justify-between pb-1 border-b border-slate-800 text-[10px] font-mono">
             <span className="text-amber-400 font-bold flex items-center gap-1">

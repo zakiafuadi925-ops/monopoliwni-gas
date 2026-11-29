@@ -530,6 +530,7 @@ export function GameContent() {
             tiles={perimeterTiles}
             claimedPlayerIds={publicContractClaims}
             visible={!isSetupOpen && !isGameOver}
+            compact
           />
         </div>
 
@@ -665,6 +666,7 @@ export function GameContent() {
                       currentRound={cycleRound}
                       height={70}
                       compact
+                      condensed
                     />
                   </div>
                 ) : desktopSidebarTab === 'KLASEMEN' ? (
