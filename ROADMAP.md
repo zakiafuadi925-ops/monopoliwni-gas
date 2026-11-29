@@ -1,6 +1,10 @@
-# Roadmap Modularisasi `src/App.tsx`
+# Roadmap Pengembangan Monopoli WNI Simulator
 
-Dokumen ini menjadi panduan bertahap untuk memecah [src/App.tsx](src/App.tsx) (~3.383 baris) menjadi modul-modul yang lebih kecil, terfokus, dan mudah diuji tanpa mematahkan alur permainan.
+Dokumen ini mencatat dua jalur kerja yang berbeda: modularisasi teknis dan pengembangan gameplay. Status fitur gameplay di bagian bawah adalah usulan yang belum dikerjakan kecuali ditandai selesai. Perbarui statusnya saat implementasi benar-benar masuk.
+
+## Jalur A — Modularisasi Kode
+
+Bagian ini menjadi panduan bertahap untuk memecah [src/App.tsx](src/App.tsx) (~3.383 baris saat roadmap ini disusun) menjadi modul-modul yang lebih kecil, terfokus, dan mudah diuji tanpa mematahkan alur permainan.
 
 ---
 
@@ -102,3 +106,85 @@ Target ukuran akhir `src/App.tsx`: **~200–350 baris** yang hanya berisi:
    npm test
    npm run build
    ```
+
+---
+
+## Jalur B — Pengembangan Gameplay
+
+### Sasaran
+
+Meningkatkan jumlah keputusan bermakna per giliran dan membuat strategi pemain terasa berbeda, tanpa mengganti fondasi papan, ekonomi, dan mode permainan yang sudah berjalan. Implementasi fitur baru harus tetap mengikuti batas engine/hook/UI di [AGENTS.md](AGENTS.md).
+
+### Prioritas 1 — Kontrak dan Tujuan Putaran
+
+**Status: Diusulkan**
+
+Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk merencanakan pembelian dan rute. Contoh: kuasai dua properti di pulau yang sama, kumpulkan pendapatan sewa tertentu, atau akhiri putaran dengan kas minimum. Tampilkan sasaran, progres, hadiah, dan sisa waktunya dengan jelas.
+
+**Nilai gameplay:** memberi tujuan alternatif selain mengumpulkan properti sebanyak mungkin dan menciptakan keputusan yang relevan pada setiap putaran.
+
+**Batas prototipe:** satu kontrak publik aktif untuk semua pemain, pergantian setiap empat putaran, progres dihitung dari state permainan, dan hadiah berupa kas/pengaruh. Mulai dari sasaran yang tidak memerlukan UI atau aturan baru yang kompleks.
+
+**Selesai jika:** progres dan hadiah konsisten di semua giliran; kontrak tidak memberi hadiah ganda; kedua mode dapat mengakhiri kontrak dengan benar; hasilnya tercatat di log.
+
+### Prioritas 2 — Pilihan Strategis di Petak
+
+**Status: Diusulkan**
+
+Tambahkan pilihan tindakan ketika mendarat pada properti netral: beli, lewati, atau (bila memenuhi syarat) ajukan penawaran/ambil opsi pembiayaan. Fokus awalnya pada kejelasan konsekuensi dan keputusan penggunaan kas, bukan menambah banyak jalur papan.
+
+Setelah itu, uji satu percabangan rute berbiaya: rute langsung yang mahal dibanding rute biasa yang lebih panjang atau berisiko. Jangan menambahkan percabangan sebelum pemain dapat melihat tujuan, biaya, dan konsekuensinya sebelum memilih.
+
+**Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
+
+**Selesai jika:** biaya dan hasil pilihan ditampilkan sebelum konfirmasi; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log.
+
+### Prioritas 3 — Negosiasi Aset Antarpemain
+
+**Status: Sebagian tersedia — barter dasar sudah ada; perlu evaluasi sebelum diperluas.**
+
+Periksa alur trade yang ada di `src/engine/trade.ts` dan modal terkait. Tingkatkan penemuan dan kemudahan negosiasi terlebih dahulu. Tahap lanjutan dapat menambahkan penawaran kombinasi kas dan beberapa properti atau counter-offer. Hindari janji masa depan sebelum sistem dapat melacak, menampilkan, dan menyelesaikan kewajiban tersebut dengan aman.
+
+**Nilai gameplay:** menambah interaksi langsung, terutama ketika posisi bidak tidak mempertemukan pemain dengan aset lawan.
+
+**Selesai jika:** semua aset/uang yang ditawarkan tervalidasi terhadap state terkini; transaksi atomik; penawaran batal atau kedaluwarsa tidak mengubah state; pemain dapat memahami hasil akhir sebelum menyetujui.
+
+### Prioritas 4 — Keputusan Bertahap pada Rute Korupsi
+
+**Status: Diusulkan — rute dan audit sudah ada.**
+
+Rute korupsi saat ini telah memberi imbalan, menambah kecurigaan, dan membuka audit. Pengembangan berikutnya sebaiknya membuat risiko lebih terbaca sebelum pemain memilih: tampilkan tingkat paparan, potensi keuntungan, dan tindakan yang tersedia. Uji pilihan untuk keluar, melanjutkan, atau membayar biaya mitigasi pada titik yang sesuai.
+
+**Nilai gameplay:** menjadikan rute sebagai keputusan risiko yang direncanakan alih-alih kejutan yang baru terbaca setelah pemain masuk.
+
+**Selesai jika:** pemain melihat konsekuensi utama sebelum mengambil keputusan; mitigasi punya biaya dan batas yang jelas; peluang audit tetap seimbang; aturan dapat diuji sebagai fungsi engine.
+
+### Prioritas 5 — Peran Karakter yang Lebih Khas
+
+**Status: Sebagian tersedia — karakter sudah memiliki statistik dan trait; dampaknya perlu ditinjau.**
+
+Audit penggunaan trait karakter yang ada. Perkuat perbedaan gaya bermain melalui pilihan atau sinergi yang mengubah keputusan—misalnya akses negosiasi, ketahanan menghadapi tagihan, atau keunggulan lobi—bukan sekadar menambahkan bonus pasif. Hindari menambah karakter sebelum peran yang sudah ada terasa berbeda dalam permainan nyata.
+
+**Nilai gameplay:** memberi alasan untuk mencoba ulang dengan karakter dan strategi berbeda.
+
+**Selesai jika:** setiap karakter punya keunggulan yang dapat dirasakan tanpa mendominasi; trait tampil dan dijelaskan di setup; efeknya tercakup dalam unit test atau skenario balans.
+
+### Prioritas 6 — Kebijakan sebagai Agenda Politik
+
+**Status: Sebagian tersedia — parlemen, koalisi, dan proposal hukum sudah ada.**
+
+Tinjau biaya, syarat, durasi, dan dampak kebijakan aktif. Langkah peningkatan yang disarankan adalah memperjelas konsekuensi bagi pengusul, koalisi, dan lawan serta memberi ruang untuk respons yang dapat dipahami. Hindari menambah proposal baru sebelum tiap efek yang tersedia terasa berbeda dan seimbang.
+
+**Nilai gameplay:** membuat pengaruh politik menjadi rencana jangka menengah dan sumber persaingan, bukan hanya sumber bonus.
+
+**Selesai jika:** syarat serta durasi terlihat sebelum voting; dampak kebijakan dapat diprediksi; interaksi veto/koalisi tidak mengunci permainan; efek inti dicakup pengujian engine.
+
+### Urutan Pengerjaan
+
+1. Ukur dan tinjau mekanik yang sudah aktif: trade, karakter, parlemen, serta jalur korupsi.
+2. Prototipe kontrak/tujuan putaran sebagai fitur gameplay baru pertama.
+3. Iterasi pilihan tindakan pada petak; baru kemudian uji percabangan rute kecil.
+4. Tingkatkan trade berdasarkan temuan penggunaan dan kebutuhan sesi multiplayer.
+5. Perdalam risiko korupsi, karakter, dan kebijakan setelah data permainan menunjukkan titik yang kurang menarik atau terlalu kuat.
+
+Urutan ini mengutamakan mekanik yang menambah keputusan secara langsung dan dapat diprototipekan tanpa merombak sistem ekonomi inti. Untuk setiap fitur, catat perubahan status, keputusan balans, dan hasil verifikasi di sini.
