@@ -33,6 +33,7 @@ interface PlayerHUDProps {
   onEndTurn: () => void;
   onPayJailBribe: () => void;
   compact?: boolean;
+  showActions?: boolean;
 }
 
 export const PlayerHUD: React.FC<PlayerHUDProps> = ({
@@ -48,6 +49,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
   onEndTurn,
   onPayJailBribe,
   compact = false,
+  showActions = true,
 }) => {
   const inflationFactor = 1 + (macro.inflationRate / 100);
   const adjustedPrice = currentTile.price ? Math.round(currentTile.price * inflationFactor) : 0;
@@ -209,7 +211,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
       </div>
 
       {/* Action Controls Row */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      {showActions && <div className={`flex flex-col sm:flex-row items-stretch sm:items-center justify-between ${compact ? 'gap-2' : 'gap-3'}`}>
         {/* Dice Roller */}
         <div className="flex items-center gap-2 flex-wrap">
           <DiceRoller 
@@ -296,7 +298,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

@@ -28,7 +28,7 @@ import { GameHeader } from './GameHeader';
 import { GameNoticesBanner } from './GameNoticesBanner';
 import { LiveStandingsCard } from './LiveStandingsCard';
 import { MobileActionDock } from './MobileActionDock';
-import { MobileGameWorkspace } from './MobileGameWorkspace';
+import { MobileGameWorkspace, type MobileTab } from './MobileGameWorkspace';
 import { GameModals, DrawCardEventState, RentCrisisState } from './GameModals';
 import { RentTransferData } from './ManualRentPaymentModal';
 
@@ -74,6 +74,7 @@ export function GameContent() {
   const [showTradeModal, setShowTradeModal] = useState<boolean>(() => route.path === '/dagang');
   const [gameSpeed, setGameSpeed] = useState<1 | 2 | 4>(1);
   const [desktopSidebarTab, setDesktopSidebarTab] = useState<'INTELIJEN' | 'KLASEMEN'>('INTELIJEN');
+  const [mobileTab, setMobileTab] = useState<MobileTab>('BOARD');
   const pace = (ms: number) => Math.max(120, Math.round(ms / gameSpeed));
 
   // Ephemeral UI & Turn Animation State
@@ -517,6 +518,8 @@ export function GameContent() {
 
         {/* Mobile App Single-Screen Tabbed Workspace (zero-scroll on mobile) */}
         <MobileGameWorkspace
+          activeTab={mobileTab}
+          onActiveTabChange={setMobileTab}
           players={players}
           activePlayer={activePlayer}
           activePlayerIndex={activePlayerIndex}
@@ -667,6 +670,7 @@ export function GameContent() {
           isRolling={isRolling}
           isMoving={isMoving}
           isOnlineTurnLocked={Boolean(onlineRoomCode && activePlayer.id !== clientId)}
+          hideStatus={mobileTab === 'HUD'}
           onRoll={handleRollDice}
           onBuyProperty={handleBuyProperty}
           onUpgradeProperty={handleUpgradeProperty}

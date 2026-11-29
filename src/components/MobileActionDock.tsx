@@ -19,6 +19,7 @@ interface MobileActionDockProps {
   isRolling: boolean;
   isMoving: boolean;
   isOnlineTurnLocked: boolean;
+  hideStatus?: boolean;
   onRoll: (d1: number, d2: number, total: number) => void;
   onBuyProperty: () => void;
   onUpgradeProperty?: () => void;
@@ -35,6 +36,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
   isRolling,
   isMoving,
   isOnlineTurnLocked,
+  hideStatus = false,
   onRoll,
   onBuyProperty,
   onUpgradeProperty,
@@ -84,7 +86,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
   return (
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/97 backdrop-blur-md border-t border-slate-700/70 shadow-2xl pb-[env(safe-area-inset-bottom)]">
       {/* Player badge + quick vitals row */}
-      <div className="flex items-center gap-1.5 px-3 pt-2 pb-1.5">
+      {!hideStatus && <div className="flex items-center gap-1.5 px-3 pt-2 pb-1.5">
         <span
           className="w-2.5 h-2.5 rounded-full flex-shrink-0"
           style={{ backgroundColor: activePlayer.color }}
@@ -123,7 +125,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
         >
           <BarChart3 size={15} />
         </button>
-      </div>
+      </div>}
 
       {/* Locked overlay message */}
       {isOnlineTurnLocked && (
@@ -134,7 +136,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
 
       {/* Action buttons row */}
       {!isOnlineTurnLocked && (
-        <div className="flex items-center gap-2 px-3 pb-2.5">
+        <div className={`flex items-center gap-2 px-3 ${hideStatus ? 'pt-2 pb-2.5' : 'pb-2.5'}`}>
           {/* Roll dice */}
           {!hasRolled && !activePlayer.inJail && (
             <button

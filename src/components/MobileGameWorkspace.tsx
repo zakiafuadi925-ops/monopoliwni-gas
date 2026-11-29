@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ActiveLaw,
   BoardTile,
@@ -16,9 +16,11 @@ import { CorruptionD3AreaChart } from './CorruptionD3AreaChart';
 import { LiveStandingsCard } from './LiveStandingsCard';
 import { Map, User, Trophy, TrendingUp, MapPin } from 'lucide-react';
 
-type MobileTab = 'BOARD' | 'HUD' | 'STANDINGS' | 'ECONOMY';
+export type MobileTab = 'BOARD' | 'HUD' | 'STANDINGS' | 'ECONOMY';
 
 interface MobileGameWorkspaceProps {
+  activeTab: MobileTab;
+  onActiveTabChange: (tab: MobileTab) => void;
   players: Player[];
   activePlayer: Player | null;
   activePlayerIndex: number;
@@ -57,6 +59,8 @@ const TREND_LABEL: Record<MacroEconomy['trend'], { text: string; cls: string }> 
 };
 
 export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
+  activeTab,
+  onActiveTabChange,
   players,
   activePlayer,
   activePlayerIndex,
@@ -86,7 +90,6 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
   onOpenStats,
   onOpenLogs,
 }) => {
-  const [activeTab, setActiveTab] = useState<MobileTab>('BOARD');
   const trend = TREND_LABEL[macro.trend];
 
   const tabs: Array<{ id: MobileTab; label: string; icon: React.ReactNode }> = [
@@ -101,7 +104,7 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
       {/* Compact 1-line Macro Ticker */}
       <button
         type="button"
-        onClick={() => setActiveTab('ECONOMY')}
+        onClick={() => onActiveTabChange('ECONOMY')}
         className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[10px] font-mono text-slate-300 active:scale-[0.99] transition-transform"
       >
         <div className="flex items-center gap-2 min-w-0 truncate">
@@ -135,7 +138,7 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
               key={tab.id}
               role="tab"
               aria-selected={isActive}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => onActiveTabChange(tab.id)}
               className={`min-h-[36px] px-1.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                 isActive
                   ? 'bg-amber-500 text-slate-950 shadow-md'
@@ -165,7 +168,7 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setActiveTab('HUD')}
+                onClick={() => onActiveTabChange('HUD')}
                 className="text-[10px] font-bold text-sky-400 hover:text-sky-300 shrink-0"
               >
                 Detail →
@@ -204,6 +207,8 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
           onUpgradeProperty={onUpgradeProperty}
           onEndTurn={onEndTurn}
           onPayJailBribe={onPayJailBribe}
+          compact
+          showActions={false}
         />
       )}
 
@@ -226,11 +231,14 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
             cycleRound={cycleRound}
             aliveCount={aliveCount}
             totalPlayers={players.length}
+            compact
           />
           <CorruptionD3AreaChart
             players={players}
             history={corruptionHistory}
             currentRound={cycleRound}
+            height={150}
+            compact
           />
         </div>
       )}
