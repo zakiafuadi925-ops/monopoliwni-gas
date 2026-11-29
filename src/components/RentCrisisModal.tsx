@@ -272,7 +272,7 @@ export const RentCrisisModal: React.FC<RentCrisisModalProps> = ({
 
             {ownedTiles.length === 0 ? (
               <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/50 text-center text-xs text-slate-400">
-                <Building2 className="w-6 h-6 text-slate-600 mx-auto mb-1 opacity-50" />
+                <Building2 className="w-6 h-6 text-slate-400 mx-auto mb-1 opacity-50" />
                 <span>Anda tidak memiliki Surat Tanah tersisa yang dapat dijual.</span>
               </div>
             ) : (

@@ -226,18 +226,18 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
         <div className="logbook-modal-toolbar p-3 sm:p-4 bg-slate-900/90 border-b border-slate-800 flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between shrink-0">
           {/* Search Box */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Cari kata kunci: 'Surat Tanah', 'Macet', 'KPK', 'Inflasi', nama pemain..."
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-xs text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-amber-400"
             />
             {searchQuery && (
               <button 
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 text-xs font-bold"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-300 text-xs font-bold"
               >
                 ✕
               </button>
@@ -299,9 +299,9 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
         <div className="logbook-modal-timeline min-h-0 flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 space-y-2.5 custom-scrollbar bg-slate-950/40">
           {displayList.length === 0 ? (
             <div className="text-center py-16">
-              <History className="w-12 h-12 text-slate-600 mx-auto mb-3 opacity-60" />
+              <History className="w-12 h-12 text-slate-400 mx-auto mb-3 opacity-60" />
               <p className="text-sm font-bold text-slate-400">Tidak ada catatan yang cocok dengan filter.</p>
-              <p className="text-xs text-slate-600 mt-1">Coba bersihkan pencarian atau pilih kategori lain.</p>
+              <p className="text-xs text-slate-400 mt-1">Coba bersihkan pencarian atau pilih kategori lain.</p>
               {(searchQuery || selectedCategory !== 'ALL' || selectedPlayerId !== 'ALL') && (
                 <button
                   onClick={() => {
@@ -327,8 +327,8 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
                 >
                   {/* Timestamp and Category Badge */}
                   <div className="flex flex-col items-start gap-1 shrink-0 pt-0.5 w-24 sm:w-28">
-                    <span className="font-mono text-[10px] text-slate-500 tracking-tight flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-slate-600" />
+                    <span className="font-mono text-[10px] text-slate-400 tracking-tight flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-slate-400" />
                       {log.timestamp}
                     </span>
                     <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase flex items-center gap-1 ${badge.border}`}>
@@ -364,7 +364,7 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
         </div>
 
         {/* Footer info bar */}
-        <div className="logbook-modal-footer shrink-0 px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div className="logbook-modal-footer shrink-0 px-4 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-400">
           <span>Menampilkan {displayList.length} dari {logs.length} total rekaman sejarah</span>
           <button
             onClick={onClose}

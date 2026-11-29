@@ -113,7 +113,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
 
         <div className="flex items-center gap-1.5 text-[10px] text-slate-300 font-mono bg-slate-950/70 border border-slate-800 px-2 py-0.5 rounded-lg">
           <span className="text-amber-300 font-bold">📍 Petak #{currentTile.id}</span>
-          <span className="text-slate-600">·</span>
+          <span className="text-slate-400">·</span>
           <span className="text-slate-300 truncate max-w-[130px] font-medium">{currentTile.shortName || currentTile.name}</span>
         </div>
       </div>
@@ -294,7 +294,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
               min-h-[44px] flex-1 sm:flex-initial py-2.5 px-5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md
               ${(hasRolled || player.inJail) && !player.isAi
                 ? 'bg-slate-100 hover:bg-white text-slate-900 cursor-pointer active:scale-95'
-                : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed opacity-70'
+                : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed opacity-70'
               }
             `}
           >

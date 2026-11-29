@@ -347,7 +347,7 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
                         className={`
                           py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-md
                           ${isRollingDebate
-                            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                            ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
                             : 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer active:scale-95 shadow-rose-950/60'
                           }
                         `}
@@ -637,7 +637,7 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
                               : 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer active:scale-95'
                             : isCoalitionAct && !partnerPlayer
                               ? 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
-                              : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                              : 'bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700'
                           }
                         `}
                       >

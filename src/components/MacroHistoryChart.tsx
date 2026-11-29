@@ -211,7 +211,7 @@ export const MacroHistoryChart: React.FC<MacroHistoryChartProps> = ({
               {macro.inflationRate > 10 ? 'Krisis' : macro.inflationRate > 7 ? 'Waspada' : 'Stabil'}
             </span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">
+          <span className="text-[10px] text-slate-400 mt-1 block">
             Pengali harga tanah: {((1 + macro.inflationRate / 100)).toFixed(2)}x
           </span>
         </div>
@@ -241,7 +241,7 @@ export const MacroHistoryChart: React.FC<MacroHistoryChartProps> = ({
               BI: {formatPercent(macro.biRate)}
             </span>
           </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">
+          <span className="text-[10px] text-slate-400 mt-1 block">
             Depresiasi Rupiah mempengaruhi denda import
           </span>
         </div>
@@ -475,7 +475,7 @@ export const MacroHistoryChart: React.FC<MacroHistoryChartProps> = ({
         {/* Collapsible History Table */}
         {showTable && (
           <div className="pt-2 border-t border-slate-800 space-y-1.5 animate-in fade-in duration-200">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
               Catatan Historis Lengkap Putaran
             </span>
             <div className="max-h-48 overflow-y-auto space-y-1 pr-1 font-mono text-[11px]">
@@ -486,7 +486,7 @@ export const MacroHistoryChart: React.FC<MacroHistoryChartProps> = ({
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-slate-400 font-bold">{pt.label}</span>
-                    <span className="text-slate-500 text-[10px] font-sans truncate max-w-[140px]">
+                    <span className="text-slate-400 text-[10px] font-sans truncate max-w-[140px]">
                       {pt.note || pt.fullPeriod}
                     </span>
                   </div>

@@ -360,7 +360,7 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-400">
                         {serverOnline
                           ? 'Belum ada room terbuka. Buat room baru di sebelah kiri.'
                           : 'Jalankan `npm run server` di terminal untuk mengaktifkan lobby online.'}
@@ -401,7 +401,7 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
                       return (
                         <div
                           key={`empty_${slotIdx}`}
-                          className="px-3 py-2.5 bg-slate-950/40 border border-dashed border-slate-800 rounded-xl text-xs text-slate-500 flex items-center justify-center"
+                          className="px-3 py-2.5 bg-slate-950/40 border border-dashed border-slate-800 rounded-xl text-xs text-slate-400 flex items-center justify-center"
                         >
                           Slot #{slotIdx + 1} Kosong
                         </div>

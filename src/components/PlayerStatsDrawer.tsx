@@ -496,7 +496,7 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
 
               {ownedTileObjects.length === 0 ? (
                 <div className="text-center py-8 bg-slate-950/40 rounded-xl border border-slate-800">
-                  <Building2 className="w-10 h-10 text-slate-600 mx-auto mb-2" />
+                  <Building2 className="w-10 h-10 text-slate-400 mx-auto mb-2" />
                   <p className="text-xs text-slate-400 font-medium">
                     Belum memiliki Surat Tanah. Beli Surat Tanah kota saat mendarat di petak perwakilan!
                   </p>
@@ -541,7 +541,7 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
                           <span className="text-xs font-mono font-bold text-emerald-400 block">
                             +{formatRupiahShort(curRent)} / Singgah
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-slate-400">
                             Pendapatan Sewa
                           </span>
                         </div>
@@ -607,7 +607,7 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
               )}
 
               {logs.length === 0 ? (
-                <p className="text-xs text-slate-500 text-center py-6">
+                <p className="text-xs text-slate-400 text-center py-6">
                   Belum ada catatan aktivitas.
                 </p>
               ) : (
@@ -633,7 +633,7 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
                         key={log.id}
                         className="p-2.5 bg-slate-950/80 border border-slate-800/80 rounded-xl text-xs flex items-start gap-2.5"
                       >
-                        <span className="text-[10px] font-mono text-slate-500 shrink-0 pt-0.5">
+                        <span className="text-[10px] font-mono text-slate-400 shrink-0 pt-0.5">
                           {log.timestamp}
                         </span>
                         <div className="flex-1">

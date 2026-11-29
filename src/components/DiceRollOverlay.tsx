@@ -356,7 +356,7 @@ export const DiceRollOverlay: React.FC<DiceRollOverlayProps> = ({
         )}
 
         {/* Skip hint */}
-        <span className="text-[10px] text-slate-500 flex items-center gap-1 mt-3 sm:mt-4 hover:text-slate-300 transition-colors">
+        <span className="text-[10px] text-slate-400 flex items-center gap-1 mt-3 sm:mt-4 hover:text-slate-300 transition-colors">
           <FastForward className="w-3 h-3" />
           <span>Klik di mana saja untuk melewati</span>
         </span>

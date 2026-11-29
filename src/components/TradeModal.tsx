@@ -191,7 +191,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                   </div>
                   <div className="space-y-1.5">
                     {proposerTiles.length === 0 ? (
-                      <p className="text-[11px] text-slate-500 italic">Belum punya properti.</p>
+                      <p className="text-[11px] text-slate-400 italic">Belum punya properti.</p>
                     ) : (
                       proposerTiles.map(tile => (
                         <button
@@ -243,7 +243,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     </div>
                     <div className="space-y-1.5">
                       {targetTiles.length === 0 ? (
-                        <p className="text-[11px] text-slate-500 italic">Lawan belum punya properti.</p>
+                        <p className="text-[11px] text-slate-400 italic">Lawan belum punya properti.</p>
                       ) : (
                         targetTiles.map(tile => (
                           <button

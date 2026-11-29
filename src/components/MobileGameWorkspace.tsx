@@ -111,11 +111,11 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
           <span>
             Inflasi <strong className="text-amber-300">{macro.inflationRate.toFixed(1)}%</strong>
           </span>
-          <span className="text-slate-600">·</span>
+          <span className="text-slate-400">·</span>
           <span>
             BI <strong className="text-sky-300">{macro.biRate.toFixed(2)}%</strong>
           </span>
-          <span className="text-slate-600">·</span>
+          <span className="text-slate-400">·</span>
           <span>
             USD <strong className="text-emerald-300">{macro.usdIdrRate.toLocaleString('id-ID')}</strong>
           </span>

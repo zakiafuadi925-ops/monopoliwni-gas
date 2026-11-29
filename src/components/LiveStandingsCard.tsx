@@ -37,7 +37,7 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
         <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
           <Trophy size={13} className="text-amber-400" />
           <span>Klasemen Live</span>
-          <span className="text-slate-500 font-normal">· {aliveCount} aktif</span>
+          <span className="text-slate-400 font-normal">· {aliveCount} aktif</span>
         </div>
         <button
           onClick={onOpenStats}
@@ -62,7 +62,7 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
             >
               <span
                 className={`w-4 text-center font-bold ${
-                  rank === 0 ? 'text-amber-400' : rank === 1 ? 'text-slate-300' : rank === 2 ? 'text-amber-700' : 'text-slate-500'
+                  rank === 0 ? 'text-amber-400' : rank === 1 ? 'text-slate-300' : rank === 2 ? 'text-amber-700' : 'text-slate-400'
                 }`}
               >
                 {p.isBankrupt ? <Skull size={10} className="text-red-500 mx-auto" /> : `#${rank + 1}`}
@@ -84,7 +84,7 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
       {showActivity && recentLogs.length > 0 && (
         <div className="border-t border-slate-700/50">
           <div className="flex items-center justify-between px-3 py-1.5">
-            <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">
+            <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
               Aktivitas Terkini
             </span>
             <button
@@ -97,7 +97,7 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
           <ul className="pb-2 space-y-0.5 px-3">
             {recentLogs.map((log, i) => (
               <li key={i} className="text-[10px] text-slate-400 truncate leading-relaxed">
-                <span className="text-slate-600 mr-1">{log.timestamp}</span>
+                <span className="text-slate-400 mr-1">{log.timestamp}</span>
                 {log.message}
               </li>
             ))}

@@ -130,7 +130,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 className="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-xs"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="font-mono font-bold text-slate-500 w-4">
+                  <span className="font-mono font-bold text-slate-400 w-4">
                     #{idx + 1}
                   </span>
                   <span>{p.avatar}</span>

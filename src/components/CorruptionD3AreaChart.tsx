@@ -627,7 +627,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
                     <span className={`text-[10px] font-bold ${pData.kpkSuspicionLevel > 50 ? 'text-rose-400' : 'text-slate-300'}`}>
                       KPK {pData.kpkSuspicionLevel}%
                     </span>
-                    <span className="text-slate-600">|</span>
+                    <span className="text-slate-400">|</span>
                     <span className="text-[10px] font-bold text-emerald-400">
                       {formatRupiahShort(pData.totalCorruptionGains)}
                     </span>

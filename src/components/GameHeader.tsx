@@ -110,7 +110,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({
                 Putaran&nbsp;
                 <span className="text-amber-300 font-semibold">{cycleRound}</span>
                 {typeof maxRounds === 'number' && (
-                  <span className="text-slate-500">/{maxRounds}</span>
+                  <span className="text-slate-400">/{maxRounds}</span>
                 )}{' '}
                 · {monthName} · {aliveCount}/{totalPlayers} pemain
               </span>

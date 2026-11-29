@@ -250,7 +250,7 @@ export const KPKRadarGauge: React.FC<KPKRadarProps> = ({
           <span className={`font-bold font-mono tracking-tight px-1 py-0.2 rounded truncate max-w-[65%] shrink-0 ${status.bgColor} ${status.color}`}>
             {status.label}
           </span>
-          <span className="text-slate-500 text-[8px] sm:text-[9px] font-mono shrink-0 whitespace-nowrap">
+          <span className="text-slate-400 text-[8px] sm:text-[9px] font-mono shrink-0 whitespace-nowrap">
             {player.kpkSuspicionLevel > 50 ? 'Dadu 1-4' : 'Dadu 1-3'}
           </span>
         </div>
@@ -558,7 +558,7 @@ export const StressIndicator: React.FC<StressIndicatorProps> = ({
           <span className={`font-bold font-mono tracking-tight px-1 py-0.2 rounded ${status.bgColor} ${status.color}`}>
             {status.label}
           </span>
-          <span className="text-slate-500 text-[8px] sm:text-[9px] font-mono">
+          <span className="text-slate-400 text-[8px] sm:text-[9px] font-mono">
             {status.isCritical ? 'Psikiater!' : 'Maks 100%'}
           </span>
         </div>
@@ -763,7 +763,7 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
             <span className="font-mono text-[11px] sm:text-xs font-black text-amber-300">
               {player.politicalInfluence}
             </span>
-            <span className="text-[8px] sm:text-[9px] text-slate-500 font-mono">
+            <span className="text-[8px] sm:text-[9px] text-slate-400 font-mono">
               /100
             </span>
           </div>
@@ -794,7 +794,7 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
           <span className={`font-bold font-mono tracking-tight px-1 py-0.2 rounded truncate max-w-[65%] shrink-0 ${clout.bgColor} ${clout.badgeColor}`}>
             {clout.tierTitle}
           </span>
-          <span className="text-slate-500 text-[8px] sm:text-[9px] font-mono shrink-0 whitespace-nowrap">
+          <span className="text-slate-400 text-[8px] sm:text-[9px] font-mono shrink-0 whitespace-nowrap">
             {player.politicalInfluence >= 35 ? 'Anti-KPK ✓' : player.politicalInfluence >= 20 ? 'Subsidi ✓' : 'Sipil'}
           </span>
         </div>
@@ -843,7 +843,7 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
                 <span className="text-3xl font-black font-mono text-amber-400">
                   {player.politicalInfluence}
                 </span>
-                <span className="text-sm font-mono text-slate-500"> / 100</span>
+                <span className="text-sm font-mono text-slate-400"> / 100</span>
               </div>
               <p className="text-xs text-slate-300">
                 Modal politik digunakan untuk mengesahkan Undang-Undang saat mendarat di <strong>DPR Senayan (Petak #21)</strong>.
@@ -857,12 +857,12 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
               </span>
 
               <div className="space-y-1.5">
-                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${player.politicalInfluence >= 35 ? 'bg-amber-950/30 border-amber-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${player.politicalInfluence >= 35 ? 'bg-amber-950/30 border-amber-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
                   <div className="flex items-center gap-2">
                     {player.politicalInfluence >= 35 ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     ) : (
-                      <Lock className="w-4 h-4 text-slate-600 shrink-0" />
+                      <Lock className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
                     <div>
                       <div className="font-bold">RUU Pelemahan Wewenang Penyadapan KPK</div>
@@ -872,12 +872,12 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
                   <span className="font-mono font-bold text-xs">35 Poin</span>
                 </div>
 
-                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${player.politicalInfluence >= 30 ? 'bg-amber-950/30 border-amber-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${player.politicalInfluence >= 30 ? 'bg-amber-950/30 border-amber-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
                   <div className="flex items-center gap-2">
                     {player.politicalInfluence >= 30 ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     ) : (
-                      <Lock className="w-4 h-4 text-slate-600 shrink-0" />
+                      <Lock className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
                     <div>
                       <div className="font-bold">UU Pajak Progresif Barang Mewah</div>
@@ -887,12 +887,12 @@ export const PoliticalInfluenceGauge: React.FC<PoliticalInfluenceProps> = ({
                   <span className="font-mono font-bold text-xs">30 Poin</span>
                 </div>
 
-                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${player.politicalInfluence >= 20 ? 'bg-amber-950/30 border-amber-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center justify-between ${player.politicalInfluence >= 20 ? 'bg-amber-950/30 border-amber-500/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
                   <div className="flex items-center gap-2">
                     {player.politicalInfluence >= 20 ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     ) : (
-                      <Lock className="w-4 h-4 text-slate-600 shrink-0" />
+                      <Lock className="w-4 h-4 text-slate-400 shrink-0" />
                     )}
                     <div>
                       <div className="font-bold">UU Subsidi Usaha Mikro & UMKM</div>

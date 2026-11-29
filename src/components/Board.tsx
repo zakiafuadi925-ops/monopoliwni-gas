@@ -378,7 +378,7 @@ export const Board: React.FC<BoardProps> = ({
                       <h3 className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-200 sm:text-xs">
                         Warta Papan
                       </h3>
-                      <p className="text-[8px] text-slate-500 sm:text-[10px]">
+                      <p className="text-[8px] text-slate-400 sm:text-[10px]">
                         Catatan terbaru dari meja permainan
                       </p>
                     </div>
@@ -412,7 +412,7 @@ export const Board: React.FC<BoardProps> = ({
                         >
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${index === 0 ? 'bg-amber-400' : 'bg-slate-600'}`} />
                           <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[8px] leading-none sm:text-[9px]">
-                            <time className="shrink-0 font-mono text-slate-500">{log.timestamp}</time>
+                            <time className="shrink-0 font-mono text-slate-400">{log.timestamp}</time>
                             {log.playerName && (
                               <span className="max-w-[82px] shrink-0 truncate font-medium" style={{ color: log.playerColor || undefined }}>
                                 {log.playerName}
@@ -428,7 +428,7 @@ export const Board: React.FC<BoardProps> = ({
                     })}
                   </ul>
                 ) : (
-                  <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-800 px-3 text-center text-[10px] text-slate-500">
+                  <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-800 px-3 text-center text-[10px] text-slate-400">
                     Belum ada kabar. Permainan menunggu keputusan pertama.
                   </div>
                 )}
@@ -840,7 +840,7 @@ export const Board: React.FC<BoardProps> = ({
                       ))}
                     </div>
 
-                    <ChevronRight className="w-4 h-4 text-slate-500" />
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
                   </div>
                 </div>
               );

@@ -103,7 +103,7 @@ export const PublicContractCard: React.FC<PublicContractCardProps> = ({
         </div>
       )}
 
-      {!compact && <p className="mt-1.5 text-[9px] text-slate-500 sm:hidden">
+      {!compact && <p className="mt-1.5 text-[9px] text-slate-400 sm:hidden">
         Hadiah: {formatRupiahShort(PUBLIC_CONTRACT_REWARD_CASH)} dan +{PUBLIC_CONTRACT_REWARD_INFLUENCE} pengaruh politik.
       </p>}
     </section>

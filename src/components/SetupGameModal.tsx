@@ -326,7 +326,7 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                  <Cloud className={`w-4 h-4 ${cloudOnline ? 'text-sky-400' : 'text-slate-500'}`} />
+                  <Cloud className={`w-4 h-4 ${cloudOnline ? 'text-sky-400' : 'text-slate-400'}`} />
                   <span>Simpanan Cloud ({cloudOnline ? (cloudMode === 'mongodb' ? 'MongoDB' : 'Server Memory') : 'Offline'})</span>
                 </span>
                 {cloudOnline && (

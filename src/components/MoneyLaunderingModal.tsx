@@ -271,7 +271,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
                         </div>
 
                         <span className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
+                          <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
                           <span className="truncate">{prop.location}</span>
                         </span>
 
@@ -288,7 +288,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
                     {/* Financial Specs & Buy Action */}
                     <div className="sm:text-right shrink-0 flex flex-col justify-between gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
                       <div>
-                        <span className="text-[10px] line-through text-slate-500 font-mono block">
+                        <span className="text-[10px] line-through text-slate-400 font-mono block">
                           Normal: {formatRupiah(adjustedNormalPrice)}
                         </span>
                         <div className="text-sm sm:text-base font-black text-emerald-300 font-mono">
@@ -377,7 +377,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
 
                         <div className="flex items-center justify-between pt-1.5 border-t border-slate-800/80">
                           <div>
-                            <span className="text-[9px] line-through text-slate-500 font-mono block">
+                            <span className="text-[9px] line-through text-slate-400 font-mono block">
                               {formatRupiah(normalPrice)}
                             </span>
                             <span className="text-xs font-black text-emerald-300 font-mono">
@@ -428,7 +428,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
                 min-h-[44px] py-2.5 px-5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-lg cursor-pointer
                 ${selectedLuxury && player.cash >= luxuryDiscountedPrice && getTileOwner(selectedLuxury.id) === null
                   ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-900/50'
-                  : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                  : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
                 }
               `}
             >
@@ -451,7 +451,7 @@ export const MoneyLaunderingModal: React.FC<MoneyLaunderingModalProps> = ({
                 min-h-[44px] py-2.5 px-5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-lg cursor-pointer
                 ${selectedPerimeterTile && player.cash >= perimeterDiscountedCost
                   ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-900/50'
-                  : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
+                  : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
                 }
               `}
             >

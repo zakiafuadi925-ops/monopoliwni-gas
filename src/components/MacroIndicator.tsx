@@ -197,7 +197,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
               }`}>
                 {formatPercent(macro.inflationRate)}
               </span>
-              <span className={`text-[9px] sm:text-[10px] ${isCrisis ? 'text-rose-300 font-bold' : 'text-slate-500'}`}>
+              <span className={`text-[9px] sm:text-[10px] ${isCrisis ? 'text-rose-300 font-bold' : 'text-slate-400'}`}>
                 {isCrisis ? '🚨 Bahaya' : macro.inflationRate > 6 ? '↑ Beban Naik' : 'Normal'}
               </span>
             </div>
@@ -210,7 +210,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
               <span className="text-sm sm:text-base font-bold font-mono text-cyan-400">
                 {formatPercent(macro.biRate)}
               </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500">Acuan Bunga</span>
+              <span className="text-[9px] sm:text-[10px] text-slate-400">Acuan Bunga</span>
             </div>
           </div>
 
@@ -221,7 +221,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
               <span className="text-sm sm:text-base font-bold font-mono text-emerald-400">
                 {formatRupiahShort(macro.usdIdrRate)}
               </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500">/ USD</span>
+              <span className="text-[9px] sm:text-[10px] text-slate-400">/ USD</span>
             </div>
           </div>
 
@@ -237,7 +237,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
                   {activeLaws.length} RUU Aktif
                 </span>
               ) : (
-                <span className="text-slate-500 font-normal">Belum ada UU</span>
+                <span className="text-slate-400 font-normal">Belum ada UU</span>
               )}
             </div>
           </div>

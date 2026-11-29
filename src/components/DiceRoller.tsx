@@ -82,7 +82,7 @@ export const DiceRoller: React.FC<DiceRollerProps> = ({
           className={`
             min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md
             ${disabled || isRolling
-              ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+              ? 'bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700'
               : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-950/40 cursor-pointer active:scale-95'
             }
           `}

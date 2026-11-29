@@ -194,7 +194,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
 
           {/* Waiting state */}
           {!canRoll && !canPayJail && !canBuy && !canUpgrade && !canEndTurn && (
-            <div className="flex-1 flex items-center justify-center py-2.5 text-xs text-slate-500">
+            <div className="flex-1 flex items-center justify-center py-2.5 text-xs text-slate-400">
               {isBusy ? 'Memproses…' : 'Menunggu aksi…'}
             </div>
           )}

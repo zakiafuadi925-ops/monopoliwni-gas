@@ -208,7 +208,7 @@ export const DrawCardModal: React.FC<DrawCardModalProps> = ({
                 <Dices className="w-4 h-4 text-amber-400" />
                 SISTEM KOCOK DADU NASIB (3 TINGKATAN KELAS):
               </span>
-              <span className="font-mono text-slate-500">Angka 1 s/d 6</span>
+              <span className="font-mono text-slate-400">Angka 1 s/d 6</span>
             </div>
 
             <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] sm:text-xs font-mono">

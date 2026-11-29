@@ -196,14 +196,14 @@ export const CorruptionRadarScan: React.FC<CorruptionRadarScanProps> = ({
           <div className="absolute inset-24 sm:inset-28 rounded-full border border-slate-800/60 pointer-events-none" />
 
           {/* Compass labels */}
-          <span className="absolute top-1 text-[8px] font-mono font-bold text-slate-500">000° UTARA</span>
-          <span className="absolute bottom-1 text-[8px] font-mono font-bold text-slate-500">180° SELATAN</span>
-          <span className="absolute left-1 text-[8px] font-mono font-bold text-slate-500">270°</span>
-          <span className="absolute right-1 text-[8px] font-mono font-bold text-slate-500">090°</span>
+          <span className="absolute top-1 text-[8px] font-mono font-bold text-slate-400">000° UTARA</span>
+          <span className="absolute bottom-1 text-[8px] font-mono font-bold text-slate-400">180° SELATAN</span>
+          <span className="absolute left-1 text-[8px] font-mono font-bold text-slate-400">270°</span>
+          <span className="absolute right-1 text-[8px] font-mono font-bold text-slate-400">090°</span>
 
           {/* Range Labels */}
-          <span className="absolute top-8 right-12 text-[7px] font-mono text-slate-500">15 KM</span>
-          <span className="absolute top-14 right-16 text-[7px] font-mono text-slate-500">5 KM</span>
+          <span className="absolute top-8 right-12 text-[7px] font-mono text-slate-400">15 KM</span>
+          <span className="absolute top-14 right-16 text-[7px] font-mono text-slate-400">5 KM</span>
 
           {/* THE ROTATING RADAR SWEEP LINE (Core Requested Effect) */}
           <div
@@ -305,7 +305,7 @@ export const CorruptionRadarScan: React.FC<CorruptionRadarScanProps> = ({
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id={`radar-grid-${actualSuspicion}`} width="30" height="30" patternUnits="userSpaceOnUse">
-              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-slate-600/40" />
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-slate-400/40" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill={`url(#radar-grid-${actualSuspicion})`} />
@@ -356,7 +356,7 @@ export const CorruptionRadarScan: React.FC<CorruptionRadarScanProps> = ({
 
           <span className="text-[9px] sm:text-[11px] font-black text-amber-300 uppercase tracking-wider flex items-center gap-1 truncate">
             <span>RUTE KORUPSI (JALUR TIKUS)</span>
-            <span className="text-slate-500">·</span>
+            <span className="text-slate-400">·</span>
             <span className={`font-mono text-[8px] sm:text-[10px] ${threat.textColor}`}>
               RADAR KPK {actualSuspicion}%
             </span>
