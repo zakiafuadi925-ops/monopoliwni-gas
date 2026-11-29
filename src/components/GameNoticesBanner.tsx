@@ -63,7 +63,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
         <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs sm:text-sm shadow-lg">
           <Skull size={16} className="mt-0.5 flex-shrink-0 text-red-400" />
           <div className="flex-1 min-w-0">
-            <span className="font-bold text-red-100">{eliminationNotice.player.name}</span>{' '}
+            <span className="break-words font-bold text-red-100">{eliminationNotice.player.name}</span>{' '}
             <span>dieliminasi ({eliminationNotice.cause}).</span>{' '}
             <span className="text-red-300/80">Sisa {eliminationNotice.remainingCount} pemain aktif.</span>
           </div>
@@ -82,7 +82,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
         <div className="flex items-start gap-2.5 p-3 rounded-xl bg-purple-950/70 border border-purple-700/60 text-purple-200 text-xs sm:text-sm shadow-lg">
           <AlertTriangle size={16} className="mt-0.5 flex-shrink-0 text-purple-400" />
           <div className="flex-1 min-w-0">
-            <span className="font-bold text-purple-100">{psychologistNotice.player.name}</span>{' '}
+            <span className="break-words font-bold text-purple-100">{psychologistNotice.player.name}</span>{' '}
             <span>konsultasi psikolog (biaya {formatRupiah(psychologistNotice.fee)}).</span>{' '}
             <span className="text-purple-300/90">
               Stres turun: {psychologistNotice.oldStress}% → {psychologistNotice.newStress}%
@@ -129,7 +129,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
           <Wifi size={16} className="flex-shrink-0 text-indigo-400" />
           <span>
             Menunggu giliran{' '}
-            <span className="font-semibold text-indigo-100">
+            <span className="break-words font-semibold text-indigo-100">
               {activePlayer?.name ?? 'pemain lain'}
             </span>
             …
