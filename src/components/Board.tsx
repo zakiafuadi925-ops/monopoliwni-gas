@@ -41,7 +41,6 @@ interface BoardProps {
     total: number;
   } | null;
   onRollAnimationComplete?: () => void;
-  isMoving?: boolean;
   logs?: GameLogItem[];
   onOpenLogs?: () => void;
   showActivityFeed?: boolean;
@@ -77,7 +76,6 @@ export const Board: React.FC<BoardProps> = ({
   crestImage,
   diceRollAnimation,
   onRollAnimationComplete,
-  isMoving = false,
   logs = [],
   onOpenLogs,
   showActivityFeed = false,
@@ -585,73 +583,6 @@ export const Board: React.FC<BoardProps> = ({
               </div>
             </div>
 
-            {/* Bottom of Center: Active Player Status & Selection Cue */}
-            {activePlayer ? (
-              <div 
-                className="bg-slate-950/95 border-2 rounded-lg sm:rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2 shadow-xl backdrop-blur-md transition-all"
-                style={{ 
-                  borderColor: `${activePlayer.color}bb`,
-                  boxShadow: `0 0 18px ${activePlayer.color}35, inset 0 0 12px ${activePlayer.color}15`
-                }}
-              >
-                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div 
-                    className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl border-2 flex items-center justify-center text-sm sm:text-lg shadow-md shrink-0"
-                    style={{ borderColor: activePlayer.color, backgroundColor: `${activePlayer.color}25` }}
-                  >
-                    {activePlayer.avatar}
-                    <span 
-                      className="absolute -bottom-1 -right-1 text-[7px] font-black font-mono text-white px-1 py-0 rounded-full border border-slate-950 shadow-sm leading-tight"
-                      style={{ backgroundColor: activePlayer.color }}
-                    >
-                      {activePlayer.id.startsWith('player_') ? `P${activePlayer.id.replace('player_', '')}` : 'P'}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span 
-                        className="px-1.5 py-0.2 rounded-full text-[7px] sm:text-[8px] font-black uppercase text-white shadow-sm flex items-center gap-1 animate-pulse"
-                        style={{ backgroundColor: activePlayer.color }}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0" />
-                        <span>GILIRAN AKTIF</span>
-                      </span>
-                      <span className="text-xs sm:text-sm font-extrabold text-white truncate">
-                        {activePlayer.name}
-                      </span>
-                      {activePlayer.isAi && (
-                        <span className="text-[8px] font-mono bg-slate-800 text-slate-400 px-1 py-0.2 rounded">
-                          AI
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] text-slate-300 mt-0.5 truncate">
-                      <span className="text-amber-300 font-bold">{activePlayer.title}</span>
-                      <span>·</span>
-                      <span className="text-emerald-400 font-mono font-bold">{formatRupiahShort(activePlayer.cash)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <span className="text-[8px] sm:text-[9px] font-mono uppercase text-slate-400 block font-bold">
-                    {isMoving ? 'Melangkah...' : 'Lokasi Petak'}
-                  </span>
-                  <div className="flex items-center justify-end gap-1">
-                    <span className={`text-xs sm:text-sm font-black font-mono ${isMoving ? 'text-amber-400 animate-pulse' : 'text-amber-300'}`}>
-                      #{activePlayer.position}
-                    </span>
-                    <span className="text-[9px] sm:text-[10px] font-medium text-slate-400 max-w-[80px] sm:max-w-[110px] truncate hidden xs:inline">
-                      ({perimeterTiles.find(t => t.id === activePlayer.position)?.shortName || corruptionTiles.find(t => t.id === activePlayer.position)?.shortName || 'Papan'})
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="bg-slate-950/80 border border-slate-800 rounded-lg sm:rounded-xl p-2 text-xs text-slate-400 text-center">
-                <span>Menyiapkan Pemain...</span>
-              </div>
-            )}
           </div>
         </div>
       )}

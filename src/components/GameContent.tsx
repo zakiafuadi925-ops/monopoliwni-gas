@@ -570,7 +570,6 @@ export function GameContent() {
                 crestImage={CREST_IMAGE}
                 diceRollAnimation={diceRollAnimation}
                 onRollAnimationComplete={handleRollAnimationComplete}
-                isMoving={isMoving}
                 logs={logs}
                 onOpenLogs={() => navigate('/log')}
                 showActivityFeed

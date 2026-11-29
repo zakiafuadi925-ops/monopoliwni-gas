@@ -186,7 +186,6 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
               crestImage={CREST_IMAGE}
               diceRollAnimation={diceRollAnimation}
               onRollAnimationComplete={onRollAnimationComplete}
-              isMoving={isMoving}
             />
           </div>
         </div>
