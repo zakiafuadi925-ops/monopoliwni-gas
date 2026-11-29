@@ -10,6 +10,7 @@ interface MacroIndicatorProps {
   cycleRound: number;
   aliveCount: number;
   totalPlayers: number;
+  compact?: boolean;
 }
 
 const MONTH_NAMES = [
@@ -23,6 +24,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
   cycleRound,
   aliveCount,
   totalPlayers,
+  compact = false,
 }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
   const [showBuffsModal, setShowBuffsModal] = useState<boolean>(false);
@@ -108,7 +110,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
         repeatType: 'mirror',
         ease: 'easeInOut',
       } : { duration: 0.2 }}
-      className={`relative overflow-hidden rounded-xl p-2.5 sm:p-3 shadow-lg backdrop-blur-md transition-colors border ${
+      className={`relative overflow-hidden rounded-xl ${compact ? 'p-2' : 'p-2.5 sm:p-3'} shadow-lg backdrop-blur-md transition-colors border ${
         isCrisis
           ? 'bg-rose-950/40 border-rose-500/90 animate-crisis-glow shadow-[0_0_25px_rgba(225,29,72,0.4)]'
           : 'bg-slate-900/90 border-slate-800'
@@ -171,9 +173,9 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
 
       {/* Grid of indicators */}
       {isExpanded && (
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 mt-2 border-t border-slate-800/80 text-xs">
+        <div className={`relative z-10 grid grid-cols-2 sm:grid-cols-4 ${compact ? 'gap-1.5 pt-2 mt-1.5' : 'gap-2 pt-2.5 mt-2'} border-t border-slate-800/80 text-xs`}>
           {/* Inflasi */}
-          <div className={`rounded-lg p-2 flex flex-col justify-between transition-all ${
+          <div className={`rounded-lg ${compact ? 'p-1.5' : 'p-2'} flex flex-col justify-between transition-all ${
             isCrisis
               ? 'bg-rose-950/70 border-2 border-rose-500/80 shadow-[0_0_12px_rgba(225,29,72,0.4)] animate-crisis-shake'
               : 'bg-slate-950/60 border border-slate-800'
@@ -197,7 +199,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
           </div>
 
           {/* BI Rate */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-2 flex flex-col justify-between">
+          <div className={`bg-slate-950/60 border border-slate-800 rounded-lg ${compact ? 'p-1.5' : 'p-2'} flex flex-col justify-between`}>
             <span className="text-slate-400 text-[10px] sm:text-[11px]">BI 7-Day Repo Rate</span>
             <div className="flex items-baseline gap-1 mt-0.5">
               <span className="text-sm sm:text-base font-bold font-mono text-cyan-400">
@@ -208,7 +210,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
           </div>
 
           {/* Kurs USD */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-2 flex flex-col justify-between">
+          <div className={`bg-slate-950/60 border border-slate-800 rounded-lg ${compact ? 'p-1.5' : 'p-2'} flex flex-col justify-between`}>
             <span className="text-slate-400 text-[10px] sm:text-[11px]">Kurs USD / IDR</span>
             <div className="flex items-baseline gap-1 mt-0.5">
               <span className="text-sm sm:text-base font-bold font-mono text-emerald-400">
@@ -219,7 +221,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
           </div>
 
           {/* Regulasi Aktif */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-lg p-2 flex flex-col justify-between">
+          <div className={`bg-slate-950/60 border border-slate-800 rounded-lg ${compact ? 'p-1.5' : 'p-2'} flex flex-col justify-between`}>
             <span className="text-slate-400 text-[10px] sm:text-[11px] flex items-center gap-1">
               <Scale className="w-3 h-3 text-amber-400" />
               UU Paripurna Aktif

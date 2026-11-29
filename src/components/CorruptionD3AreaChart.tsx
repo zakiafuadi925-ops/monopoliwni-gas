@@ -434,7 +434,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
   return (
     <div 
       ref={containerRef}
-      className="w-full bg-slate-950/95 border border-slate-800 rounded-2xl p-3 shadow-xl backdrop-blur-md overflow-hidden text-slate-100 transition-all duration-300"
+      className={`w-full bg-slate-950/95 border border-slate-800 ${compact ? 'rounded-xl p-2' : 'rounded-2xl p-3'} shadow-xl backdrop-blur-md overflow-hidden text-slate-100 transition-all duration-300`}
     >
       {/* Header bar */}
       <div className="flex items-center justify-between pb-2 border-b border-slate-800/80 mb-2.5">
@@ -454,11 +454,13 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
           <div className="min-w-0">
             <h4 className="text-xs font-black text-amber-300 uppercase tracking-wide truncate flex items-center gap-1.5">
               <span>TREN INTELIJEN KPK & GAINS</span>
-              <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                D3.js
-              </span>
+              {!compact && (
+                <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                  D3.js
+                </span>
+              )}
             </h4>
-            <span className="text-[9px] text-slate-400 font-mono block">
+            <span className={`${compact ? 'hidden' : 'block'} text-[9px] text-slate-400 font-mono`}>
               Analisis Risiko Sadap & Akumulasi Hasil Korupsi
             </span>
           </div>
@@ -633,7 +635,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
       )}
 
       {/* Quick Summary Highlights Footer */}
-      <div className="mt-2 pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-[10px]">
+      {!compact && <div className="mt-2 pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-[10px]">
         <div className="bg-slate-900/50 border border-slate-800/80 rounded-lg p-1.5 flex items-center justify-between">
           <div className="min-w-0">
             <span className="text-slate-400 block text-[9px] uppercase font-mono">Radar KPK Tertinggi</span>
@@ -657,7 +659,7 @@ export const CorruptionD3AreaChart: React.FC<CorruptionD3AreaChartProps> = ({
             {formatRupiahShort(topGainsPlayer.stats.totalCorruptionGains)}
           </span>
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

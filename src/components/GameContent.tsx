@@ -17,6 +17,7 @@ import { useCorruptionAndJail } from '../hooks/useCorruptionAndJail';
 import { usePoliticsAndTurn, MonthNoticeState } from '../hooks/usePoliticsAndTurn';
 import { useAiAutomation } from '../hooks/useAiAutomation';
 import { useAppRouter } from '../hooks/useAppRouter';
+import { ShieldAlert, Trophy } from 'lucide-react';
 
 import { Board } from './Board';
 import { MacroIndicator } from './MacroIndicator';
@@ -72,6 +73,7 @@ export function GameContent() {
   const [showQuickGuide, setShowQuickGuide] = useState<boolean>(() => route.path === '/panduan');
   const [showTradeModal, setShowTradeModal] = useState<boolean>(() => route.path === '/dagang');
   const [gameSpeed, setGameSpeed] = useState<1 | 2 | 4>(1);
+  const [desktopSidebarTab, setDesktopSidebarTab] = useState<'INTELIJEN' | 'KLASEMEN'>('INTELIJEN');
   const pace = (ms: number) => Math.max(120, Math.round(ms / gameSpeed));
 
   // Ephemeral UI & Turn Animation State
@@ -499,7 +501,7 @@ export function GameContent() {
       </div>
 
       {/* Main Game Arena */}
-      <main className="flex-1 w-full max-w-7xl mx-auto p-2 sm:p-4 md:p-6 space-y-4 pb-32 lg:pb-6">
+      <main className="flex-1 w-full max-w-7xl mx-auto p-2 sm:p-4 md:p-6 lg:p-3 space-y-4 pb-32 lg:space-y-3 lg:pb-3">
         <GameNoticesBanner
           eliminationNotice={eliminationNotice}
           onDismissElimination={() => setEliminationNotice(null)}
@@ -546,18 +548,20 @@ export function GameContent() {
         />
 
         {/* Desktop Layout: Macroeconomic Strip + 12-Col Board & Sidebar */}
-        <div className="hidden lg:block space-y-4">
+        <div className="hidden lg:block space-y-3">
           <MacroIndicator
             macro={macro}
             activeLaws={activeLaws}
             cycleRound={cycleRound}
             aliveCount={aliveCount}
             totalPlayers={players.length}
+            compact
           />
 
-          <div className="grid grid-cols-12 gap-4 items-start">
+          <div className="grid grid-cols-12 gap-3 items-start">
             {/* Monopoly Board Viewport (isolated stacking context so internal z-index never bleeds over header/dock) */}
             <div className="col-span-8 flex flex-col items-center justify-center isolate relative z-0">
+              <div className="w-full" style={{ maxWidth: 'min(100%, 70dvh)' }}>
               <Board
                 perimeterTiles={perimeterTiles}
                 corruptionTiles={corruptionTiles}
@@ -574,10 +578,11 @@ export function GameContent() {
                 onOpenLogs={() => navigate('/log')}
                 showActivityFeed
               />
+              </div>
             </div>
 
-            {/* Right Sidebar: Active HUD & Quick Leaderboard */}
-            <div className="col-span-4 space-y-4">
+            {/* Right Sidebar: Keep turn controls visible; switch between secondary panels. */}
+            <div className="col-span-4 space-y-3">
               {activePlayer && !activePlayer.isBankrupt && (
                 <PlayerHUD
                   player={activePlayer}
@@ -591,25 +596,62 @@ export function GameContent() {
                   onUpgradeProperty={handleUpgradeProperty}
                   onEndTurn={handleEndTurn}
                   onPayJailBribe={handlePayJailBribe}
+                  compact
                 />
               )}
 
-              {/* Panel Visualisasi D3.js pada Sidebar: Tren Suspicion KPK & Total Gains Korupsi */}
-              <CorruptionD3AreaChart
-                players={players}
-                history={corruptionHistory}
-                currentRound={cycleRound}
-              />
+              <div className="space-y-2">
+                <div
+                  role="tablist"
+                  aria-label="Panel informasi permainan"
+                  className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={desktopSidebarTab === 'INTELIJEN'}
+                    onClick={() => setDesktopSidebarTab('INTELIJEN')}
+                    className={`flex min-h-9 items-center justify-center gap-2 rounded-lg px-2 text-xs font-bold transition-colors ${desktopSidebarTab === 'INTELIJEN' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'}`}
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" />
+                    Radar KPK
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={desktopSidebarTab === 'KLASEMEN'}
+                    onClick={() => setDesktopSidebarTab('KLASEMEN')}
+                    className={`flex min-h-9 items-center justify-center gap-2 rounded-lg px-2 text-xs font-bold transition-colors ${desktopSidebarTab === 'KLASEMEN' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'}`}
+                  >
+                    <Trophy className="h-3.5 w-3.5" />
+                    Klasemen
+                  </button>
+                </div>
 
-              <LiveStandingsCard
-                players={players}
-                activePlayerIndex={activePlayerIndex}
-                aliveCount={aliveCount}
-                logs={logs}
-                showActivity={false}
-                onOpenStats={() => navigate('/statistik')}
-                onOpenLogs={() => navigate('/log')}
-              />
+                {desktopSidebarTab === 'INTELIJEN' ? (
+                  <div role="tabpanel" aria-label="Radar KPK">
+                    <CorruptionD3AreaChart
+                      players={players}
+                      history={corruptionHistory}
+                      currentRound={cycleRound}
+                      height={110}
+                      compact
+                    />
+                  </div>
+                ) : (
+                  <div role="tabpanel" aria-label="Klasemen">
+                    <LiveStandingsCard
+                      players={players}
+                      activePlayerIndex={activePlayerIndex}
+                      aliveCount={aliveCount}
+                      logs={logs}
+                      showActivity={false}
+                      onOpenStats={() => navigate('/statistik')}
+                      onOpenLogs={() => navigate('/log')}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

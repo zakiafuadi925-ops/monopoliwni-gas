@@ -32,6 +32,7 @@ interface PlayerHUDProps {
   onUpgradeProperty: () => void;
   onEndTurn: () => void;
   onPayJailBribe: () => void;
+  compact?: boolean;
 }
 
 export const PlayerHUD: React.FC<PlayerHUDProps> = ({
@@ -45,7 +46,8 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
   onBuyProperty,
   onUpgradeProperty,
   onEndTurn,
-  onPayJailBribe
+  onPayJailBribe,
+  compact = false,
 }) => {
   const inflationFactor = 1 + (macro.inflationRate / 100);
   const adjustedPrice = currentTile.price ? Math.round(currentTile.price * inflationFactor) : 0;
@@ -76,14 +78,14 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
 
   return (
     <div 
-      className="bg-slate-900/95 border-2 rounded-2xl p-3 sm:p-4 shadow-xl backdrop-blur-md transition-all"
+      className={`bg-slate-900/95 border-2 ${compact ? 'rounded-xl p-2.5' : 'rounded-2xl p-3 sm:p-4'} shadow-xl backdrop-blur-md transition-all`}
       style={{
         borderColor: `${player.color}80`,
         boxShadow: `0 0 24px ${player.color}25, 0 10px 25px rgba(0,0,0,0.6)`
       }}
     >
       {/* Turn & Position Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/90">
+      <div className={`flex flex-wrap items-center justify-between gap-2 ${compact ? 'mb-2 pb-2' : 'mb-3 pb-2.5'} border-b border-slate-800/90`}>
         <div className="flex items-center gap-2">
           <span 
             className="inline-flex items-center gap-1.5 px-2.5 py-0.8 rounded-full text-[10px] font-black uppercase text-white shadow-md border"
@@ -111,10 +113,10 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
       </div>
 
       {/* Profile & Financial Status Row */}
-      <div className="flex flex-col gap-3 mb-3 pb-3 border-b border-slate-800/80">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className={`flex ${compact ? 'flex-row items-center justify-between gap-2 mb-2 pb-2' : 'flex-col gap-3 mb-3 pb-3'} border-b border-slate-800/80`}>
+        <div className={`flex items-center min-w-0 ${compact ? 'gap-2' : 'gap-3'}`}>
           <div 
-            className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-xl border-2 shrink-0"
+            className={`relative ${compact ? 'h-10 w-10 rounded-xl text-xl' : 'w-12 h-12 sm:w-13 sm:h-13 rounded-2xl text-2xl sm:text-3xl'} flex items-center justify-center shadow-xl border-2 shrink-0`}
             style={{ 
               borderColor: player.color, 
               backgroundColor: `${player.color}25`,
@@ -131,7 +133,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-extrabold text-base sm:text-lg text-white tracking-wide truncate">
+              <h3 className={`font-extrabold ${compact ? 'text-sm' : 'text-base sm:text-lg'} text-white tracking-wide truncate`}>
                 {player.name}
               </h3>
               <span 
@@ -189,18 +191,18 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
         </div>
 
         {/* Cash Balance Display */}
-        <div className="flex items-center justify-between bg-slate-950/60 border border-slate-800/80 px-3 py-2 rounded-xl">
-          <span className="text-[10px] text-slate-400 font-medium">
+        <div className={`flex justify-between bg-slate-950/60 border border-slate-800/80 rounded-xl ${compact ? 'min-w-[140px] flex-col items-end gap-0 px-2 py-1' : 'flex-row items-center px-3 py-2'}`}>
+          <span className={`text-slate-400 font-medium ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
             Kas Tunai
           </span>
-          <span className="text-base sm:text-lg font-black text-emerald-400 font-mono">
+          <span className={`font-black text-emerald-400 font-mono ${compact ? 'whitespace-nowrap text-[13px]' : 'text-base sm:text-lg'}`}>
             {formatRupiah(player.cash)}
           </span>
         </div>
       </div>
 
       {/* Full-Width Vital Indicators: Stres, Politik, KPK Radar */}
-      <div className="w-full grid grid-cols-3 gap-2 text-xs border-b border-slate-800/80 pb-3 mb-3">
+      <div className={`w-full grid grid-cols-3 ${compact ? 'gap-1 pb-2 mb-2' : 'gap-2 pb-3 mb-3'} text-xs border-b border-slate-800/80`}>
         <StressIndicator player={player} variant="hud" interactive={true} />
         <PoliticalInfluenceGauge player={player} variant="hud" interactive={true} />
         <KPKRadarGauge player={player} variant="hud" interactive={true} />

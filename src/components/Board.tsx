@@ -395,7 +395,7 @@ export const Board: React.FC<BoardProps> = ({
                 </div>
 
                 {recentLogs.length > 0 ? (
-                  <ul className="flex min-h-0 flex-1 flex-col gap-1.5">
+                  <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden">
                     {recentLogs.map((log, index) => {
                       const accent = log.type === 'DANGER'
                         ? 'border-rose-500/60 bg-rose-950/25'
@@ -408,23 +408,18 @@ export const Board: React.FC<BoardProps> = ({
                       return (
                         <li
                           key={log.id}
-                          className={`flex min-h-0 flex-1 items-center gap-2 rounded-lg border px-2.5 py-1.5 sm:px-3 ${accent}`}
+                          className={`flex h-6 min-h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 ${accent}`}
                         >
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${index === 0 ? 'bg-amber-400' : 'bg-slate-600'}`} />
-                          <div className="min-w-0 flex-1">
-                            <div className="mb-0.5 flex items-center gap-1.5 text-[8px] font-mono text-slate-500 sm:text-[9px]">
-                              <time>{log.timestamp}</time>
-                              {log.playerName && (
-                                <>
-                                  <span>·</span>
-                                  <span className="truncate" style={{ color: log.playerColor || undefined }}>
-                                    {log.playerName}
-                                  </span>
-                                </>
-                              )}
-                              {index === 0 && <span className="text-amber-400">· TERBARU</span>}
-                            </div>
-                            <p className="line-clamp-2 text-[9px] leading-relaxed text-slate-300 sm:text-[11px]">
+                          <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[8px] leading-none sm:text-[9px]">
+                            <time className="shrink-0 font-mono text-slate-500">{log.timestamp}</time>
+                            {log.playerName && (
+                              <span className="max-w-[82px] shrink-0 truncate font-medium" style={{ color: log.playerColor || undefined }}>
+                                {log.playerName}
+                              </span>
+                            )}
+                            {index === 0 && <span className="shrink-0 text-[7px] font-bold text-amber-400">TERKINI</span>}
+                            <p className="min-w-0 flex-1 truncate text-slate-300">
                               {log.message}
                             </p>
                           </div>
