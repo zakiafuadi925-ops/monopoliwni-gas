@@ -33,7 +33,16 @@ export function getApiBaseUrl(overrideUrl?: string): string {
   const env = typeof import.meta !== 'undefined' ? import.meta.env : undefined;
   const raw = env?.VITE_API_URL || env?.VITE_AI_PROXY_URL;
   if (raw) return String(raw).replace(/\/$/, '');
-  return detectedBaseUrl ?? 'http://localhost:3001';
+  if (detectedBaseUrl) return detectedBaseUrl;
+
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    if (env?.DEV) {
+      return `${window.location.protocol}//${window.location.hostname}:3001`;
+    }
+    return window.location.origin;
+  }
+
+  return 'http://localhost:3001';
 }
 
 export function setDetectedApiBaseUrl(url: string): void {

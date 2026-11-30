@@ -18,7 +18,7 @@ Proyek ini sudah dilengkapi adapter serverless di `api/[...path].ts` dan konfigu
    - `MONGODB_URI="mongodb+srv://user:password@cluster.mongodb.net/?retryWrites=true&w=majority"`
    - `MONGODB_DB_NAME="monopoli_wni"`
    - *(Opsional)* `GEMINI_API_KEY="your-gemini-api-key"`
-   - *(Tidak perlu mengisi `VITE_API_URL` karena frontend otomatis memanggil `/api/*` pada domain yang sama.)*
+   - *(Tidak perlu mengisi `VITE_API_URL` untuk deployment same-origin; frontend otomatis memanggil `/api/*` pada domain yang sama.)*
 4. Klik **Deploy**.
 
 > **Catatan Multiplayer Online:** Mode Multiplayer SSE (`/api/rooms/:code/events`) membutuhkan proses server persisten (`npm run server` di Railway/Render/VPS). Jika tidak memakai server eksternal, seluruh mode lokal, AI bots, Cloud Save, Global Leaderboard, dan AI Breaking News tetap berjalan normal di Vercel.
@@ -37,11 +37,15 @@ Proyek ini sudah dilengkapi adapter serverless di `api/[...path].ts` dan konfigu
 API_PORT=3001
 MONGODB_URI="mongodb+srv://user:password@cluster.mongodb.net/?retryWrites=true&w=majority"
 MONGODB_DB_NAME="monopoli_wni"
+# Isi bila frontend dan API berbeda domain; boleh beberapa origin dipisahkan koma.
+CORS_ORIGINS="https://monopoli-wni.example.com"
 
 # Opsional: untuk AI Breaking News Dinamis
 GEMINI_API_KEY="your-gemini-api-key"
 GEMINI_MODEL="gemini-2.5-flash"
 ```
+
+Jika frontend dan backend di-host pada domain berbeda, set `VITE_API_URL` ke URL publik backend pada environment build frontend dan `CORS_ORIGINS` ke origin frontend pada backend. Untuk same-origin, variabel CORS ini tidak diperlukan.
 
 ### Menjalankan di Server / VPS
 ```bash

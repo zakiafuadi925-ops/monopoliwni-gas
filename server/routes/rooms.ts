@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { RoomManager } from '../rooms';
-import { parseJsonBody, sendJson } from '../utils/http';
+import { parseJsonBody, sendJson, sendRequestError } from '../utils/http';
 
 export async function handleRoomRoutes(
   method: string,
@@ -30,7 +30,7 @@ export async function handleRoomRoutes(
       });
       sendJson(res, 201, { data: room });
     } catch (error) {
-      sendJson(res, 400, { error: error instanceof Error ? error.message : 'Payload tidak valid' });
+      sendRequestError(res, error);
     }
     return true;
   }
@@ -100,7 +100,7 @@ export async function handleRoomRoutes(
         return true;
       }
     } catch (error) {
-      sendJson(res, 400, { error: error instanceof Error ? error.message : 'Payload tidak valid' });
+      sendRequestError(res, error);
       return true;
     }
   }

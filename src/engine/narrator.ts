@@ -1,4 +1,5 @@
 import { ActiveLaw, BreakingNewsEvent, MacroEconomy, Player } from '../types/game';
+import { getApiBaseUrl } from './cloudApi';
 
 const VALID_IMPACT_TYPES = new Set<BreakingNewsEvent['impactType']>([
   'INFLATION',
@@ -97,11 +98,7 @@ export async function fetchDynamicBreakingNews(
   fallbackTemplates: BreakingNewsEvent[],
   options: FetchDynamicNewsOptions = {}
 ): Promise<{ news: BreakingNewsEvent; source: 'AI' | 'TEMPLATE' }> {
-  const envUrl =
-    typeof import.meta !== 'undefined' && import.meta.env?.VITE_AI_PROXY_URL
-      ? String(import.meta.env.VITE_AI_PROXY_URL)
-      : 'http://localhost:3001';
-  const proxyUrl = (options.proxyUrl ?? envUrl).replace(/\/$/, '');
+  const proxyUrl = (options.proxyUrl ?? getApiBaseUrl()).replace(/\/$/, '');
   const timeoutMs = options.timeoutMs ?? 3000;
   const fetchFn = options.fetchFn ?? fetch;
 

@@ -80,6 +80,7 @@ npm run server
 ```
 
 Frontend tetap dapat berjalan tanpa MongoDB; data Cloud Save dan leaderboard hanya persisten saat API berhasil terhubung ke MongoDB.
+Saat development, frontend memakai API di `localhost:3001`. Di production, URL API default memakai domain frontend yang sama; untuk backend terpisah, set `VITE_API_URL` ke alamat API sebelum build frontend.
 
 ## Script yang Tersedia
 

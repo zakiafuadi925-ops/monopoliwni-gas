@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { DatabaseStore } from '../db';
-import { parseJsonBody, sendJson } from '../utils/http';
+import { parseJsonBody, sendJson, sendRequestError } from '../utils/http';
 
 export async function handleLeaderboardRoutes(
   method: string,
@@ -40,7 +40,7 @@ export async function handleLeaderboardRoutes(
       });
       sendJson(res, 201, { data: entry });
     } catch (error) {
-      sendJson(res, 400, { error: error instanceof Error ? error.message : 'Payload tidak valid' });
+      sendRequestError(res, error);
     }
     return true;
   }

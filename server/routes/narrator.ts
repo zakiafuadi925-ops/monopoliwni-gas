@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { parseJsonBody, sendJson } from '../utils/http';
+import { parseJsonBody, sendJson, sendRequestError } from '../utils/http';
 
 const VALID_IMPACTS = new Set(['INFLATION', 'TAX', 'CORRUPTION_CRACKDOWN', 'SUBSIDY_CUT']);
 
@@ -78,8 +78,12 @@ export async function handleNarratorRoutes(
     const news = await generateGeminiNews(body, config.apiKey, config.model);
     sendJson(res, 200, news);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Gagal menghasilkan berita AI';
-    sendJson(res, 502, { error: message, fallback: true });
+    if (error instanceof Error && 'statusCode' in error && error.statusCode === 413) {
+      sendRequestError(res, error);
+    } else {
+      const message = error instanceof Error ? error.message : 'Gagal menghasilkan berita AI';
+      sendJson(res, 502, { error: message, fallback: true });
+    }
   }
   return true;
 }

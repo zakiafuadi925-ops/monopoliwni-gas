@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { DatabaseStore } from './db';
 import { defaultRoomManager, RoomManager } from './rooms';
-import { sendJson } from './utils/http';
+import { applyApiCorsHeaders, sendJson } from './utils/http';
 import { handleHealthRoutes } from './routes/health';
 import { handleSavesRoutes } from './routes/saves';
 import { handleLeaderboardRoutes } from './routes/leaderboard';
@@ -22,6 +22,8 @@ export async function handleApiRequest(
   store: DatabaseStore,
   options: ApiRouterOptions = {}
 ): Promise<void> {
+  applyApiCorsHeaders(req, res);
+
   if (req.method === 'OPTIONS') {
     sendJson(res, 204);
     return;

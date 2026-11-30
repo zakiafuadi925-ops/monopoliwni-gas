@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { DatabaseStore } from '../db';
-import { parseJsonBody, sendJson } from '../utils/http';
+import { parseJsonBody, sendJson, sendRequestError } from '../utils/http';
 
 export async function handleSavesRoutes(
   method: string,
@@ -46,7 +46,7 @@ export async function handleSavesRoutes(
       });
       sendJson(res, 201, { data: created });
     } catch (error) {
-      sendJson(res, 400, { error: error instanceof Error ? error.message : 'Payload tidak valid' });
+      sendRequestError(res, error);
     }
     return true;
   }
@@ -86,7 +86,7 @@ export async function handleSavesRoutes(
       }
       sendJson(res, 200, { data: updated });
     } catch (error) {
-      sendJson(res, 400, { error: error instanceof Error ? error.message : 'Payload tidak valid' });
+      sendRequestError(res, error);
     }
     return true;
   }

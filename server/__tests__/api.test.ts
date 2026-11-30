@@ -47,6 +47,32 @@ describe('RESTful API routes', () => {
     expect(body.database.mode).toBe('memory');
   });
 
+  it('enforces configured CORS origins and rejects oversized JSON bodies', async () => {
+    const srv = await startTestServer();
+    activeClose = srv.close;
+    const originalOrigins = process.env.CORS_ORIGINS;
+    process.env.CORS_ORIGINS = 'https://frontend.example.com';
+
+    try {
+      const preflight = await fetch(`${srv.baseUrl}/api/saves`, {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://frontend.example.com' }
+      });
+      expect(preflight.status).toBe(204);
+      expect(preflight.headers.get('access-control-allow-origin')).toBe('https://frontend.example.com');
+
+      const oversized = await fetch(`${srv.baseUrl}/api/saves`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload: 'x'.repeat(2 * 1024 * 1024) })
+      });
+      expect(oversized.status).toBe(413);
+    } finally {
+      if (originalOrigins === undefined) delete process.env.CORS_ORIGINS;
+      else process.env.CORS_ORIGINS = originalOrigins;
+    }
+  });
+
   it('supports full CRUD lifecycle on /api/saves', async () => {
     const srv = await startTestServer();
     activeClose = srv.close;
