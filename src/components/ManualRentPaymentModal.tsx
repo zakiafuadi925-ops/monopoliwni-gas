@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
+import { useReducedMotion } from 'framer-motion';
 
 export interface RentTransferData {
   payer: Player;
@@ -39,11 +40,13 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
   onUseSpecialCard
 }) => {
   const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
+  const prefersReducedMotion = useReducedMotion();
   const { payer, owner, tile, rentCost, multiplier = 1 } = data;
   const [phase, setPhase] = useState<'PROMPT' | 'COUNTING' | 'TRANSFERRING' | 'DONE'>('PROMPT');
   const [transferredAmount, setTransferredAmount] = useState<number>(0);
   const [cashStashFlying, setCashStashFlying] = useState<number[]>([]);
   const [slideOffset, setSlideOffset] = useState<number>(0); // 0 to 100 for swipe-to-pay
+  const [sliderTravelPx, setSliderTravelPx] = useState<number>(0);
   const [isDraggingSlider, setIsDraggingSlider] = useState<boolean>(false);
 
   // Check special cards available on payer
@@ -64,7 +67,9 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
       currentStep++;
       const currentProgress = Math.min(1, currentStep / steps);
       setTransferredAmount(Math.round(rentCost * currentProgress));
-      setCashStashFlying(prev => [...prev.slice(-6), Date.now() + Math.random()]);
+      if (!prefersReducedMotion) {
+        setCashStashFlying(prev => [...prev.slice(-6), Date.now() + Math.random()]);
+      }
 
       // Sound chirp every 3 steps
       if (currentStep % 3 === 0) {
@@ -76,13 +81,15 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
         setPhase('DONE');
         soundManager.playVictory();
 
-        try {
-          confetti({
-            particleCount: 35,
-            spread: 55,
-            origin: { y: 0.6 }
-          });
-        } catch {}
+        if (!prefersReducedMotion) {
+          try {
+            confetti({
+              particleCount: 35,
+              spread: 55,
+              origin: { y: 0.6 }
+            });
+          } catch {}
+        }
 
         // Complete callback
         setTimeout(() => {
@@ -94,10 +101,11 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
 
   // Drag handler for interactive Swipe-to-Pay button
   const handleSliderMove = (clientX: number, barRect: DOMRect) => {
-    const rawOffset = clientX - barRect.left - 24;
-    const maxOffset = barRect.width - 48;
+    const maxOffset = Math.max(1, barRect.width - 52); // 12px track padding + 40px handle
+    const rawOffset = clientX - barRect.left - 26; // Align the handle center to the pointer
     const clamped = Math.max(0, Math.min(maxOffset, rawOffset));
     const percent = Math.round((clamped / maxOffset) * 100);
+    setSliderTravelPx(maxOffset);
     setSlideOffset(percent);
     if (percent >= 92 && phase === 'PROMPT') {
       setIsDraggingSlider(false);
@@ -224,7 +232,7 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
                   </div>
                 </div>
 
-                <span className="text-[10px] font-mono font-extrabold text-amber-300 uppercase tracking-widest mt-1 text-center">
+                <span role="status" aria-live="polite" aria-atomic="true" className="text-[10px] font-mono font-extrabold text-amber-300 uppercase tracking-widest mt-1 text-center">
                   {phase === 'PROMPT' && 'Menunggu Pembayaran'}
                   {phase === 'TRANSFERRING' && 'Mengirim Tunai...'}
                   {phase === 'DONE' && '✅ LUNAS DITERIMA'}
@@ -373,9 +381,17 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
                 {/* Draggable Knob */}
                 <button
                   type="button"
+                  aria-label="Geser atau tekan Enter/Spasi untuk membayar sewa"
+                  aria-keyshortcuts="Enter Space"
                   onMouseDown={() => setIsDraggingSlider(true)}
                   onTouchStart={() => setIsDraggingSlider(true)}
-                  style={{ transform: `translateX(${slideOffset * 3.6}px)` }}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      executePaymentAnimation();
+                    }
+                  }}
+                  style={{ transform: `translateX(${sliderTravelPx * slideOffset / 100}px)` }}
                   className="relative z-10 w-10 h-10 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing transition-transform"
                 >
                   <ArrowRight className="w-5 h-5 text-slate-950" />

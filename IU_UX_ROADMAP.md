@@ -57,6 +57,8 @@ Pemeriksaan terbaru pada 360×800, 390×844, dan 430×932 menemukan tidak ada ov
 
 Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset`). Jangan memaksakan seluruh informasi muat tanpa scroll jika akibatnya teks atau kontrol menjadi terlalu kecil; informasi sekunder dapat berada di tab atau panel gulir.
 
+Tuas geser pembayaran sewa kini menghitung jarak gerak dari lebar track dan ukuran gagang, sehingga tidak bergantung pada faktor translasi tetap. Pengujian drag lintas lebar layar masih perlu dilakukan di browser.
+
 **Kriteria selesai:**
 
 - Pada lebar 360, 390, dan 430 piksel, tombol utama tidak tertutup dock atau area sistem.
@@ -88,7 +90,7 @@ Pemeriksaan browser menemukan semua kontrol yang tampak memiliki nama. Tombol ik
 
 Verifikasi browser 29 November 2026: Lighthouse Accessibility **100/100** pada desktop 1440×900 dan mobile 390×844; tidak ada temuan aksesibilitas pada kedua snapshot. Setup diuji pada 390×844, fokus awal jatuh ke tombol tutup dan Escape menutupnya. Drawer statistik diuji dengan Tab terbalik: fokus tetap di dalam drawer, dan Escape menutup serta mengembalikan fokus. Indikator stres diuji dengan Enter: dialog bernama terbuka dan fokus awal masuk ke tombol tutup; Escape menutupnya. Audit masih menemukan tiga item non-aksesibilitas: `robots.txt`, `llms.txt`, dan manifest ARD; tidak termasuk cakupan UI permainan ini. Pengujian visual untuk permukaan warna lain, pembaca layar, dan perangkat fisik masih diperlukan.
 
-Dukungan `prefers-reduced-motion` ditambahkan setelah audit tersebut: animasi dekoratif dan transisi CSS dipersingkat, getaran panel krisis dimatikan, serta bidak tidak lagi membesar, memantul, atau meluncur saat preferensi pengurangan gerak aktif. Uji emulasi browser untuk perilaku ini masih perlu dilakukan.
+Dukungan `prefers-reduced-motion` ditambahkan setelah audit tersebut: animasi dekoratif dan transisi CSS dipersingkat, getaran panel krisis dimatikan, serta bidak tidak lagi membesar, memantul, atau meluncur saat preferensi pengurangan gerak aktif. Modal pembayaran sewa dan layar akhir juga melewati confetti; pembayaran tidak menampilkan uang terbang. Tuas geser pembayaran mendukung Enter/Spasi, dan status transfer diumumkan melalui live region. Uji emulasi browser untuk perilaku ini masih perlu dilakukan.
 
 **Kriteria selesai:**
 

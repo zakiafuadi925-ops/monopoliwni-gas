@@ -49,14 +49,17 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
   useEffect(() => {
     soundManager.playVictory();
-    try {
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 }
-      });
-    } catch {
-      // Ignore
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      try {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+      } catch {
+        // Ignore
+      }
     }
   }, []);
 
