@@ -20,7 +20,7 @@ Demo live: https://monopoliwni-gas.vercel.app/
 - **Styling & Animasi:** Tailwind CSS v4 (`@tailwindcss/vite`), Framer Motion (`framer-motion` / `motion`), `canvas-confetti`, Lucide React
 - **Visualisasi Data:** D3 v7 & Recharts v3
 - **Audio:** Web Audio API custom synthesizer (`src/utils/sound.ts`, tanpa aset audio eksternal)
-- **Backend & Database (Opsional):** Node.js HTTP RESTful API (`server/index.ts`) dengan dukungan **MongoDB** (Cloud Save & Global Leaderboard), SSE Realtime Multiplayer, dan **Gemini API** untuk *Breaking News* dinamis.
+- **Backend & Database:** Express.js berjalan di Node.js (`server/index.ts`) dengan **MongoDB** (Cloud Save & Global Leaderboard), SSE Realtime Multiplayer, dan **Gemini API** opsional untuk *Breaking News* dinamis. Tanpa `MONGODB_URI`, API tetap berjalan dengan penyimpanan in-memory sementara.
 - **Testing:** Vitest (`npm test`)
 - **Runtime / Package Manager:** Node.js (v20+) atau Bun
 
@@ -71,6 +71,15 @@ bun run dev
 ```
 
 Buka `http://localhost:3000` di browser.
+
+Untuk menjalankan seluruh stack MERN, salin `.env.example` menjadi `.env`, isi `MONGODB_URI` dengan URI MongoDB, lalu jalankan frontend dan API pada terminal terpisah:
+
+```bash
+npm run dev
+npm run server
+```
+
+Frontend tetap dapat berjalan tanpa MongoDB; data Cloud Save dan leaderboard hanya persisten saat API berhasil terhubung ke MongoDB.
 
 ## Script yang Tersedia
 

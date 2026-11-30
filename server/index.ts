@@ -1,6 +1,6 @@
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import express from 'express';
 import { connectDatabase } from './db';
 import { handleApiRequest } from './routes';
 
@@ -33,9 +33,15 @@ const PORT = Number(process.env.API_PORT ?? process.env.AI_PROXY_PORT ?? 3001);
 
 async function startServer() {
   const store = await connectDatabase();
-
-  const server = http.createServer((req, res) => {
+  const app = express();
+  app.use((req, res) => {
     void handleApiRequest(req, res, store);
+  });
+  const server = app.listen(PORT, () => {
+    const status = store.getStatus();
+    console.log(
+      `[API] Monopoli WNI RESTful API aktif di http://localhost:${PORT} (DB: ${status.mode}/${status.dbName})`
+    );
   });
 
   server.on('error', (err: NodeJS.ErrnoException) => {
@@ -48,13 +54,6 @@ async function startServer() {
     }
     console.error('[API] Server error:', err.message);
     void store.close().finally(() => process.exit(1));
-  });
-
-  server.listen(PORT, () => {
-    const status = store.getStatus();
-    console.log(
-      `[API] Monopoli WNI RESTful API aktif di http://localhost:${PORT} (DB: ${status.mode}/${status.dbName})`
-    );
   });
 
   const shutdown = async () => {
