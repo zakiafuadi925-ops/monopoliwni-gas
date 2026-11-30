@@ -329,7 +329,7 @@ export const DiceRollOverlay: React.FC<DiceRollOverlayProps> = ({
       {/* Result Display Banner */}
       <div className="relative z-10 flex flex-col items-center mt-3 sm:mt-5 text-center">
         {phase === 'LANDED' ? (
-          <div className="animate-in zoom-in-95 duration-200 flex flex-col items-center gap-1.5">
+          <div role="status" aria-live="polite" aria-atomic="true" className="animate-in zoom-in-95 duration-200 flex flex-col items-center gap-1.5">
             <div className="flex items-center gap-2 bg-amber-500/15 border border-amber-400/50 px-4 py-2 rounded-2xl shadow-lg backdrop-blur-md">
               <span className="text-sm sm:text-base font-bold text-slate-300">
                 {dice1} + {dice2} =

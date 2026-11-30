@@ -324,6 +324,9 @@ export const DrawCardModal: React.FC<DrawCardModalProps> = ({
                     ? 'bg-slate-900 border-emerald-500 shadow-emerald-950/60 ring-2 ring-emerald-500/50'
                     : 'bg-slate-900 border-amber-500/90 shadow-amber-950/60'
               }`}>
+                <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                  Kartu {activeCard.title} terbuka. Hasil dadu {diceNumber}, kategori {activeCard.tier}. {activeCard.headline}
+                </span>
                 {/* Card Top Pill & Roll Result */}
                 <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
                   <div className="flex items-center gap-1.5">

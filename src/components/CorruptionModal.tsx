@@ -209,6 +209,12 @@ export const CorruptionAuditModal: React.FC<CorruptionAuditModalProps> = ({
           </div>
         )}
 
+        {!rolling && rolledNumber !== null && (
+          <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            Hasil dadu sidak KPK: {rolledNumber}.
+          </span>
+        )}
+
         <button
           onClick={handleTestFate}
           data-modal-initial-focus
