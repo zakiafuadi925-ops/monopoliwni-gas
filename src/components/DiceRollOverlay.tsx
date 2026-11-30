@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Player } from '../types/game';
 import { soundManager } from '../utils/sound';
+import { useReducedMotion } from 'framer-motion';
 import { Sparkles, Dices, FastForward } from 'lucide-react';
 
 interface DiceRollOverlayProps {
@@ -72,6 +73,7 @@ export const DiceRollOverlay: React.FC<DiceRollOverlayProps> = ({
   total,
   onComplete
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const [phase, setPhase] = useState<'ROLLING' | 'LANDED'>('ROLLING');
   const [rollAngles, setRollAngles] = useState({
     d1: { x: 720, y: 1080, z: 360 },
@@ -83,6 +85,13 @@ export const DiceRollOverlay: React.FC<DiceRollOverlayProps> = ({
   // Execute sequence: Roll -> Land -> Complete
   useEffect(() => {
     soundManager.playDiceRoll();
+
+    if (prefersReducedMotion) {
+      setPhase('LANDED');
+      soundManager.playDiceLand();
+      const completeTimer = setTimeout(onComplete, 600);
+      return () => clearTimeout(completeTimer);
+    }
 
     // Fast rotating frame updates during roll phase
     let step = 0;
@@ -119,7 +128,7 @@ export const DiceRollOverlay: React.FC<DiceRollOverlayProps> = ({
       clearTimeout(landTimer);
       clearTimeout(completeTimer);
     };
-  }, [dice1, dice2, onComplete]);
+  }, [dice1, dice2, onComplete, prefersReducedMotion]);
 
   // Allow fast forward / skip by clicking
   const handleFastForward = () => {

@@ -58,6 +58,14 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
     setPhase('TRANSFERRING');
     soundManager.playCash();
 
+    if (prefersReducedMotion) {
+      setTransferredAmount(rentCost);
+      setPhase('DONE');
+      soundManager.playVictory();
+      setTimeout(onConfirmPayment, 600);
+      return;
+    }
+
     // Trigger sequential counting and sound pulses
     const steps = 12;
     const intervalTime = 65; // ~800ms total transfer
@@ -67,9 +75,7 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
       currentStep++;
       const currentProgress = Math.min(1, currentStep / steps);
       setTransferredAmount(Math.round(rentCost * currentProgress));
-      if (!prefersReducedMotion) {
-        setCashStashFlying(prev => [...prev.slice(-6), Date.now() + Math.random()]);
-      }
+      setCashStashFlying(prev => [...prev.slice(-6), Date.now() + Math.random()]);
 
       // Sound chirp every 3 steps
       if (currentStep % 3 === 0) {
@@ -81,15 +87,13 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
         setPhase('DONE');
         soundManager.playVictory();
 
-        if (!prefersReducedMotion) {
-          try {
-            confetti({
-              particleCount: 35,
-              spread: 55,
-              origin: { y: 0.6 }
-            });
-          } catch {}
-        }
+        try {
+          confetti({
+            particleCount: 35,
+            spread: 55,
+            origin: { y: 0.6 }
+          });
+        } catch {}
 
         // Complete callback
         setTimeout(() => {

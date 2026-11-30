@@ -19,6 +19,7 @@ import {
   FileText
 } from 'lucide-react';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
+import { useReducedMotion } from 'framer-motion';
 
 interface DrawCardModalProps {
   player: Player;
@@ -41,6 +42,7 @@ export const DrawCardModal: React.FC<DrawCardModalProps> = ({
   onConfirmOutcome
 }) => {
   const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
+  const prefersReducedMotion = useReducedMotion();
   // States: 'READY_TO_ROLL' | 'ROLLING' | 'REVEALED'
   const [phase, setPhase] = useState<'READY_TO_ROLL' | 'ROLLING' | 'REVEALED'>('READY_TO_ROLL');
   const [diceNumber, setDiceNumber] = useState<number>(1);
@@ -77,60 +79,62 @@ export const DrawCardModal: React.FC<DrawCardModalProps> = ({
     }
   }, [player.isAi, phase, protectiveCards.length, selectedConfiscatedTile, activeCard]);
 
+  const resolveRoll = (finalDice: number) => {
+    setDiceNumber(finalDice);
+
+    // Determine tier based on user requirement:
+    // 1 & 2: BERAT
+    // 3 & 4: SEDANG
+    // 5 & 6: RINGAN
+    let tier: 'BERAT' | 'SEDANG' | 'RINGAN';
+    if (finalDice <= 2) tier = 'BERAT';
+    else if (finalDice <= 4) tier = 'SEDANG';
+    else tier = 'RINGAN';
+
+    const matchingCards = cardsPool.filter(c => c.tier === tier);
+    const chosenCard = matchingCards.length > 0
+      ? matchingCards[Math.floor(Math.random() * matchingCards.length)]
+      : cardsPool[0];
+
+    setActiveCard(chosenCard);
+    if (chosenCard.confiscatesLandDeed && ownedTiles.length > 0) {
+      const victimTile = ownedTiles[Math.floor(Math.random() * ownedTiles.length)];
+      setSelectedConfiscatedTile(victimTile);
+    } else {
+      setSelectedConfiscatedTile(null);
+    }
+
+    const revealDelay = prefersReducedMotion ? 0 : 300;
+    setTimeout(() => {
+      setPhase('REVEALED');
+      soundManager.playCardDraw();
+      if (eventType === 'MUSIBAH') {
+        if (tier === 'BERAT') soundManager.playSirenOTT();
+        else soundManager.playBuzzer();
+      } else {
+        soundManager.playVictory();
+      }
+    }, revealDelay);
+  };
+
   const handleRollDice = () => {
     if (phase !== 'READY_TO_ROLL') return;
     setPhase('ROLLING');
     soundManager.playDiceRoll();
 
-    // Roll animation effect
+    if (prefersReducedMotion) {
+      resolveRoll(Math.floor(Math.random() * 6) + 1);
+      return;
+    }
+
     let rollsCount = 0;
     const interval = setInterval(() => {
       rollsCount++;
-      const randNum = Math.floor(Math.random() * 6) + 1;
-      setDiceNumber(randNum);
+      setDiceNumber(Math.floor(Math.random() * 6) + 1);
 
       if (rollsCount > 10) {
         clearInterval(interval);
-        // Final roll outcome: 1-6
-        const finalDice = Math.floor(Math.random() * 6) + 1;
-        setDiceNumber(finalDice);
-
-        // Determine tier based on user requirement:
-        // 1 & 2: BERAT
-        // 3 & 4: SEDANG
-        // 5 & 6: RINGAN
-        let tier: 'BERAT' | 'SEDANG' | 'RINGAN';
-        if (finalDice <= 2) tier = 'BERAT';
-        else if (finalDice <= 4) tier = 'SEDANG';
-        else tier = 'RINGAN';
-
-        // Pick matching card from pool
-        const matchingCards = cardsPool.filter(c => c.tier === tier);
-        const chosenCard = matchingCards.length > 0 
-          ? matchingCards[Math.floor(Math.random() * matchingCards.length)]
-          : cardsPool[0];
-
-        setActiveCard(chosenCard);
-
-        // If card confiscates land deed and player owns any
-        if (chosenCard.confiscatesLandDeed && ownedTiles.length > 0) {
-          const victimTile = ownedTiles[Math.floor(Math.random() * ownedTiles.length)];
-          setSelectedConfiscatedTile(victimTile);
-        } else {
-          setSelectedConfiscatedTile(null);
-        }
-
-        // Sound effect on reveal
-        setTimeout(() => {
-          setPhase('REVEALED');
-          soundManager.playCardDraw();
-          if (eventType === 'MUSIBAH') {
-            if (tier === 'BERAT') soundManager.playSirenOTT();
-            else soundManager.playBuzzer();
-          } else {
-            soundManager.playVictory();
-          }
-        }, 300);
+        resolveRoll(Math.floor(Math.random() * 6) + 1);
       }
     }, 80);
   };

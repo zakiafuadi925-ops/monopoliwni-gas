@@ -21,6 +21,7 @@ import {
 import { soundManager } from '../utils/sound';
 import { PoliticalInfluenceGauge, getPoliticalCloutInfo } from './VitalIndicators';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
+import { useReducedMotion } from 'framer-motion';
 
 export interface ParliamentModalProps {
   player: Player;
@@ -38,6 +39,7 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
   onClose
 }) => {
   const dialogRef = useModalAccessibility<HTMLDivElement>(true, onClose);
+  const prefersReducedMotion = useReducedMotion();
   const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'ALL' | 'COALITION' | 'REGULAR'>('ALL');
 
@@ -148,11 +150,41 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
     }, 2200);
   };
 
+  const resolveDebateRoll = (finalRoll: number, vetoingPlayer: Player) => {
+    setDebateDice(finalRoll);
+    setIsRollingDebate(false);
+
+    if (finalRoll >= 3) {
+      soundManager.playGavel();
+      soundManager.playBuzzer();
+      setDebateStage('VETOED');
+      setDebateMessage(
+        `⚖️ ARGUMEN DEBAT MENANG (Dadu: ${finalRoll})! Fraksi ${vetoingPlayer.name} berhasil mematahkan kuorum dan membatalkan RUU "${activeDebateProposal?.title}"!`
+      );
+
+      setTimeout(() => {
+        if (activeDebateProposal && onVetoLaw) {
+          onVetoLaw(activeDebateProposal, vetoingPlayer);
+        }
+      }, prefersReducedMotion ? 600 : 2200);
+    } else {
+      soundManager.playBuzzer();
+      setDebateMessage(
+        `❌ INTERUPSI GAGAL (Dadu: ${finalRoll} < 3)! Pimpinan sidang menolak interupsi karena argumen kurang kuat. Sidang paripurna berlanjut!`
+      );
+    }
+  };
+
   // Veto Law through Parliamentary Debate Argument (Dice Roll)
   const handleDebateArgumentRoll = (vetoingPlayer: Player) => {
     if (!activeDebateProposal || isRollingDebate) return;
     setIsRollingDebate(true);
     soundManager.playDiceRoll();
+
+    if (prefersReducedMotion) {
+      resolveDebateRoll(Math.floor(Math.random() * 6) + 1, vetoingPlayer);
+      return;
+    }
 
     let rollCount = 0;
     const interval = setInterval(() => {
@@ -163,29 +195,7 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
       if (rollCount > 8) {
         clearInterval(interval);
         const finalRoll = Math.floor(Math.random() * 6) + 1;
-        setDebateDice(finalRoll);
-        setIsRollingDebate(false);
-
-        // Success if roll >= 3
-        if (finalRoll >= 3) {
-          soundManager.playGavel();
-          soundManager.playBuzzer();
-          setDebateStage('VETOED');
-          setDebateMessage(
-            `⚖️ ARGUMEN DEBAT MENANG (Dadu: ${finalRoll})! Fraksi ${vetoingPlayer.name} berhasil mematahkan kuorum dan membatalkan RUU "${activeDebateProposal.title}"!`
-          );
-
-          setTimeout(() => {
-            if (onVetoLaw) {
-              onVetoLaw(activeDebateProposal, vetoingPlayer);
-            }
-          }, 2200);
-        } else {
-          soundManager.playBuzzer();
-          setDebateMessage(
-            `❌ INTERUPSI GAGAL (Dadu: ${finalRoll} < 3)! Pimpinan sidang menolak interupsi karena argumen kurang kuat. Sidang paripurna berlanjut!`
-          );
-        }
+        resolveDebateRoll(finalRoll, vetoingPlayer);
       }
     }, 80);
   };

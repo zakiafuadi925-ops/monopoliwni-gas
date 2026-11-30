@@ -5,6 +5,7 @@ import { soundManager } from '../utils/sound';
 import { formatRupiah } from '../utils/format';
 import { CorruptionRadarScan } from './CorruptionRadarScan';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
+import { useReducedMotion } from 'framer-motion';
 
 interface CorruptionGateModalProps {
   player: Player;
@@ -110,6 +111,7 @@ export const CorruptionAuditModal: React.FC<CorruptionAuditModalProps> = ({
   onAuditResolve
 }) => {
   const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
+  const prefersReducedMotion = useReducedMotion();
   const [rolling, setRolling] = useState(false);
   const [rolledNumber, setRolledNumber] = useState<number | null>(null);
 
@@ -126,6 +128,18 @@ export const CorruptionAuditModal: React.FC<CorruptionAuditModalProps> = ({
   const handleTestFate = () => {
     soundManager.playDiceRoll();
     setRolling(true);
+
+    if (prefersReducedMotion) {
+      const finalDice = Math.floor(Math.random() * 6) + 1;
+      setRolledNumber(finalDice);
+      setRolling(false);
+      const caughtThreshold = player.kpkSuspicionLevel > 50 ? 4 : 3;
+      const caught = finalDice <= caughtThreshold;
+      if (caught) soundManager.playSirenOTT();
+      else soundManager.playCash();
+      setTimeout(() => onAuditResolve(caught), 600);
+      return;
+    }
 
     let counter = 0;
     const interval = setInterval(() => {

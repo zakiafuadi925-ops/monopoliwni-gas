@@ -60,7 +60,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
     <div className="game-notices-stack space-y-2">
       {/* Pemain Dieliminasi */}
       {eliminationNotice && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs sm:text-sm shadow-lg">
+        <div role="alert" className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/70 border border-red-700/60 text-red-200 text-xs sm:text-sm shadow-lg">
           <Skull size={16} className="mt-0.5 flex-shrink-0 text-red-400" />
           <div className="flex-1 min-w-0">
             <span className="break-words font-bold text-red-100">{eliminationNotice.player.name}</span>{' '}
@@ -69,8 +69,8 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
           </div>
           <button
             onClick={onDismissElimination}
-            className="flex-shrink-0 p-0.5 text-red-400 hover:text-red-200 transition-colors"
-            aria-label="Tutup"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-red-400 transition-colors hover:text-red-200"
+            aria-label="Tutup notifikasi eliminasi"
           >
             <X size={14} />
           </button>
@@ -79,7 +79,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
 
       {/* Psikolog / Stres */}
       {psychologistNotice && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-purple-950/70 border border-purple-700/60 text-purple-200 text-xs sm:text-sm shadow-lg">
+        <div role="status" aria-live="polite" aria-atomic="true" className="flex items-start gap-2.5 p-3 rounded-xl bg-purple-950/70 border border-purple-700/60 text-purple-200 text-xs sm:text-sm shadow-lg">
           <AlertTriangle size={16} className="mt-0.5 flex-shrink-0 text-purple-400" />
           <div className="flex-1 min-w-0">
             <span className="break-words font-bold text-purple-100">{psychologistNotice.player.name}</span>{' '}
@@ -90,8 +90,8 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
           </div>
           <button
             onClick={onDismissPsychologist}
-            className="flex-shrink-0 p-0.5 text-purple-400 hover:text-purple-200 transition-colors"
-            aria-label="Tutup"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-purple-400 transition-colors hover:text-purple-200"
+            aria-label="Tutup notifikasi konsultasi psikolog"
           >
             <X size={14} />
           </button>
@@ -100,7 +100,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
 
       {/* Pergantian Bulan */}
       {monthNotice && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-teal-950/70 border border-teal-700/60 text-teal-200 text-xs sm:text-sm shadow-lg">
+        <div role="status" aria-live="polite" aria-atomic="true" className="flex items-start gap-2.5 p-3 rounded-xl bg-teal-950/70 border border-teal-700/60 text-teal-200 text-xs sm:text-sm shadow-lg">
           <CalendarDays size={16} className="mt-0.5 flex-shrink-0 text-teal-400" />
           <div className="flex-1 min-w-0">
             <span className="font-bold text-teal-100">
@@ -115,8 +115,8 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
           </div>
           <button
             onClick={onDismissMonth}
-            className="flex-shrink-0 p-0.5 text-teal-400 hover:text-teal-200 transition-colors"
-            aria-label="Tutup"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-teal-400 transition-colors hover:text-teal-200"
+            aria-label="Tutup notifikasi pergantian bulan"
           >
             <X size={14} />
           </button>
@@ -125,7 +125,7 @@ export const GameNoticesBanner: React.FC<GameNoticesBannerProps> = ({
 
       {/* Giliran Pemain Online Lain */}
       {isOtherPlayerTurn && !isGameOver && (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-indigo-950/70 border border-indigo-700/60 text-indigo-200 text-xs sm:text-sm shadow animate-pulse">
+        <div role="status" aria-live="polite" aria-atomic="true" className="flex items-center gap-2 p-3 rounded-xl bg-indigo-950/70 border border-indigo-700/60 text-indigo-200 text-xs sm:text-sm shadow animate-pulse">
           <Wifi size={16} className="flex-shrink-0 text-indigo-400" />
           <span>
             Menunggu giliran{' '}

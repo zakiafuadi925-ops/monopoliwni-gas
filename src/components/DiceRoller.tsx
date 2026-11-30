@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Dices, RotateCcw } from 'lucide-react';
 import { soundManager } from '../utils/sound';
 
@@ -15,18 +16,19 @@ export const DiceRoller: React.FC<DiceRollerProps> = ({
   disabled,
   lastRoll
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const [displayD1, setDisplayD1] = useState(lastRoll?.d1 || 3);
   const [displayD2, setDisplayD2] = useState(lastRoll?.d2 || 4);
 
   // Sync display with rolling state and results
   useEffect(() => {
-    if (!isRolling) return;
+    if (!isRolling || prefersReducedMotion) return;
     const interval = setInterval(() => {
       setDisplayD1(Math.floor(Math.random() * 6) + 1);
       setDisplayD2(Math.floor(Math.random() * 6) + 1);
     }, 60);
     return () => clearInterval(interval);
-  }, [isRolling]);
+  }, [isRolling, prefersReducedMotion]);
 
   useEffect(() => {
     if (lastRoll) {
