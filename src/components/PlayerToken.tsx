@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Player } from '../types/game';
 import { formatRupiahShort } from '../utils/format';
 
@@ -16,6 +16,7 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
   size = 'sm',
   showTooltip = true,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   // Extract clean short player identifier: P1, P2, P3, or initials
   const playerTag = player.id.startsWith('player_')
     ? `P${player.id.replace('player_', '')}`
@@ -49,8 +50,8 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
       )}
 
       <motion.div
-        layoutId={`player-token-${player.id}`}
-        layout="position"
+        layoutId={prefersReducedMotion ? undefined : `player-token-${player.id}`}
+        layout={prefersReducedMotion ? false : 'position'}
         transition={{
           type: 'spring',
           stiffness: 340,
@@ -59,15 +60,15 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
         }}
         initial={false}
         animate={{
-          scale: isActive ? 1.15 : 1,
-          y: isActive ? -4 : 0,
+          scale: isActive && !prefersReducedMotion ? 1.15 : 1,
+          y: isActive && !prefersReducedMotion ? -4 : 0,
         }}
-        whileHover={{
+        whileHover={prefersReducedMotion ? undefined : {
           scale: 1.35,
           zIndex: 50,
           transition: { duration: 0.15 },
         }}
-        whileTap={{
+        whileTap={prefersReducedMotion ? undefined : {
           scale: 0.95,
         }}
         className={`relative group rounded-full flex items-center justify-center font-bold select-none cursor-pointer transition-all ${sizeClasses} ${

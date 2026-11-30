@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { MacroEconomy, ActiveLaw } from '../types/game';
 import { formatPercent, formatRupiahShort } from '../utils/format';
 import { TrendingUp, AlertTriangle, ShieldCheck, Scale, Landmark, ChevronDown, ChevronUp, Volume2, Sparkles, X, Crown } from 'lucide-react';
@@ -29,6 +29,7 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
   const [showBuffsModal, setShowBuffsModal] = useState<boolean>(false);
+  const prefersReducedMotion = useReducedMotion();
   const buffsDialogId = useId();
   const buffsDialogRef = useModalAccessibility<HTMLDivElement>(showBuffsModal, () => setShowBuffsModal(false));
   const currentMonthName = MONTH_NAMES[(macro.monthIndex - 1) % 12];
@@ -103,11 +104,11 @@ export const MacroIndicator: React.FC<MacroIndicatorProps> = ({
 
   return (
     <motion.div
-      animate={isCrisis ? {
+      animate={isCrisis && !prefersReducedMotion ? {
         x: [0, -1.8, 1.8, -1.2, 1.2, -0.6, 0.6, 0],
         y: [0, 0.8, -0.8, 0.4, -0.4, 0],
       } : { x: 0, y: 0 }}
-      transition={isCrisis ? {
+      transition={prefersReducedMotion ? { duration: 0 } : isCrisis ? {
         duration: 0.4,
         repeat: Infinity,
         repeatType: 'mirror',
