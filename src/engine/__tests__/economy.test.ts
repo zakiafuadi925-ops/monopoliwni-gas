@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advanceMacroCycle,
   calculatePropertyPurchasePrice,
+  evaluatePropertyPurchase,
   calculatePlayerNetWorth,
   calculatePropertyRent,
   calculatePropertySellValue,
@@ -67,6 +68,19 @@ const sampleTile: BoardTile = {
 describe('calculatePropertyPurchasePrice', () => {
   it('applies current inflation and rounds to whole rupiah', () => {
     expect(calculatePropertyPurchasePrice(sampleTile, baseMacro)).toBe(11_000_000);
+  });
+});
+
+describe('evaluatePropertyPurchase', () => {
+  it('allows a solvent player to buy an unowned property at the evaluated price', () => {
+    const result = evaluatePropertyPurchase({ ...baseOwner, ownedProperties: [], cash: 11_000_000 }, { ...sampleTile, ownerId: null }, baseMacro);
+    expect(result).toEqual({ allowed: true, cost: 11_000_000 });
+  });
+
+  it('rejects unaffordable, already-owned, and non-property purchases', () => {
+    expect(evaluatePropertyPurchase({ ...baseOwner, ownedProperties: [], cash: 10_999_999 }, { ...sampleTile, ownerId: null }, baseMacro)).toMatchObject({ allowed: false, reason: 'INSUFFICIENT_CASH' });
+    expect(evaluatePropertyPurchase(baseOwner, sampleTile, baseMacro)).toMatchObject({ allowed: false, reason: 'OWNED' });
+    expect(evaluatePropertyPurchase(baseOwner, { ...sampleTile, actionType: 'TAX_BILL' }, baseMacro)).toMatchObject({ allowed: false, reason: 'NOT_PROPERTY' });
   });
 });
 

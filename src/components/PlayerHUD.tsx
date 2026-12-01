@@ -275,7 +275,10 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
               className="min-h-[44px] flex-1 sm:flex-initial py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer"
             >
               <Building2 className="w-4 h-4" />
-              <span>Beli Aset ({formatRupiahShort(adjustedPrice)})</span>
+              <span className="flex flex-col items-start leading-tight">
+                <span>Beli Aset</span>
+                <span className="font-mono text-[10px]">{formatRupiah(adjustedPrice)}</span>
+              </span>
             </button>
           )}
 

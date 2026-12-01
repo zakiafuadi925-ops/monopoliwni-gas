@@ -1,5 +1,6 @@
 import { LawProposal } from '../data/laws';
 import { AiDifficulty, BoardTile, MacroEconomy, Player } from '../types/game';
+import { evaluatePropertyPurchase } from './economy';
 
 const BUY_BUFFER_BY_DIFFICULTY: Record<AiDifficulty, number> = {
   SANTAI: 1.55,
@@ -15,11 +16,10 @@ export function shouldAiBuyProperty(
   tile: BoardTile,
   macro: MacroEconomy
 ): boolean {
-  if (tile.actionType !== 'PROPERTY' || tile.ownerId) return false;
-  const inflationFactor = 1 + (macro.inflationRate / 100);
-  const cost = Math.round((tile.price || 0) * inflationFactor);
+  const purchase = evaluatePropertyPurchase(player, tile, macro);
+  if (!purchase.allowed) return false;
   const buffer = player.aiDifficulty ? BUY_BUFFER_BY_DIFFICULTY[player.aiDifficulty] : 1.35;
-  return player.cash > cost * buffer;
+  return player.cash > purchase.cost * buffer;
 }
 
 /**

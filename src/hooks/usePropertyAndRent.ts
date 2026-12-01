@@ -4,7 +4,7 @@ import { formatRupiah } from '../utils/format';
 import { soundManager } from '../utils/sound';
 import { RentCrisisState } from '../components/GameModals';
 import { RentTransferData } from '../components/ManualRentPaymentModal';
-import { calculatePropertyPurchasePrice } from '../engine/economy';
+import { evaluatePropertyPurchase } from '../engine/economy';
 
 interface UsePropertyAndRentParams {
   activePlayer: Player | null;
@@ -254,11 +254,10 @@ export function usePropertyAndRent({
   const handleBuyProperty = () => {
     if (!activePlayer || activePlayer.isBankrupt) return;
     const currentTile = perimeterTiles.find(t => t.id === activePlayer.position);
-    if (!currentTile || currentTile.actionType !== 'PROPERTY' || currentTile.ownerId) return;
-
-    const cost = calculatePropertyPurchasePrice(currentTile, macro);
-
-    if (activePlayer.cash < cost) return;
+    if (!currentTile) return;
+    const purchase = evaluatePropertyPurchase(activePlayer, currentTile, macro);
+    if (!purchase.allowed) return;
+    const { cost } = purchase;
 
     soundManager.playCash();
 

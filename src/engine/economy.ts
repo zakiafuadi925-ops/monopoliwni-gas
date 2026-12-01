@@ -7,6 +7,22 @@ export function calculatePropertyPurchasePrice(tile: BoardTile, macro: MacroEcon
   return Math.round((tile.price || 0) * (1 + macro.inflationRate / 100));
 }
 
+export type PropertyPurchaseRejection = 'BANKRUPT' | 'NOT_PROPERTY' | 'OWNED' | 'ALREADY_LISTED' | 'INSUFFICIENT_CASH';
+
+export function evaluatePropertyPurchase(
+  player: Player,
+  tile: BoardTile,
+  macro: MacroEconomy
+): { allowed: true; cost: number } | { allowed: false; cost: number; reason: PropertyPurchaseRejection } {
+  const cost = calculatePropertyPurchasePrice(tile, macro);
+  if (player.isBankrupt) return { allowed: false, cost, reason: 'BANKRUPT' };
+  if (tile.actionType !== 'PROPERTY') return { allowed: false, cost, reason: 'NOT_PROPERTY' };
+  if (tile.ownerId) return { allowed: false, cost, reason: 'OWNED' };
+  if (player.ownedProperties.includes(tile.id)) return { allowed: false, cost, reason: 'ALREADY_LISTED' };
+  if (player.cash < cost) return { allowed: false, cost, reason: 'INSUFFICIENT_CASH' };
+  return { allowed: true, cost };
+}
+
 /**
  * Calculate a player's total net worth (cash + inflation-adjusted property values & upgrades).
  */
