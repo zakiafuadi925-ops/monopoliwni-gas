@@ -1,7 +1,8 @@
 import React from 'react';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { BoardTile, Player, MacroEconomy } from '../types/game';
-import { formatRupiah, formatRupiahShort } from '../utils/format';
+import { formatRupiah } from '../utils/format';
+import { calculatePropertyPurchasePrice } from '../engine/economy';
 import { Building2, X, AlertTriangle, ShieldCheck, Coins } from 'lucide-react';
 
 interface TileDetailModalProps {
@@ -21,7 +22,7 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
   if (!tile) return null;
 
   const inflationFactor = 1 + (macro.inflationRate / 100);
-  const adjPrice = tile.price ? Math.round(tile.price * inflationFactor) : null;
+  const adjPrice = tile.price ? calculatePropertyPurchasePrice(tile, macro) : null;
   const level = tile.level || 1;
   const levelMultiplier = 1 + (level * 0.75);
   const adjRent = tile.rent ? Math.round(tile.rent * inflationFactor * levelMultiplier) : null;

@@ -4,6 +4,7 @@ import { formatRupiah } from '../utils/format';
 import { soundManager } from '../utils/sound';
 import { RentCrisisState } from '../components/GameModals';
 import { RentTransferData } from '../components/ManualRentPaymentModal';
+import { calculatePropertyPurchasePrice } from '../engine/economy';
 
 interface UsePropertyAndRentParams {
   activePlayer: Player | null;
@@ -255,8 +256,7 @@ export function usePropertyAndRent({
     const currentTile = perimeterTiles.find(t => t.id === activePlayer.position);
     if (!currentTile || currentTile.actionType !== 'PROPERTY' || currentTile.ownerId) return;
 
-    const inflationFactor = 1 + macro.inflationRate / 100;
-    const cost = Math.round((currentTile.price || 0) * inflationFactor);
+    const cost = calculatePropertyPurchasePrice(currentTile, macro);
 
     if (activePlayer.cash < cost) return;
 

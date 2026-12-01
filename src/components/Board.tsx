@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BoardTile, Player, MacroEconomy, IslandType, GameLogItem } from '../types/game';
 import { formatRupiahShort } from '../utils/format';
+import { calculatePropertyPurchasePrice } from '../engine/economy';
 import { 
   Building2, 
   HelpCircle, 
@@ -102,7 +103,7 @@ export const Board: React.FC<BoardProps> = ({
   // Inflation-adjusted rent & price calculation
   const getAdjustedValues = (tile: BoardTile) => {
     const inflationFactor = 1 + (macro.inflationRate / 100);
-    const adjPrice = tile.price ? Math.round(tile.price * inflationFactor) : 0;
+    const adjPrice = calculatePropertyPurchasePrice(tile, macro);
     const levelMultiplier = tile.level ? 1 + (tile.level * 0.75) : 1;
     const adjRent = tile.rent ? Math.round(tile.rent * inflationFactor * levelMultiplier) : 0;
     return { adjPrice, adjRent };

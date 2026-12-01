@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceMacroCycle,
+  calculatePropertyPurchasePrice,
   calculatePlayerNetWorth,
   calculatePropertyRent,
   calculatePropertySellValue,
@@ -62,6 +63,12 @@ const sampleTile: BoardTile = {
   ownerId: 'owner_1',
   description: 'Test'
 };
+
+describe('calculatePropertyPurchasePrice', () => {
+  it('applies current inflation and rounds to whole rupiah', () => {
+    expect(calculatePropertyPurchasePrice(sampleTile, baseMacro)).toBe(11_000_000);
+  });
+});
 
 describe('calculatePropertyRent', () => {
   it('computes rent with inflation and property level', () => {

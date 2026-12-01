@@ -2,6 +2,11 @@ import { ActiveLaw, BoardTile, MacroEconomy, Player } from '../types/game';
 
 export const FAST_MODE_MAX_ROUNDS = 15;
 
+/** Harga beli properti setelah penyesuaian inflasi saat ini. */
+export function calculatePropertyPurchasePrice(tile: BoardTile, macro: MacroEconomy): number {
+  return Math.round((tile.price || 0) * (1 + macro.inflationRate / 100));
+}
+
 /**
  * Calculate a player's total net worth (cash + inflation-adjusted property values & upgrades).
  */

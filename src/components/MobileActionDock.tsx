@@ -1,6 +1,7 @@
 import React from 'react';
 import { Player, BoardTile, MacroEconomy } from '../types/game';
 import { formatRupiah, formatRupiahShort } from '../utils/format';
+import { calculatePropertyPurchasePrice } from '../engine/economy';
 import {
   Building2,
   ArrowRight,
@@ -46,9 +47,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
 }) => {
   const isBusy = isRolling || isMoving;
   const inflationFactor = 1 + macro.inflationRate / 100;
-  const adjustedPrice = currentLandingTile.price
-    ? Math.round(currentLandingTile.price * inflationFactor)
-    : 0;
+  const adjustedPrice = calculatePropertyPurchasePrice(currentLandingTile, macro);
   const adjustedUpgrade = currentLandingTile.upgradeCost
     ? Math.round(currentLandingTile.upgradeCost * inflationFactor)
     : 0;
@@ -165,10 +164,18 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
           {canBuy && (
             <button
               onClick={onBuyProperty}
+              title={`Harga beli final: ${formatRupiah(adjustedPrice)}`}
+              aria-label={`Beli ${currentLandingTile.certificateTitle || currentLandingTile.name} seharga ${formatRupiah(adjustedPrice)}`}
               className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
             >
               <Building2 size={15} /> Beli ({formatRupiahShort(adjustedPrice)})
             </button>
+          )}
+
+          {isOpenPropertyOpportunity && !canBuy && (
+            <span role="status" className="text-[10px] font-semibold text-amber-300">
+              Kas kurang {formatRupiahShort(adjustedPrice - activePlayer.cash)}
+            </span>
           )}
 
           {/* Upgrade property */}

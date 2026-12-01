@@ -1,6 +1,7 @@
 import React from 'react';
 import { Player, BoardTile, MacroEconomy } from '../types/game';
 import { formatRupiah, formatRupiahShort } from '../utils/format';
+import { calculatePropertyPurchasePrice } from '../engine/economy';
 import { DiceRoller } from './DiceRoller';
 import { 
   Building2, 
@@ -52,7 +53,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
   showActions = true,
 }) => {
   const inflationFactor = 1 + (macro.inflationRate / 100);
-  const adjustedPrice = currentTile.price ? Math.round(currentTile.price * inflationFactor) : 0;
+  const adjustedPrice = calculatePropertyPurchasePrice(currentTile, macro);
   
   let upgradeDiscount = 0;
   if (player.konohaBuffs?.some(b => b.type === 'INTEREST_RATE_CUT')) {
@@ -269,11 +270,19 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
           {canBuy && !player.isAi && (
             <button
               onClick={onBuyProperty}
+              title={`Harga beli final: ${formatRupiah(adjustedPrice)}`}
+              aria-label={`Beli ${currentTile.certificateTitle || currentTile.name} seharga ${formatRupiah(adjustedPrice)}`}
               className="min-h-[44px] flex-1 sm:flex-initial py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer"
             >
               <Building2 className="w-4 h-4" />
               <span>Beli Aset ({formatRupiahShort(adjustedPrice)})</span>
             </button>
+          )}
+
+          {isOpenPropertyOpportunity && !canBuy && !player.isAi && (
+            <span role="status" className="text-[11px] font-semibold text-amber-300">
+              Kas kurang {formatRupiah(adjustedPrice - player.cash)} untuk membeli
+            </span>
           )}
 
           {canUpgrade && !player.isAi && (
