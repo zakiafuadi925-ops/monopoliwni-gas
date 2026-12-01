@@ -298,6 +298,8 @@ export function GameContent() {
     handleUpgradeProperty,
   } = usePropertyAndRent({
     activePlayer,
+    hasRolled,
+    isOnlineTurnLocked: Boolean(onlineRoomCode && activePlayer && activePlayer.id !== clientId),
     players,
     perimeterTiles,
     macro,
@@ -609,6 +611,7 @@ export function GameContent() {
                   player={activePlayer}
                   currentTile={currentLandingTile}
                   hasRolled={hasRolled}
+                  isOnlineTurnLocked={Boolean(onlineRoomCode && activePlayer.id !== clientId)}
                   isRolling={isRolling || isMoving || !!rentCrisis}
                   lastRoll={lastRoll}
                   macro={macro}

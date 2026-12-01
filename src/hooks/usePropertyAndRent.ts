@@ -8,6 +8,8 @@ import { purchaseProperty } from '../engine/economy';
 
 interface UsePropertyAndRentParams {
   activePlayer: Player | null;
+  hasRolled: boolean;
+  isOnlineTurnLocked: boolean;
   players: Player[];
   perimeterTiles: BoardTile[];
   macro: MacroEconomy;
@@ -24,6 +26,8 @@ interface UsePropertyAndRentParams {
 
 export function usePropertyAndRent({
   activePlayer,
+  hasRolled,
+  isOnlineTurnLocked,
   players,
   perimeterTiles,
   macro,
@@ -252,7 +256,7 @@ export function usePropertyAndRent({
   };
 
   const handleBuyProperty = () => {
-    if (!activePlayer || activePlayer.isBankrupt) return;
+    if (!activePlayer || activePlayer.isBankrupt || !hasRolled || isOnlineTurnLocked) return;
     const currentTile = perimeterTiles.find(t => t.id === activePlayer.position);
     if (!currentTile) return;
     const purchase = purchaseProperty(activePlayer, currentTile, macro);

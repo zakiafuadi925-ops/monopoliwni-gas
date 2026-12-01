@@ -35,6 +35,7 @@ interface PlayerHUDProps {
   onPayJailBribe: () => void;
   compact?: boolean;
   showActions?: boolean;
+  isOnlineTurnLocked?: boolean;
 }
 
 export const PlayerHUD: React.FC<PlayerHUDProps> = ({
@@ -51,6 +52,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
   onPayJailBribe,
   compact = false,
   showActions = true,
+  isOnlineTurnLocked = false,
 }) => {
   const inflationFactor = 1 + (macro.inflationRate / 100);
   const adjustedPrice = calculatePropertyPurchasePrice(currentTile, macro);
@@ -67,6 +69,7 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
     : 0;
 
   const canBuy = hasRolled && 
+    !isOnlineTurnLocked &&
     currentTile.actionType === 'PROPERTY' && 
     !currentTile.ownerId && 
     player.cash >= adjustedPrice;
