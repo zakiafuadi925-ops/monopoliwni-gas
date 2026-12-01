@@ -3,6 +3,7 @@ import {
   advanceMacroCycle,
   calculatePropertyPurchasePrice,
   evaluatePropertyPurchase,
+  purchaseProperty,
   calculatePlayerNetWorth,
   calculatePropertyRent,
   calculatePropertySellValue,
@@ -81,6 +82,28 @@ describe('evaluatePropertyPurchase', () => {
     expect(evaluatePropertyPurchase({ ...baseOwner, ownedProperties: [], cash: 10_999_999 }, { ...sampleTile, ownerId: null }, baseMacro)).toMatchObject({ allowed: false, reason: 'INSUFFICIENT_CASH' });
     expect(evaluatePropertyPurchase(baseOwner, sampleTile, baseMacro)).toMatchObject({ allowed: false, reason: 'OWNED' });
     expect(evaluatePropertyPurchase(baseOwner, { ...sampleTile, actionType: 'TAX_BILL' }, baseMacro)).toMatchObject({ allowed: false, reason: 'NOT_PROPERTY' });
+  });
+});
+
+describe('purchaseProperty', () => {
+  it('returns the coordinated player and tile updates for a valid purchase', () => {
+    const result = purchaseProperty(
+      { ...baseOwner, ownedProperties: [], cash: 15_000_000 },
+      { ...sampleTile, ownerId: null, level: 3 },
+      baseMacro
+    );
+    expect(result).toMatchObject({
+      allowed: true,
+      cost: 11_000_000,
+      player: { cash: 4_000_000, ownedProperties: [1] },
+      tile: { ownerId: 'owner_1', level: 1 },
+    });
+    expect(sampleTile.ownerId).toBe('owner_1');
+  });
+
+  it('does not produce a partial transaction when purchase is rejected', () => {
+    const result = purchaseProperty({ ...baseOwner, ownedProperties: [], cash: 0 }, { ...sampleTile, ownerId: null }, baseMacro);
+    expect(result).toMatchObject({ allowed: false, reason: 'INSUFFICIENT_CASH' });
   });
 });
 

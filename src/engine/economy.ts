@@ -23,6 +23,25 @@ export function evaluatePropertyPurchase(
   return { allowed: true, cost };
 }
 
+export function purchaseProperty(
+  player: Player,
+  tile: BoardTile,
+  macro: MacroEconomy
+): { allowed: true; cost: number; player: Player; tile: BoardTile } | { allowed: false; cost: number; reason: PropertyPurchaseRejection } {
+  const evaluation = evaluatePropertyPurchase(player, tile, macro);
+  if (!evaluation.allowed) return evaluation;
+  return {
+    allowed: true,
+    cost: evaluation.cost,
+    player: {
+      ...player,
+      cash: player.cash - evaluation.cost,
+      ownedProperties: [...player.ownedProperties, tile.id],
+    },
+    tile: { ...tile, ownerId: player.id, level: 1 },
+  };
+}
+
 /**
  * Calculate a player's total net worth (cash + inflation-adjusted property values & upgrades).
  */

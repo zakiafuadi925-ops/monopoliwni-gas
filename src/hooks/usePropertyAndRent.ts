@@ -4,7 +4,7 @@ import { formatRupiah } from '../utils/format';
 import { soundManager } from '../utils/sound';
 import { RentCrisisState } from '../components/GameModals';
 import { RentTransferData } from '../components/ManualRentPaymentModal';
-import { evaluatePropertyPurchase } from '../engine/economy';
+import { purchaseProperty } from '../engine/economy';
 
 interface UsePropertyAndRentParams {
   activePlayer: Player | null;
@@ -255,34 +255,18 @@ export function usePropertyAndRent({
     if (!activePlayer || activePlayer.isBankrupt) return;
     const currentTile = perimeterTiles.find(t => t.id === activePlayer.position);
     if (!currentTile) return;
-    const purchase = evaluatePropertyPurchase(activePlayer, currentTile, macro);
+    const purchase = purchaseProperty(activePlayer, currentTile, macro);
     if (!purchase.allowed) return;
-    const { cost } = purchase;
+    const { cost, player: purchasedPlayer, tile: purchasedTile } = purchase;
 
     soundManager.playCash();
 
     setPlayers(prev =>
-      prev.map(p =>
-        p.id === activePlayer.id
-          ? {
-              ...p,
-              cash: p.cash - cost,
-              ownedProperties: [...p.ownedProperties, currentTile.id],
-            }
-          : p
-      )
+      prev.map(p => p.id === activePlayer.id ? purchasedPlayer : p)
     );
 
     setPerimeterTiles(prev =>
-      prev.map(t =>
-        t.id === currentTile.id
-          ? {
-              ...t,
-              ownerId: activePlayer.id,
-              level: 1,
-            }
-          : t
-      )
+      prev.map(t => t.id === purchasedTile.id ? purchasedTile : t)
     );
 
     addLog(
