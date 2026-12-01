@@ -165,13 +165,14 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
             <button
               onClick={onBuyProperty}
               title={`Harga beli final: ${formatRupiah(adjustedPrice)}`}
-              aria-label={`Beli ${currentLandingTile.certificateTitle || currentLandingTile.name} seharga ${formatRupiah(adjustedPrice)}`}
+              aria-label={`Beli ${currentLandingTile.certificateTitle || currentLandingTile.name} seharga ${formatRupiah(adjustedPrice)}. Sisa kas ${formatRupiah(activePlayer.cash - adjustedPrice)}`}
               className="flex-1 min-w-0 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
             >
               <Building2 size={15} className="shrink-0" />
               <span className="min-w-0 flex flex-col items-start leading-tight">
                 <span>Beli</span>
                 <span className="font-mono text-[9px] sm:text-[10px] whitespace-nowrap">{formatRupiah(adjustedPrice)}</span>
+                <span className="font-mono text-[8px] sm:text-[9px] text-emerald-100 whitespace-nowrap">Sisa {formatRupiah(activePlayer.cash - adjustedPrice)}</span>
               </span>
             </button>
           )}

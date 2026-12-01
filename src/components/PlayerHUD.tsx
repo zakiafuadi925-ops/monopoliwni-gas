@@ -274,13 +274,14 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
             <button
               onClick={onBuyProperty}
               title={`Harga beli final: ${formatRupiah(adjustedPrice)}`}
-              aria-label={`Beli ${currentTile.certificateTitle || currentTile.name} seharga ${formatRupiah(adjustedPrice)}`}
+              aria-label={`Beli ${currentTile.certificateTitle || currentTile.name} seharga ${formatRupiah(adjustedPrice)}. Sisa kas ${formatRupiah(player.cash - adjustedPrice)}`}
               className="min-h-[44px] flex-1 sm:flex-initial py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer"
             >
               <Building2 className="w-4 h-4" />
               <span className="flex flex-col items-start leading-tight">
                 <span>Beli Aset</span>
                 <span className="font-mono text-[10px]">{formatRupiah(adjustedPrice)}</span>
+                <span className="font-mono text-[9px] text-emerald-100">Sisa {formatRupiah(player.cash - adjustedPrice)}</span>
               </span>
             </button>
           )}

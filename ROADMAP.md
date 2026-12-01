@@ -131,9 +131,11 @@ Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk mere
 
 ### Prioritas 2 — Pilihan Strategis di Petak
 
-**Status: Sedang dikerjakan — pilihan beli/lewati sudah ada; kejelasan UI ditingkatkan.**
+**Status: Tahap beli/lewati selesai; prototipe percabangan rute belum dimulai.**
 
-Saat mendarat pada properti netral, pemain sudah dapat membeli atau mengakhiri giliran untuk melewatinya. Tombol akhiri giliran kini menyebut "Lewati Properti" di desktop dan "Lewati" di mobile pada situasi tersebut. Opsi pembiayaan/penawaran dan percabangan rute masih menjadi pekerjaan lanjutan, bukan bagian dari perubahan ini.
+Saat mendarat pada properti netral, pemain dapat membeli atau mengakhiri giliran untuk melewatinya. Harga final setelah inflasi terlihat penuh di tombol desktop dan mobile; kekurangan kas ditampilkan sebelum pemain melewati kesempatan. Engine memvalidasi kelayakan dan menghasilkan perubahan saldo, kepemilikan, serta level petak sebagai satu transaksi murni. AI memakai harga dan validasi yang sama. Aksi beli hanya diproses setelah dadu dilempar dan pada giliran klien yang berhak di mode online. Pembelian dicatat di log permainan. Unit test engine mencakup harga, penolakan pembelian, dan hasil transaksi.
+
+Opsi pembiayaan/penawaran belum dibuat. Langkah gameplay berikutnya adalah menguji satu percabangan rute berbiaya: rute langsung yang mahal dibanding rute biasa yang lebih panjang atau berisiko. Tampilkan tujuan, biaya, dan konsekuensi sebelum pemain memilih.
 
 Setelah itu, uji satu percabangan rute berbiaya: rute langsung yang mahal dibanding rute biasa yang lebih panjang atau berisiko. Jangan menambahkan percabangan sebelum pemain dapat melihat tujuan, biaya, dan konsekuensinya sebelum memilih.
 
