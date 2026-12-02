@@ -58,9 +58,11 @@ Pemeriksaan terbaru pada 360×800, 390×844, dan 430×932 menemukan tidak ada ov
 
 Verifikasi browser 2 Desember 2026: workspace permainan diperiksa pada 360×800, 390×844, 600×360, 800×360, 900×768, dan 1023×768; tidak ada overflow horizontal, dan dock aksi berada di bawah viewport (88 px; 59 px pada 900×768). Pada 1024×768 layout beralih ke desktop tanpa dock mobile. Emulasi reduced-motion aktif pada viewport kecil dan lanskap. Perangkat fisik/takik dan nama notifikasi panjang tetap perlu playtest.
 
+Uji alur tab 2 Desember 2026 pada 390×844 mencakup Papan → Giliran → Klasemen → Ekonomi. Isi tab berganti tanpa mengubah pemain aktif, dock tetap di bawah layar, dan tidak ada overflow horizontal. Tab mendukung Panah Kiri/Kanan dengan fokus dan pilihan mengikuti tab baru serta Home/End untuk menuju tab pertama/terakhir. Hasil ini belum mencakup sesi sentuh pada perangkat fisik.
+
 Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset`). Jangan memaksakan seluruh informasi muat tanpa scroll jika akibatnya teks atau kontrol menjadi terlalu kecil; informasi sekunder dapat berada di tab atau panel gulir.
 
-Tuas geser pembayaran sewa menghitung jarak gerak dari lebar track dan ukuran gagang. Interaksi mouse dan sentuh disatukan dengan Pointer Events dan pointer capture agar drag tetap terlacak saat pointer keluar dari gagang; pembatalan pointer mengembalikan tuas ke posisi awal. Typecheck dan build lolos setelah perubahan. Uji drag di browser lintas lebar layar masih tertunda: server Vite lokal berhenti karena sandbox menolak koneksi loopback yang dipakai ekstensi browser.
+Tuas geser pembayaran sewa menghitung jarak gerak dari lebar track dan ukuran gagang. Interaksi mouse dan sentuh disatukan dengan Pointer Events dan pointer capture agar drag tetap terlacak saat pointer keluar dari gagang; pembatalan pointer mengembalikan tuas ke posisi awal. Uji browser langsung pada 360×800, 390×844, dan 430×932 berhasil menggeser tuas hingga lunas, mengumumkan status pembayaran, dan memanggil konfirmasi tanpa overflow horizontal. Emulasi `prefers-reduced-motion` aktif sepanjang uji. Uji sentuh pada perangkat fisik tetap diperlukan.
 
 **Kriteria selesai:**
 

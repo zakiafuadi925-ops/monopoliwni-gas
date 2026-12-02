@@ -91,6 +91,7 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
   onOpenLogs,
 }) => {
   const trend = TREND_LABEL[macro.trend];
+  const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
   const tabs: Array<{ id: MobileTab; label: string; icon: React.ReactNode }> = [
     { id: 'BOARD', label: 'Papan', icon: <Map className="w-3.5 h-3.5" /> },
@@ -98,6 +99,31 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
     { id: 'STANDINGS', label: 'Klasemen', icon: <Trophy className="w-3.5 h-3.5" /> },
     { id: 'ECONOMY', label: 'Ekonomi', icon: <TrendingUp className="w-3.5 h-3.5" /> },
   ];
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    let nextIndex: number;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextIndex = (currentIndex + 1) % tabs.length;
+        break;
+      case 'ArrowLeft':
+        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    onActiveTabChange(tabs[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  };
 
   return (
     <div className="lg:hidden flex flex-col gap-2">
@@ -131,14 +157,17 @@ export const MobileGameWorkspace: React.FC<MobileGameWorkspaceProps> = ({
         aria-label="Navigasi Tampilan Mobile"
         className="grid grid-cols-4 gap-1 p-1 bg-slate-900 border border-slate-800 rounded-xl"
       >
-        {tabs.map(tab => {
+        {tabs.map((tab, index) => {
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              ref={element => { tabRefs.current[index] = element; }}
               role="tab"
               aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               onClick={() => onActiveTabChange(tab.id)}
+              onKeyDown={event => handleTabKeyDown(event, index)}
               className={`min-h-[36px] px-1.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                 isActive
                   ? 'bg-amber-500 text-slate-950 shadow-md'
