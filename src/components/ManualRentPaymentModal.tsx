@@ -342,32 +342,21 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
               {/* Interactive Swipe-to-Pay Slider */}
               <div 
                 className="relative h-12 bg-slate-900 border-2 border-emerald-500/60 rounded-xl overflow-hidden flex items-center px-1.5 select-none touch-none"
-                onMouseMove={(e) => {
+                onPointerMove={(e) => {
                   if (isDraggingSlider) {
                     handleSliderMove(e.clientX, e.currentTarget.getBoundingClientRect());
                   }
                 }}
-                onMouseLeave={() => {
+                onPointerUp={() => {
+                  if (isDraggingSlider) {
+                    setIsDraggingSlider(false);
+                    if (slideOffset < 92) setSlideOffset(0);
+                  }
+                }}
+                onPointerCancel={() => {
                   if (isDraggingSlider) {
                     setIsDraggingSlider(false);
                     setSlideOffset(0);
-                  }
-                }}
-                onMouseUp={() => {
-                  if (isDraggingSlider) {
-                    setIsDraggingSlider(false);
-                    if (slideOffset < 92) setSlideOffset(0);
-                  }
-                }}
-                onTouchMove={(e) => {
-                  if (isDraggingSlider && e.touches[0]) {
-                    handleSliderMove(e.touches[0].clientX, e.currentTarget.getBoundingClientRect());
-                  }
-                }}
-                onTouchEnd={() => {
-                  if (isDraggingSlider) {
-                    setIsDraggingSlider(false);
-                    if (slideOffset < 92) setSlideOffset(0);
                   }
                 }}
               >
@@ -387,8 +376,10 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
                   type="button"
                   aria-label="Geser atau tekan Enter/Spasi untuk membayar sewa"
                   aria-keyshortcuts="Enter Space"
-                  onMouseDown={() => setIsDraggingSlider(true)}
-                  onTouchStart={() => setIsDraggingSlider(true)}
+                  onPointerDown={event => {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    setIsDraggingSlider(true);
+                  }}
                   onKeyDown={event => {
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault();

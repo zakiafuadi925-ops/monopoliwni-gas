@@ -20,6 +20,7 @@ Berikut fondasi yang sudah tersedia di komponen aktif. Status ini mencatat keber
 - **Mobile:** `MobileGameWorkspace` memisahkan papan, HUD, klasemen, dan ekonomi ke tab; `MobileActionDock` menempatkan aksi utama dekat jempol.
 - **Log:** papan menampilkan beberapa log terbaru dan `GameLogsModal` menyediakan riwayat yang lebih lengkap.
 - **Komponen informasi:** tersedia banner notifikasi, indikator makro, radar KPK, klasemen, serta panel/modal untuk detail.
+- Tampilan papan memakai satu papan utama 8×8; pilihan tampilan alternatif telah dihapus agar ruang dan kontrol papan lebih sederhana.
 
 Referensi implementasi: `src/components/GameContent.tsx`, `src/components/MobileGameWorkspace.tsx`, `src/components/MobileActionDock.tsx`, `src/components/Board.tsx`, dan `src/components/GameLogsModal.tsx`.
 
@@ -55,9 +56,11 @@ Uji tab papan, HUD, klasemen, dan ekonomi bersama dock aksi tetap. Periksa apaka
 
 Pemeriksaan terbaru pada 360×800, 390×844, dan 430×932 menemukan tidak ada overflow horizontal. Kartu kontrak mobile dipadatkan dengan progres pemain yang bisa dibuka saat diperlukan; tinggi ringkasnya sekitar 142 px. Tab ekonomi tetap menampilkan kontrol metrik dan filter pemain. Dock aksi tetap berada di bawah layar dengan tinggi 88 px. Logbook diuji pada 360×800, 390×844, serta lanskap 600×360 dan 800×360: judul ringkas tampil di ponsel, footer tetap di dalam modal, dan daftar log mendapat area gulir. Fixture visual tiga notifikasi dengan nama dan isi panjang diuji di 360×800 serta 600×360; tumpukan tetap di atas dock, dan pada lanskap pendek dapat digulir tanpa overflow horizontal. Dalam sesi gameplay, Warta Kilat muncul alami dan diperiksa pada potret 360×800 serta lanskap 600×360; tombol lanjut tetap terlihat. Pergantian ke Februari pada Putaran #9 juga memunculkan notifikasi bulan. Overlay logbook dan warta kilat memakai inset area aman pada viewport sempit. Notifikasi dengan nama pemain panjang belum dipicu langsung dari gameplay, dan perangkat bertakik fisik masih perlu playtest.
 
+Verifikasi browser 2 Desember 2026: workspace permainan diperiksa pada 360×800, 390×844, 600×360, 800×360, 900×768, dan 1023×768; tidak ada overflow horizontal, dan dock aksi berada di bawah viewport (88 px; 59 px pada 900×768). Pada 1024×768 layout beralih ke desktop tanpa dock mobile. Emulasi reduced-motion aktif pada viewport kecil dan lanskap. Perangkat fisik/takik dan nama notifikasi panjang tetap perlu playtest.
+
 Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset`). Jangan memaksakan seluruh informasi muat tanpa scroll jika akibatnya teks atau kontrol menjadi terlalu kecil; informasi sekunder dapat berada di tab atau panel gulir.
 
-Tuas geser pembayaran sewa kini menghitung jarak gerak dari lebar track dan ukuran gagang, sehingga tidak bergantung pada faktor translasi tetap. Pengujian drag lintas lebar layar masih perlu dilakukan di browser.
+Tuas geser pembayaran sewa menghitung jarak gerak dari lebar track dan ukuran gagang. Interaksi mouse dan sentuh disatukan dengan Pointer Events dan pointer capture agar drag tetap terlacak saat pointer keluar dari gagang; pembatalan pointer mengembalikan tuas ke posisi awal. Typecheck dan build lolos setelah perubahan. Uji drag di browser lintas lebar layar masih tertunda: server Vite lokal berhenti karena sandbox menolak koneksi loopback yang dipakai ekstensi browser.
 
 **Kriteria selesai:**
 
@@ -73,6 +76,8 @@ Tuas geser pembayaran sewa kini menghitung jarak gerak dari lebar track dan ukur
 Periksa breakpoint di rentang sekitar 768–1100 piksel. Tentukan kapan layout beralih dari workspace mobile ke layout desktop. Hindari keadaan peralihan dengan papan terlalu kecil, sidebar terlalu sempit, atau aksi yang berpindah mendadak.
 
 Pada 768×1024 dan 820×1180 (potret), workspace mobile mempertahankan papan lebar sekitar 717–772 px. Pada lanskap 900×768 dan 1023×768, papan sebelumnya mengikuti lebar layar dan memaksa halaman lebih panjang; kini lebar area papan dibatasi menjadi 65% tinggi viewport dan dipusatkan. Padding bawah diperkuat di rentang tablet agar dock aksi tetap punya ruang saat halaman digulir. Di 1024×768 layout beralih ke desktop dengan papan sekitar 538 px dan sidebar. Semua ukuran tidak menunjukkan overflow horizontal. Perubahan orientasi dan titik breakpoint sudah diperiksa pada browser; uji sentuh dan sesi permainan di tablet fisik/emulator belum dilakukan.
+
+Verifikasi browser 2 Desember 2026: pada 900×768 dan 1023×768 lanskap, workspace bertab dan dock tampil tanpa overflow horizontal; pada 1024×768 layout desktop aktif dan papan berukuran sekitar 538 px. Uji browser desktop 1440×900 tidak menunjukkan overflow horizontal maupun vertikal. Uji sentuh di tablet fisik/emulator tetap diperlukan.
 
 **Kriteria selesai:**
 
@@ -91,6 +96,8 @@ Pemeriksaan browser menemukan semua kontrol yang tampak memiliki nama. Tombol ik
 Verifikasi browser 29 November 2026: Lighthouse Accessibility **100/100** pada desktop 1440×900 dan mobile 390×844; tidak ada temuan aksesibilitas pada kedua snapshot. Setup diuji pada 390×844, fokus awal jatuh ke tombol tutup dan Escape menutupnya. Drawer statistik diuji dengan Tab terbalik: fokus tetap di dalam drawer, dan Escape menutup serta mengembalikan fokus. Indikator stres diuji dengan Enter: dialog bernama terbuka dan fokus awal masuk ke tombol tutup; Escape menutupnya. Audit masih menemukan tiga item non-aksesibilitas: `robots.txt`, `llms.txt`, dan manifest ARD; tidak termasuk cakupan UI permainan ini. Pengujian visual untuk permukaan warna lain, pembaca layar, dan perangkat fisik masih diperlukan.
 
 Dukungan `prefers-reduced-motion` ditambahkan setelah audit tersebut: animasi dekoratif dan transisi CSS dipersingkat, getaran panel krisis dimatikan, serta bidak tidak lagi membesar, memantul, atau meluncur saat preferensi pengurangan gerak aktif. Modal pembayaran sewa dan layar akhir melewati confetti; pembayaran juga langsung menampilkan jumlah akhir tanpa hitung bertahap atau uang terbang saat pengurangan gerak aktif. Tuas geser pembayaran mendukung Enter/Spasi, dan status transfer diumumkan melalui live region. Hasil akhir lemparan dadu, kartu peristiwa, serta sidak KPK kini diumumkan melalui live region setelah animasi selesai, tanpa membaca setiap angka sementara. Pada preferensi pengurangan gerak, animasi acak dadu utama, kartu peristiwa, sidak KPK, dan debat parlemen dilewati sambil mempertahankan hasil acak serta umpan balik hasil. Notifikasi eliminasi, biaya psikolog, pergantian bulan, dan giliran pemain online memakai live region sesuai tingkat urgensinya; tombol penutup menyebut jenis notifikasi dan memiliki area sentuh 44×44 px. Uji emulasi browser untuk perilaku ini masih perlu dilakukan.
+
+Emulasi browser 2 Desember 2026 mengaktifkan `prefers-reduced-motion: reduce` pada potret 360×800/390×844 serta lanskap 600×360/800×360. Lighthouse Accessibility pada mobile 390×844 mendapat 100/100 tanpa temuan aksesibilitas; tiga kegagalan audit lain adalah robots.txt, llms.txt, dan manifest ARD di luar UI permainan. Modal setup diperiksa pada 360×800: konten internal bergulir, tombol footer dapat dijangkau, Escape menutup dialog. Uji perangkat fisik dan pembaca layar masih diperlukan.
 
 **Kriteria selesai:**
 
