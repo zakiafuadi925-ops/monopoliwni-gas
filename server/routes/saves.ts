@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { DatabaseStore } from '../db';
 import { parseJsonBody, sendJson, sendRequestError } from '../utils/http';
+import { authenticateRequest } from '../auth';
 
 export async function handleSavesRoutes(
   method: string,
@@ -8,12 +9,22 @@ export async function handleSavesRoutes(
   parsedUrl: URL,
   req: http.IncomingMessage,
   res: http.ServerResponse,
-  store: DatabaseStore
+  store: DatabaseStore,
+  authSecret?: string,
 ): Promise<boolean> {
+  if (pathname === '/api/saves' || /^\/api\/saves\/[^/]+$/.test(pathname)) {
+    let ownerId: string;
+    try {
+      ownerId = authenticateRequest(req, authSecret).id;
+    } catch (error) {
+      sendRequestError(res, error);
+      return true;
+    }
+
   if (method === 'GET' && pathname === '/api/saves') {
     const limitParam = Number(parsedUrl.searchParams.get('limit') ?? 20);
     const limit = Number.isFinite(limitParam) && limitParam > 0 ? Math.min(100, limitParam) : 20;
-    const saves = await store.listSaves(limit);
+    const saves = await store.listSaves(ownerId, limit);
     sendJson(res, 200, { data: saves, count: saves.length });
     return true;
   }
@@ -34,6 +45,7 @@ export async function handleSavesRoutes(
       const gameMode = body.gameMode === 'FAST' ? 'FAST' : 'SURVIVAL';
       const created = await store.createSave({
         id: typeof body.id === 'string' ? body.id : undefined,
+        ownerId,
         title: typeof body.title === 'string' && body.title.trim() ? body.title.trim() : 'Sesi Monopoli WNI',
         gameMode,
         cycleRound: Number(body.cycleRound ?? 1),
@@ -57,7 +69,7 @@ export async function handleSavesRoutes(
   const saveId = decodeURIComponent(saveIdMatch[1]);
 
   if (method === 'GET') {
-    const found = await store.getSaveById(saveId);
+    const found = await store.getSaveById(saveId, ownerId);
     if (!found) {
       sendJson(res, 404, { error: 'Data simpanan tidak ditemukan' });
       return true;
@@ -69,7 +81,7 @@ export async function handleSavesRoutes(
   if (method === 'PUT') {
     try {
       const body = await parseJsonBody(req);
-      const updated = await store.updateSave(saveId, {
+      const updated = await store.updateSave(saveId, ownerId, {
         ...(typeof body.title === 'string' ? { title: body.title.trim() } : {}),
         ...(body.gameMode === 'FAST' || body.gameMode === 'SURVIVAL' ? { gameMode: body.gameMode } : {}),
         ...(body.cycleRound !== undefined ? { cycleRound: Number(body.cycleRound) } : {}),
@@ -92,13 +104,14 @@ export async function handleSavesRoutes(
   }
 
   if (method === 'DELETE') {
-    const deleted = await store.deleteSave(saveId);
+    const deleted = await store.deleteSave(saveId, ownerId);
     if (!deleted) {
       sendJson(res, 404, { error: 'Data simpanan tidak ditemukan' });
       return true;
     }
     sendJson(res, 200, { deleted: true, id: saveId });
     return true;
+  }
   }
 
   return false;

@@ -26,6 +26,51 @@ export interface CloudApiOptions {
   fetchFn?: typeof fetch;
 }
 
+export interface CloudAuthUser { id: string; email: string }
+
+let cloudAccessToken: string | null = null;
+let cloudAuthUser: CloudAuthUser | null = null;
+
+export function getCloudAuthUser(): CloudAuthUser | null { return cloudAuthUser; }
+
+export function clearCloudAuth(): void {
+  cloudAccessToken = null;
+  cloudAuthUser = null;
+}
+
+function authenticatedHeaders(headers?: HeadersInit): Headers {
+  const result = new Headers(headers);
+  if (cloudAccessToken) result.set('Authorization', `Bearer ${cloudAccessToken}`);
+  return result;
+}
+
+export async function authenticateCloudUser(
+  email: string,
+  password: string,
+  mode: 'login' | 'register',
+  options: CloudApiOptions = {},
+): Promise<{ user: CloudAuthUser; error?: undefined } | { user?: undefined; error: string }> {
+  try {
+    const response = await fetchWithTimeout(`${getApiBaseUrl(options.baseUrl)}/api/auth/${mode}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    }, options);
+    const result = await response.json() as {
+      data?: { user?: CloudAuthUser; accessToken?: string };
+      error?: string;
+    };
+    if (!response.ok || !result.data?.user || !result.data.accessToken) {
+      return { error: result.error || 'Autentikasi gagal. Periksa koneksi dan data akun.' };
+    }
+    cloudAccessToken = result.data.accessToken;
+    cloudAuthUser = result.data.user;
+    return { user: cloudAuthUser };
+  } catch {
+    return { error: 'Server akun tidak dapat dihubungi.' };
+  }
+}
+
 let detectedBaseUrl: string | null = null;
 
 export function getApiBaseUrl(overrideUrl?: string): string {
@@ -110,7 +155,7 @@ export async function listCloudSaves(limit = 5, options: CloudApiOptions = {}): 
   try {
     const res = await fetchWithTimeout(
       `${getApiBaseUrl(options.baseUrl)}/api/saves?limit=${limit}`,
-      { method: 'GET' },
+      { method: 'GET', headers: authenticatedHeaders() },
       options
     );
     if (!res.ok) return [];
@@ -136,7 +181,7 @@ export async function saveGameToCloud(
       url,
       {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: authenticatedHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           title,
           ...snapshot,
@@ -158,7 +203,7 @@ export async function deleteCloudSave(id: string, options: CloudApiOptions = {})
   try {
     const res = await fetchWithTimeout(
       `${getApiBaseUrl(options.baseUrl)}/api/saves/${encodeURIComponent(id)}`,
-      { method: 'DELETE' },
+      { method: 'DELETE', headers: authenticatedHeaders() },
       options
     );
     return res.ok;

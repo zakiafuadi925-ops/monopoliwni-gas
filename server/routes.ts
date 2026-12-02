@@ -8,10 +8,12 @@ import { handleLeaderboardRoutes } from './routes/leaderboard';
 import { handleRoomRoutes } from './routes/rooms';
 import { handleNarratorRoutes } from './routes/narrator';
 import { tryServeStaticFrontend } from './routes/static';
+import { handleAuthRoutes } from './auth';
 
 export interface ApiRouterOptions {
   geminiModel?: string;
   geminiApiKey?: string;
+  authSecret?: string;
   roomManager?: RoomManager;
   serveStatic?: boolean;
 }
@@ -34,11 +36,13 @@ export async function handleApiRequest(
   const pathname = parsedUrl.pathname;
   const model = options.geminiModel ?? process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
   const apiKey = options.geminiApiKey ?? process.env.GEMINI_API_KEY;
+  const authSecret = options.authSecret ?? process.env.AUTH_TOKEN_SECRET;
   const roomManager = options.roomManager ?? defaultRoomManager;
 
   // 1. Endpoint API terpisah per domain
+  if (await handleAuthRoutes(method, pathname, req, res, store, authSecret)) return;
   if (await handleNarratorRoutes(method, pathname, req, res, { apiKey, model })) return;
-  if (await handleSavesRoutes(method, pathname, parsedUrl, req, res, store)) return;
+  if (await handleSavesRoutes(method, pathname, parsedUrl, req, res, store, authSecret)) return;
   if (await handleLeaderboardRoutes(method, pathname, parsedUrl, req, res, store)) return;
   if (await handleRoomRoutes(method, pathname, req, res, roomManager)) return;
 

@@ -20,7 +20,8 @@ Demo live: https://monopoliwni-gas.vercel.app/
 - **Styling & Animasi:** Tailwind CSS v4 (`@tailwindcss/vite`), Framer Motion (`framer-motion` / `motion`), `canvas-confetti`, Lucide React
 - **Visualisasi Data:** D3 v7 & Recharts v3
 - **Audio:** Web Audio API custom synthesizer (`src/utils/sound.ts`, tanpa aset audio eksternal)
-- **Backend & Database:** Express.js berjalan di Node.js (`server/index.ts`) dengan **MongoDB** (Cloud Save & Global Leaderboard), SSE Realtime Multiplayer, dan **Gemini API** opsional untuk *Breaking News* dinamis. Tanpa `MONGODB_URI`, API tetap berjalan dengan penyimpanan in-memory sementara.
+- **Backend & Database:** Express.js berjalan di Node.js (`server/index.ts`) dengan **MongoDB** (akun, Cloud Save per akun, dan Global Leaderboard), SSE Realtime Multiplayer, dan **Gemini API** opsional untuk *Breaking News* dinamis. Tanpa `MONGODB_URI`, API memakai penyimpanan in-memory sementara.
+- **Akun & Autentikasi:** Registrasi/login memakai email, hash kata sandi scrypt, dan bearer token HMAC berlaku 12 jam. Cloud Save hanya dapat dibaca atau diubah pemilik akun.
 - **Testing:** Vitest (`npm test`)
 - **Runtime / Package Manager:** Node.js (v20+) atau Bun
 
@@ -72,14 +73,16 @@ bun run dev
 
 Buka `http://localhost:3000` di browser.
 
-Untuk menjalankan seluruh stack MERN, salin `.env.example` menjadi `.env`, isi `MONGODB_URI` dengan URI MongoDB, lalu jalankan frontend dan API pada terminal terpisah:
+Untuk menjalankan seluruh stack, salin `.env.example` menjadi `.env`, isi `MONGODB_URI`, dan buat `AUTH_TOKEN_SECRET` acak (minimal 32 byte), lalu jalankan frontend dan API pada terminal terpisah:
 
 ```bash
 npm run dev
 npm run server
 ```
 
-Frontend tetap dapat berjalan tanpa MongoDB; data Cloud Save dan leaderboard hanya persisten saat API berhasil terhubung ke MongoDB.
+Frontend tetap dapat berjalan tanpa MongoDB; akun, Cloud Save, dan leaderboard hanya persisten saat API berhasil terhubung ke MongoDB. Dalam mode in-memory, akun dan simpanan hilang saat server restart. Masuk atau daftar dari panel **Simpanan Cloud** di layar setup. Token login disimpan hanya di memori tab dan perlu login ulang setelah halaman dimuat ulang.
+
+Endpoint akun tersedia di `POST /api/auth/register`, `POST /api/auth/login`, dan `GET /api/auth/me`. Endpoint Cloud Save (`/api/saves`) memerlukan header `Authorization: Bearer <accessToken>` dan setiap simpanan terikat pada akun pemilik. Siapkan `AUTH_TOKEN_SECRET` yang sama di seluruh instance backend; jangan masukkan ke variabel `VITE_*` atau kode frontend.
 Saat development, frontend memakai API di `localhost:3001`. Di production, URL API default memakai domain frontend yang sama; untuk backend terpisah, set `VITE_API_URL` ke alamat API sebelum build frontend.
 
 ## Script yang Tersedia

@@ -17,6 +17,7 @@ export function handleHealthRoutes(
       routes: {
         health: '/api/health',
         saves: '/api/saves',
+        auth: '/api/auth/register, /api/auth/login, /api/auth/me',
         leaderboard: '/api/leaderboard',
         rooms: '/api/rooms',
         narrator: '/api/breaking-news'

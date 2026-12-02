@@ -5,11 +5,13 @@ import { MemoryDatabaseStore } from '../db';
 import { handleApiRequest } from '../routes';
 import { RoomManager } from '../rooms';
 
+const TEST_AUTH_SECRET = 'test-secret-long-enough-for-hmac-signatures-32';
+
 async function startTestServer() {
   const store = new MemoryDatabaseStore('test_db');
   const roomManager = new RoomManager();
   const server = http.createServer((req, res) => {
-    void handleApiRequest(req, res, store, { geminiApiKey: '', roomManager, serveStatic: false });
+    void handleApiRequest(req, res, store, { geminiApiKey: '', authSecret: TEST_AUTH_SECRET, roomManager, serveStatic: false });
   });
 
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()));
@@ -22,6 +24,17 @@ async function startTestServer() {
         server.close(err => (err ? reject(err) : resolve()));
       })
   };
+}
+
+async function registerTestUser(baseUrl: string, email = 'pemain@example.test'): Promise<string> {
+  const response = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: 'kata-sandi-uji-yang-kuat' }),
+  });
+  const result = await response.json() as { data?: { accessToken?: string } };
+  if (!response.ok || !result.data?.accessToken) throw new Error('Gagal membuat akun uji.');
+  return result.data.accessToken;
 }
 
 describe('RESTful API routes', () => {
@@ -63,7 +76,7 @@ describe('RESTful API routes', () => {
 
       const oversized = await fetch(`${srv.baseUrl}/api/saves`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await registerTestUser(srv.baseUrl)}` },
         body: JSON.stringify({ payload: 'x'.repeat(2 * 1024 * 1024) })
       });
       expect(oversized.status).toBe(413);
@@ -76,11 +89,13 @@ describe('RESTful API routes', () => {
   it('supports full CRUD lifecycle on /api/saves', async () => {
     const srv = await startTestServer();
     activeClose = srv.close;
+    const token = await registerTestUser(srv.baseUrl);
+    const authHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
     // 1. Create
     const createRes = await fetch(`${srv.baseUrl}/api/saves`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({
         title: 'Sesi Malam Minggu',
         gameMode: 'FAST',
@@ -97,19 +112,19 @@ describe('RESTful API routes', () => {
     expect(created.data.title).toBe('Sesi Malam Minggu');
 
     // 2. List
-    const listRes = await fetch(`${srv.baseUrl}/api/saves`);
+    const listRes = await fetch(`${srv.baseUrl}/api/saves`, { headers: { Authorization: `Bearer ${token}` } });
     const listBody = (await listRes.json()) as { data: unknown[]; count: number };
     expect(listRes.status).toBe(200);
     expect(listBody.count).toBe(1);
 
     // 3. Get by ID
-    const getRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`);
+    const getRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, { headers: { Authorization: `Bearer ${token}` } });
     expect(getRes.status).toBe(200);
 
     // 4. Update
     const putRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders,
       body: JSON.stringify({ cycleRound: 9, title: 'Sesi Update' })
     });
     const updated = (await putRes.json()) as { data: { cycleRound: number; title: string } };
@@ -118,20 +133,21 @@ describe('RESTful API routes', () => {
     expect(updated.data.title).toBe('Sesi Update');
 
     // 5. Delete
-    const delRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, { method: 'DELETE' });
+    const delRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
     expect(delRes.status).toBe(200);
 
-    const missingRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`);
+    const missingRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, { headers: { Authorization: `Bearer ${token}` } });
     expect(missingRes.status).toBe(404);
   });
 
   it('validates required fields on POST /api/saves and handles /api/leaderboard', async () => {
     const srv = await startTestServer();
     activeClose = srv.close;
+    const token = await registerTestUser(srv.baseUrl);
 
     const badSave = await fetch(`${srv.baseUrl}/api/saves`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ title: 'Kosong' })
     });
     expect(badSave.status).toBe(400);

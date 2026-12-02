@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 
 export interface GameSaveRecord {
   id: string;
+  ownerId: string;
   title: string;
   gameMode: 'SURVIVAL' | 'FAST';
   cycleRound: number;
@@ -13,6 +14,14 @@ export interface GameSaveRecord {
   activeLaws?: unknown[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface UserRecord {
+  id: string;
+  email: string;
+  passwordHash: string;
+  passwordSalt: string;
+  createdAt: string;
 }
 
 export interface LeaderboardRecord {
@@ -35,11 +44,14 @@ export interface DatabaseStatus {
 
 export interface DatabaseStore {
   getStatus(): DatabaseStatus;
-  listSaves(limit?: number): Promise<GameSaveRecord[]>;
-  getSaveById(id: string): Promise<GameSaveRecord | null>;
+  getUserByEmail(email: string): Promise<UserRecord | null>;
+  getUserById(id: string): Promise<UserRecord | null>;
+  createUser(input: Omit<UserRecord, 'id' | 'createdAt'>): Promise<UserRecord>;
+  listSaves(ownerId: string, limit?: number): Promise<GameSaveRecord[]>;
+  getSaveById(id: string, ownerId: string): Promise<GameSaveRecord | null>;
   createSave(input: Omit<GameSaveRecord, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<GameSaveRecord>;
-  updateSave(id: string, input: Partial<Omit<GameSaveRecord, 'id' | 'createdAt' | 'updatedAt'>>): Promise<GameSaveRecord | null>;
-  deleteSave(id: string): Promise<boolean>;
+  updateSave(id: string, ownerId: string, input: Partial<Omit<GameSaveRecord, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>>): Promise<GameSaveRecord | null>;
+  deleteSave(id: string, ownerId: string): Promise<boolean>;
   listLeaderboard(options?: { limit?: number; gameMode?: 'SURVIVAL' | 'FAST' }): Promise<LeaderboardRecord[]>;
   addLeaderboardEntry(input: Omit<LeaderboardRecord, 'id' | 'createdAt'>): Promise<LeaderboardRecord>;
   close(): Promise<void>;
@@ -50,6 +62,7 @@ export interface DatabaseStore {
  */
 export class MemoryDatabaseStore implements DatabaseStore {
   private saves = new Map<string, GameSaveRecord>();
+  private users = new Map<string, UserRecord>();
   private leaderboard: LeaderboardRecord[] = [];
   private dbName: string;
 
@@ -65,14 +78,31 @@ export class MemoryDatabaseStore implements DatabaseStore {
     };
   }
 
-  async listSaves(limit = 20): Promise<GameSaveRecord[]> {
+  async getUserByEmail(email: string): Promise<UserRecord | null> {
+    return Array.from(this.users.values()).find(user => user.email === email) ?? null;
+  }
+
+  async getUserById(id: string): Promise<UserRecord | null> {
+    return this.users.get(id) ?? null;
+  }
+
+  async createUser(input: Omit<UserRecord, 'id' | 'createdAt'>): Promise<UserRecord> {
+    if (await this.getUserByEmail(input.email)) throw new Error('EMAIL_ALREADY_EXISTS');
+    const user: UserRecord = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    this.users.set(user.id, user);
+    return user;
+  }
+
+  async listSaves(ownerId: string, limit = 20): Promise<GameSaveRecord[]> {
     return Array.from(this.saves.values())
+      .filter(save => save.ownerId === ownerId)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       .slice(0, limit);
   }
 
-  async getSaveById(id: string): Promise<GameSaveRecord | null> {
-    return this.saves.get(id) ?? null;
+  async getSaveById(id: string, ownerId: string): Promise<GameSaveRecord | null> {
+    const save = this.saves.get(id);
+    return save?.ownerId === ownerId ? save : null;
   }
 
   async createSave(
@@ -91,10 +121,11 @@ export class MemoryDatabaseStore implements DatabaseStore {
 
   async updateSave(
     id: string,
-    input: Partial<Omit<GameSaveRecord, 'id' | 'createdAt' | 'updatedAt'>>
+    ownerId: string,
+    input: Partial<Omit<GameSaveRecord, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>>
   ): Promise<GameSaveRecord | null> {
     const existing = this.saves.get(id);
-    if (!existing) return null;
+    if (!existing || existing.ownerId !== ownerId) return null;
 
     const updated: GameSaveRecord = {
       ...existing,
@@ -107,8 +138,9 @@ export class MemoryDatabaseStore implements DatabaseStore {
     return updated;
   }
 
-  async deleteSave(id: string): Promise<boolean> {
-    return this.saves.delete(id);
+  async deleteSave(id: string, ownerId: string): Promise<boolean> {
+    const existing = this.saves.get(id);
+    return existing?.ownerId === ownerId ? this.saves.delete(id) : false;
   }
 
   async listLeaderboard(options: { limit?: number; gameMode?: 'SURVIVAL' | 'FAST' } = {}): Promise<LeaderboardRecord[]> {
@@ -131,6 +163,7 @@ export class MemoryDatabaseStore implements DatabaseStore {
 
   async close(): Promise<void> {
     this.saves.clear();
+    this.users.clear();
     this.leaderboard = [];
   }
 }
@@ -179,9 +212,12 @@ export class MongoDatabaseStore implements DatabaseStore {
 
   async initIndexes(): Promise<void> {
     const saves = this.db.collection<GameSaveRecord>('saves');
+    const users = this.db.collection<UserRecord>('users');
     const leaderboard = this.db.collection<LeaderboardRecord>('leaderboard');
     await saves.createIndex({ id: 1 }, { unique: true });
     await saves.createIndex({ updatedAt: -1 });
+    await saves.createIndex({ ownerId: 1, updatedAt: -1 });
+    await users.createIndex({ email: 1 }, { unique: true });
     await leaderboard.createIndex({ netWorth: -1 });
   }
 
@@ -193,18 +229,34 @@ export class MongoDatabaseStore implements DatabaseStore {
     };
   }
 
-  async listSaves(limit = 20): Promise<GameSaveRecord[]> {
+  async getUserByEmail(email: string): Promise<UserRecord | null> {
+    const user = await this.db.collection<UserRecord>('users').findOne({ email });
+    return user ? stripMongoId(user) : null;
+  }
+
+  async getUserById(id: string): Promise<UserRecord | null> {
+    const user = await this.db.collection<UserRecord>('users').findOne({ id });
+    return user ? stripMongoId(user) : null;
+  }
+
+  async createUser(input: Omit<UserRecord, 'id' | 'createdAt'>): Promise<UserRecord> {
+    const user: UserRecord = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    await this.db.collection<UserRecord>('users').insertOne({ ...user });
+    return user;
+  }
+
+  async listSaves(ownerId: string, limit = 20): Promise<GameSaveRecord[]> {
     const rows = await this.db
       .collection<GameSaveRecord>('saves')
-      .find({})
+      .find({ ownerId })
       .sort({ updatedAt: -1 })
       .limit(limit)
       .toArray();
     return rows.map(stripMongoId);
   }
 
-  async getSaveById(id: string): Promise<GameSaveRecord | null> {
-    const row = await this.db.collection<GameSaveRecord>('saves').findOne({ id });
+  async getSaveById(id: string, ownerId: string): Promise<GameSaveRecord | null> {
+    const row = await this.db.collection<GameSaveRecord>('saves').findOne({ id, ownerId });
     return row ? stripMongoId(row) : null;
   }
 
@@ -224,12 +276,13 @@ export class MongoDatabaseStore implements DatabaseStore {
 
   async updateSave(
     id: string,
+    ownerId: string,
     input: Partial<Omit<GameSaveRecord, 'id' | 'createdAt' | 'updatedAt'>>
   ): Promise<GameSaveRecord | null> {
     const updated = await this.db
       .collection<GameSaveRecord>('saves')
       .findOneAndUpdate(
-        { id },
+        { id, ownerId },
         {
           $set: {
             ...input,
@@ -241,8 +294,8 @@ export class MongoDatabaseStore implements DatabaseStore {
     return updated ? stripMongoId(updated) : null;
   }
 
-  async deleteSave(id: string): Promise<boolean> {
-    const result = await this.db.collection<GameSaveRecord>('saves').deleteOne({ id });
+  async deleteSave(id: string, ownerId: string): Promise<boolean> {
+    const result = await this.db.collection<GameSaveRecord>('saves').deleteOne({ id, ownerId });
     return (result.deletedCount ?? 0) > 0;
   }
 
