@@ -125,11 +125,23 @@ export function useGameLifecycle({
 
   // Eksekusi negosiasi barter properti antar pemain
   const handleExecuteTrade = (offer: TradeOffer) => {
-    const { players: nextPlayers, perimeterTiles: nextTiles } = applyTradeOffer(
-      offer,
-      players,
-      perimeterTiles
-    );
+    let nextPlayers: Player[];
+    let nextTiles: BoardTile[];
+    try {
+      ({ players: nextPlayers, perimeterTiles: nextTiles } = applyTradeOffer(
+        offer,
+        players,
+        perimeterTiles
+      ));
+    } catch (error) {
+      addLog(
+        error instanceof Error ? error.message : 'Tawaran barter gagal divalidasi ulang.',
+        'INFO',
+        offer.proposerId
+      );
+      setShowTradeModal(false);
+      return;
+    }
     setPlayers(() => nextPlayers);
     setPerimeterTiles(() => nextTiles);
     const proposer = players.find(p => p.id === offer.proposerId);

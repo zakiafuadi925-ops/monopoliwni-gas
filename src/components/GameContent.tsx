@@ -18,6 +18,8 @@ import { usePoliticsAndTurn, MonthNoticeState } from '../hooks/usePoliticsAndTur
 import { useAiAutomation } from '../hooks/useAiAutomation';
 import { useAppRouter } from '../hooks/useAppRouter';
 import { getPublicContract } from '../engine/publicContracts';
+import { takeSenayanExpress, SENAYAN_EXPRESS_FARE } from '../engine/routes';
+import { formatRupiah } from '../utils/format';
 import { ShieldAlert, Trophy } from 'lucide-react';
 
 import { Board } from './Board';
@@ -799,6 +801,22 @@ export function GameContent() {
           addLog(
             `${activePlayer.name} memilih tetap di jalur aman rakyat biasa.`,
             'INFO',
+            activePlayer.id
+          );
+        }}
+        onTakeSenayanExpress={() => {
+          if (!activePlayer) return;
+          const result = takeSenayanExpress(activePlayer);
+          setShowCorruptionGate(false);
+          if (!result.valid) {
+            addLog(result.reason, 'INFO', activePlayer.id);
+            return;
+          }
+          setPlayers(prev => prev.map(player => player.id === activePlayer.id ? result.player : player));
+          setShowParliament(true);
+          addLog(
+            `${activePlayer.name} membayar Jalur Ekspres Ordal ${formatRupiah(SENAYAN_EXPRESS_FARE)} dan melompati rute proyek menuju DPR Senayan.`,
+            'POLITIC',
             activePlayer.id
           );
         }}

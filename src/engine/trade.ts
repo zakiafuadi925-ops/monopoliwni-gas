@@ -40,6 +40,13 @@ export function validateTradeOffer(
     return { valid: false, error: `Kas yang diminta melebihi saldo ${target.name}.` };
   }
 
+  if (
+    new Set(offer.offeredTileIds).size !== offer.offeredTileIds.length ||
+    new Set(offer.requestedTileIds).size !== offer.requestedTileIds.length
+  ) {
+    return { valid: false, error: 'Properti yang sama tidak boleh dicantumkan lebih dari sekali.' };
+  }
+
   const hasAnyAsset =
     offer.offeredTileIds.length > 0 ||
     offer.requestedTileIds.length > 0 ||
@@ -129,6 +136,16 @@ export function applyTradeOffer(
   players: Player[],
   perimeterTiles: BoardTile[]
 ): { players: Player[]; perimeterTiles: BoardTile[] } {
+  const proposer = players.find(player => player.id === offer.proposerId);
+  const target = players.find(player => player.id === offer.targetId);
+  if (!proposer || !target) {
+    throw new Error('Pemain dalam tawaran barter sudah tidak tersedia.');
+  }
+  const validation = validateTradeOffer(offer, proposer, target, perimeterTiles);
+  if (!validation.valid) {
+    throw new Error(validation.error || 'Tawaran barter sudah tidak valid.');
+  }
+
   const offeredSet = new Set(offer.offeredTileIds);
   const requestedSet = new Set(offer.requestedTileIds);
 

@@ -131,13 +131,15 @@ Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk mere
 
 ### Prioritas 2 — Pilihan Strategis di Petak
 
-**Status: Tahap beli/lewati selesai; prototipe percabangan rute belum dimulai.**
+**Status: Tahap beli/lewati selesai; prototipe percabangan rute tersedia untuk playtest.**
 
 Saat mendarat pada properti netral, pemain dapat membeli atau mengakhiri giliran untuk melewatinya. Harga final setelah inflasi terlihat penuh di tombol desktop dan mobile; kekurangan kas ditampilkan sebelum pemain melewati kesempatan. Engine memvalidasi kelayakan dan menghasilkan perubahan saldo, kepemilikan, serta level petak sebagai satu transaksi murni. AI memakai harga dan validasi yang sama. Aksi beli hanya diproses setelah dadu dilempar dan pada giliran klien yang berhak di mode online. Pembelian dicatat di log permainan. Unit test engine mencakup harga, penolakan pembelian, dan hasil transaksi.
 
 Opsi pembiayaan/penawaran belum dibuat. Langkah gameplay berikutnya adalah menguji satu percabangan rute berbiaya: rute langsung yang mahal dibanding rute biasa yang lebih panjang atau berisiko. Tampilkan tujuan, biaya, dan konsekuensi sebelum pemain memilih.
 
-Setelah itu, uji satu percabangan rute berbiaya: rute langsung yang mahal dibanding rute biasa yang lebih panjang atau berisiko. Jangan menambahkan percabangan sebelum pemain dapat melihat tujuan, biaya, dan konsekuensinya sebelum memilih.
+Gerbang Palu kini menawarkan tiga pilihan yang terlihat sebelum pemain memutuskan: jalur rakyat tanpa biaya (giliran berakhir), rute proyek empat tahap dengan potensi hasil dan risiko KPK, atau Jalur Ekspres Ordal seharga Rp35 juta yang langsung menuju DPR Senayan. Biaya, tujuan, serta konsekuensi waktu/risiko ditampilkan; kelayakan biaya divalidasi oleh engine. Pilihan ekspres membuka aksi parlemen pada giliran yang sama.
+
+Nilai tarif dan tempo rute masih prototipe; lakukan playtest untuk menilai apakah Rp35 juta sepadan dengan lompatan empat tahap dan akses langsung ke Senayan sebelum menjadikannya balans final.
 
 **Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
 

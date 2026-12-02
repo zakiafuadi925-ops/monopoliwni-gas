@@ -93,6 +93,25 @@ describe('trade engine', () => {
     expect(validateTradeOffer(validOffer, p1, p2, sampleTiles).valid).toBe(true);
   });
 
+  it('rejects duplicate property IDs in an offer', () => {
+    const p1 = makePlayer('p1', { ownedProperties: [1] });
+    const p2 = makePlayer('p2', { ownedProperties: [2] });
+    const offer: TradeOffer = {
+      proposerId: 'p1',
+      targetId: 'p2',
+      offeredTileIds: [1, 1],
+      requestedTileIds: [2],
+      offeredCash: 0,
+      requestedCash: 0
+    };
+
+    expect(validateTradeOffer(offer, p1, p2, sampleTiles)).toMatchObject({
+      valid: false,
+      error: 'Properti yang sama tidak boleh dicantumkan lebih dari sekali.'
+    });
+    expect(() => applyTradeOffer(offer, [p1, p2], sampleTiles)).toThrow(/lebih dari sekali/);
+  });
+
   it('evaluates AI trade offers fairly based on difficulty', () => {
     const aiAggressive = makePlayer('p2', { aiDifficulty: 'AGRESIF', ownedProperties: [2] });
     // tile 2 market value = 10M * 1.1 = 11M; AGRESIF requires >= 12.1M
@@ -129,5 +148,22 @@ describe('trade engine', () => {
     expect(result.players[0].ownedProperties).toEqual([2]);
     expect(result.players[1].cash).toBe(25_000_000);
     expect(result.players[1].ownedProperties).toEqual([1]);
+  });
+
+  it('rejects a stale offer if ownership or cash changed before approval', () => {
+    const p1 = makePlayer('p1', { ownedProperties: [1], cash: 4_000_000 });
+    const p2 = makePlayer('p2', { ownedProperties: [2], cash: 20_000_000 });
+    const offer: TradeOffer = {
+      proposerId: 'p1',
+      targetId: 'p2',
+      offeredTileIds: [1],
+      requestedTileIds: [2],
+      offeredCash: 5_000_000,
+      requestedCash: 0
+    };
+
+    expect(() => applyTradeOffer(offer, [p1, p2], sampleTiles)).toThrow(/melebihi saldo/);
+    expect(sampleTiles.map(tile => tile.ownerId)).toEqual(['p1', 'p2']);
+    expect([p1.cash, p2.cash]).toEqual([4_000_000, 20_000_000]);
   });
 });

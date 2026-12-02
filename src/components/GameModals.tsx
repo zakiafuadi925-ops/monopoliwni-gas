@@ -123,6 +123,7 @@ interface GameModalsProps {
   onChooseCardOption: (optionKey: 'optionA' | 'optionB') => void;
   onEnterCorruptionRoute: () => void;
   onStayOnNormalPath: () => void;
+  onTakeSenayanExpress: () => void;
   onCorruptionAuditResolve: (caught: boolean) => void;
   onPayKpkBribe: () => void;
   onRefuseKpkBribe: () => void;
@@ -201,6 +202,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onChooseCardOption,
   onEnterCorruptionRoute,
   onStayOnNormalPath,
+  onTakeSenayanExpress,
   onCorruptionAuditResolve,
   onPayKpkBribe,
   onRefuseKpkBribe,
@@ -277,6 +279,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
           player={activePlayer}
           onEnterCorruptionRoute={onEnterCorruptionRoute}
           onStayOnNormalPath={onStayOnNormalPath}
+          onTakeSenayanExpress={onTakeSenayanExpress}
           crestImage={CREST_IMAGE}
         />
       )}

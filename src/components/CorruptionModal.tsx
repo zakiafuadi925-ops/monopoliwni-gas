@@ -3,6 +3,7 @@ import { Player } from '../types/game';
 import { ShieldAlert, ArrowRight, Dices, AlertOctagon, Scale, Landmark, Lock, Gavel } from 'lucide-react';
 import { soundManager } from '../utils/sound';
 import { formatRupiah } from '../utils/format';
+import { SENAYAN_EXPRESS_FARE } from '../engine/routes';
 import { CorruptionRadarScan } from './CorruptionRadarScan';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { useReducedMotion } from 'framer-motion';
@@ -11,6 +12,7 @@ interface CorruptionGateModalProps {
   player: Player;
   onEnterCorruptionRoute: () => void;
   onStayOnNormalPath: () => void;
+  onTakeSenayanExpress: () => void;
   crestImage: string;
 }
 
@@ -18,6 +20,7 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
   player,
   onEnterCorruptionRoute,
   onStayOnNormalPath,
+  onTakeSenayanExpress,
   crestImage
 }) => {
   const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
@@ -72,16 +75,16 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-1">
+          <div className="space-y-2 pt-1">
             <button
               onClick={() => {
                 soundManager.playClick();
                 onStayOnNormalPath();
               }}
               data-modal-initial-focus
-              className="min-h-[44px] py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-colors border border-slate-700 flex items-center justify-center cursor-pointer active:scale-95"
+              className="w-full min-h-[44px] py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition-colors border border-slate-700 flex items-center justify-center cursor-pointer active:scale-95"
             >
-              Jalur Rakyat (Aman)
+              Jalur Rakyat — lanjut putaran berikutnya tanpa biaya
             </button>
 
             <button
@@ -89,11 +92,24 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
                 soundManager.playSirenOTT();
                 onEnterCorruptionRoute();
               }}
-              className="min-h-[44px] py-2.5 px-3 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+              className="w-full min-h-[44px] py-2.5 px-3 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <span>Masuk Jalur Ordal!</span>
+              <span>Rute proyek — 4 tahap, potensi hasil & risiko KPK</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
+            <button
+              onClick={() => {
+                soundManager.playCash();
+                onTakeSenayanExpress();
+              }}
+              disabled={player.cash < SENAYAN_EXPRESS_FARE || player.isBankrupt}
+              className="w-full min-h-[44px] py-2.5 px-3 bg-emerald-900/60 hover:bg-emerald-800/70 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 text-emerald-100 text-xs font-bold rounded-xl transition-colors border border-emerald-500/50 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+            >
+              Jalur Ekspres ke Senayan — {formatRupiah(SENAYAN_EXPRESS_FARE)}
+            </button>
+            {player.cash < SENAYAN_EXPRESS_FARE && (
+              <p className="text-center text-[10px] text-rose-300">Kas kurang {formatRupiah(SENAYAN_EXPRESS_FARE - player.cash)} untuk jalur ekspres.</p>
+            )}
           </div>
         </div>
       </div>
