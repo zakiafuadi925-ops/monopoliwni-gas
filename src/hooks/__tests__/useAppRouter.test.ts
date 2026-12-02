@@ -4,6 +4,8 @@ import { parseAppRoute } from '../useAppRouter';
 describe('parseAppRoute', () => {
   it('memetakan root dan rute utama dengan benar', () => {
     expect(parseAppRoute('/')).toEqual({ path: '/' });
+    expect(parseAppRoute('/login')).toEqual({ path: '/login' });
+    expect(parseAppRoute('/masuk')).toEqual({ path: '/login' });
     expect(parseAppRoute('/lobby')).toEqual({ path: '/lobby' });
     expect(parseAppRoute('/lobby/')).toEqual({ path: '/lobby' });
     expect(parseAppRoute('/panduan')).toEqual({ path: '/panduan' });

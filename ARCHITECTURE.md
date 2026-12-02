@@ -22,11 +22,17 @@ index.html
 
 server/
   ├── index.ts       (Express Server Entry Point)
-  ├── routes.ts      (REST Endpoints: /api/health, /api/saves, /api/rooms, /api/narrator)
-  ├── db.ts          (Koneksi MongoDB + Fallback In-Memory)
+  ├── routes.ts      (REST Endpoints dan routing middleware)
+  ├── auth.ts        (Registrasi, login, scrypt, bearer token HMAC)
+  ├── rateLimit.ts   (Pembatasan percobaan auth per alamat koneksi)
+  ├── db.ts          (Koneksi MongoDB + Fallback In-Memory untuk users/saves/leaderboard)
   ├── rooms.ts       (Manajemen Room Multiplayer Online)
   └── utils/http.ts  (Helper HTTP & Validasi Request)
 ```
+
+Cloud Save memerlukan bearer token dan query selalu dibatasi dengan `ownerId`. Token berlaku 12 jam; rahasia `AUTH_TOKEN_SECRET` hanya dibaca oleh backend. API akun: `POST /api/auth/register`, `POST /api/auth/login`, dan `GET /api/auth/me`.
+
+Percobaan autentikasi memakai counter atomik koleksi `rate_limits` di MongoDB dengan TTL, sehingga limit dibagi antar-instance serverless. Kunci counter berupa HMAC alamat peer socket; implementasi tidak mempercayai header forwarded yang dapat dipalsukan.
 
 ## 2. Domain Data & Kontrak Tipe (`src/types/game.ts`)
 

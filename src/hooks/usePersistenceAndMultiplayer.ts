@@ -264,7 +264,7 @@ export function usePersistenceAndMultiplayer({
       setTimeout(() => setCloudSaveStatus('idle'), 2500);
     } else {
       setCloudSaveStatus('error');
-      addLog('⚠️ Gagal menyimpan ke Cloud (pastikan `npm run server` aktif). Simpanan lokal tetap aman.', 'SYSTEM');
+      addLog('⚠️ Gagal menyimpan ke Cloud. Pastikan backend aktif dan Anda sudah masuk ke akun Cloud; simpanan lokal tetap aman.', 'SYSTEM');
       setTimeout(() => setCloudSaveStatus('idle'), 2500);
     }
   };

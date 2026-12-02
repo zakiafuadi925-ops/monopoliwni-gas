@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 import http from 'node:http';
 import { UserRecord } from './db';
 import { ApiRequestError, parseJsonBody, sendJson, sendRequestError } from './utils/http';
+import { consumeAuthRateLimit } from './rateLimit';
 
 const scrypt = promisify(crypto.scrypt);
 const ACCESS_TOKEN_TTL_SECONDS = 60 * 60 * 12;
@@ -90,6 +91,17 @@ export async function handleAuthRoutes(
   if (method === 'POST' && (pathname === '/api/auth/register' || pathname === '/api/auth/login')) {
     try {
       const secret = getTokenSecret(explicitSecret);
+      let rateLimit;
+      try {
+        rateLimit = await consumeAuthRateLimit(store, req, pathname.endsWith('/register') ? 'register' : 'login', secret);
+      } catch {
+        throw new ApiRequestError('Pemeriksaan keamanan akun sedang tidak tersedia. Coba lagi sebentar.', 503);
+      }
+      if (!rateLimit.allowed) {
+        res.setHeader('Retry-After', String(rateLimit.retryAfterSeconds));
+        sendJson(res, 429, { error: 'Terlalu banyak percobaan. Silakan tunggu sebelum mencoba lagi.' });
+        return true;
+      }
       const body = await parseJsonBody(req);
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
       const password = typeof body.password === 'string' ? body.password : '';

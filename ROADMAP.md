@@ -1,6 +1,6 @@
 # Roadmap Pengembangan Monopoli WNI Simulator
 
-Dokumen ini mencatat dua jalur kerja yang berbeda: modularisasi teknis dan pengembangan gameplay. Status fitur gameplay di bagian bawah adalah usulan yang belum dikerjakan kecuali ditandai selesai. Perbarui statusnya saat implementasi benar-benar masuk.
+Dokumen ini mencatat jalur modularisasi teknis, backend, dan pengembangan gameplay. Status fitur gameplay di bagian bawah adalah usulan yang belum dikerjakan kecuali ditandai selesai. Perbarui statusnya saat implementasi benar-benar masuk.
 
 Rencana khusus antarmuka lintas perangkat: [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
 
@@ -108,6 +108,33 @@ Target ukuran akhir `src/App.tsx`: **~200–350 baris** yang hanya berisi:
    npm test
    npm run build
    ```
+
+## Jalur C — Backend, REST API, MongoDB, dan Akun
+
+**Status: Koneksi MongoDB dan fallback tersedia; autentikasi akun serta kepemilikan Cloud Save sudah diterapkan.**
+
+### Selesai
+
+- Adapter `DatabaseStore` memakai MongoDB jika `MONGODB_URI` tersedia dan tetap berjalan dengan penyimpanan in-memory untuk pengembangan/offline.
+- Koleksi `users` memakai indeks email unik. Kata sandi di-hash menggunakan scrypt dengan salt acak per akun.
+- REST API menyediakan `POST /api/auth/register`, `POST /api/auth/login`, dan `GET /api/auth/me`. Login menghasilkan bearer token HMAC-SHA256 dengan masa berlaku 12 jam.
+- Semua operasi `/api/saves` memerlukan token valid dan dibatasi ke `ownerId`; akun lain tidak dapat membaca, mengubah, atau menghapus simpanan tersebut.
+- Halaman terpisah `/login` mendukung masuk/daftar, dan panel Simpanan Cloud menaut ke halaman tersebut. Token disimpan di memori tab agar halaman perlu login ulang setelah dimuat ulang.
+- Endpoint login dibatasi 30 percobaan per alamat koneksi per 15 menit; pendaftaran dibatasi 10 percobaan per alamat per jam. Hitungan MongoDB atomik, dibagi antar-instance, serta kedaluwarsa lewat TTL index. Fallback memory tetap memberi batas per proses. Kunci penyimpanan adalah HMAC alamat koneksi; IP mentah tidak disimpan.
+- `AUTH_TOKEN_SECRET` wajib dikonfigurasi dan tidak boleh diekspos melalui variabel `VITE_*`. Fallback memory tetap mendukung alur auth untuk pengembangan, tetapi data hilang saat server restart.
+
+### Berikutnya
+
+1. Tentukan kebijakan klaim dan migrasi record `saves` lama tanpa `ownerId`; jangan mengaitkannya ke akun tanpa pemilik yang disetujui.
+2. Pertimbangkan verifikasi email dan pemulihan kata sandi sebelum akun dipakai untuk data penting.
+3. Lindungi penulisan leaderboard dari pemalsuan skor; pembacaan leaderboard tetap publik.
+4. Tambahkan integrasi test untuk rate limit lintas-instance dan MongoDB staging.
+
+### Konfigurasi deployment
+
+- Wajib: `AUTH_TOKEN_SECRET` acak minimal 32 byte; contoh generator `openssl rand -base64 48`.
+- Persistensi lintas restart: `MONGODB_URI` dan `MONGODB_DB_NAME` harus diisi.
+- Jangan menyimpan secret di frontend atau commit nilai `.env` ke repositori.
 
 ---
 

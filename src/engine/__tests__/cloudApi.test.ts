@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  authenticateCloudUser,
   checkBackendHealth,
+  clearCloudAuth,
   fetchGlobalLeaderboard,
   listCloudSaves,
   saveGameToCloud,
@@ -47,8 +49,13 @@ describe('cloudApi', () => {
   });
 
   it('creates and lists cloud saves via POST and GET', async () => {
+    clearCloudAuth();
     const mockFetch = vi
       .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: { user: { id: 'user_1', email: 'pemain@example.test' }, accessToken: 'test-token' } })
+      })
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({ data: { id: 'save_1', title: 'Sesi Uji', ...sampleSnapshot } })
@@ -56,17 +63,26 @@ describe('cloudApi', () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({ data: [{ id: 'save_1', title: 'Sesi Uji', ...sampleSnapshot }] })
-      }) as unknown as typeof fetch;
+      });
+
+    const auth = await authenticateCloudUser('pemain@example.test', 'kata-sandi-uji', 'login', {
+      baseUrl: 'http://localhost:3001',
+      fetchFn: mockFetch as unknown as typeof fetch
+    });
+    expect(auth.user?.id).toBe('user_1');
 
     const created = await saveGameToCloud(sampleSnapshot, 'Sesi Uji', null, {
       baseUrl: 'http://localhost:3001',
-      fetchFn: mockFetch
+      fetchFn: mockFetch as unknown as typeof fetch
     });
     expect(created?.id).toBe('save_1');
+    const createRequest = mockFetch.mock.calls[1][1] as RequestInit;
+    expect(new Headers(createRequest.headers).get('Authorization')).toBe('Bearer test-token');
 
-    const list = await listCloudSaves(5, { baseUrl: 'http://localhost:3001', fetchFn: mockFetch });
+    const list = await listCloudSaves(5, { baseUrl: 'http://localhost:3001', fetchFn: mockFetch as unknown as typeof fetch });
     expect(list).toHaveLength(1);
     expect(list[0].title).toBe('Sesi Uji');
+    clearCloudAuth();
   });
 
   it('submits and fetches global leaderboard entries', async () => {

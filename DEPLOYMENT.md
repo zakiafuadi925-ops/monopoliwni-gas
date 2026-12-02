@@ -10,13 +10,14 @@ Aplikasi ini terdiri dari dua bagian yang dapat di-deploy secara terpisah maupun
 
 ## 1. Deploy Fullstack (Frontend + Serverless API) di Vercel
 
-Proyek ini sudah dilengkapi adapter serverless di `api/[...path].ts` dan konfigurasi `vercel.json` sehingga frontend dan RESTful API (`/api/health`, `/api/saves`, `/api/leaderboard`, `/api/breaking-news`) berjalan di **satu domain yang sama**:
+Proyek ini sudah dilengkapi adapter serverless di `api/[...path].ts` dan konfigurasi `vercel.json` sehingga frontend dan RESTful API (`/api/health`, `/api/auth/*`, `/api/saves`, `/api/leaderboard`, `/api/breaking-news`) berjalan di **satu domain yang sama**:
 
 1. Push repositori ke GitHub lalu import ke [Vercel](https://vercel.com).
 2. Vercel otomatis membaca `vercel.json` (`installCommand`, `buildCommand`, `outputDirectory`).
 3. Tambahkan **Environment Variables** berikut di dashboard Vercel (Project Settings → Environment Variables):
    - `MONGODB_URI="mongodb+srv://user:password@cluster.mongodb.net/?retryWrites=true&w=majority"`
    - `MONGODB_DB_NAME="monopoli_wni"`
+   - `AUTH_TOKEN_SECRET` — rahasia acak minimal 32 byte; buat dengan `openssl rand -base64 48`. Gunakan nilai yang sama pada semua instance backend.
    - *(Opsional)* `GEMINI_API_KEY="your-gemini-api-key"`
    - *(Tidak perlu mengisi `VITE_API_URL` untuk deployment same-origin; frontend otomatis memanggil `/api/*` pada domain yang sama.)*
 4. Klik **Deploy**.
@@ -37,6 +38,7 @@ Proyek ini sudah dilengkapi adapter serverless di `api/[...path].ts` dan konfigu
 API_PORT=3001
 MONGODB_URI="mongodb+srv://user:password@cluster.mongodb.net/?retryWrites=true&w=majority"
 MONGODB_DB_NAME="monopoli_wni"
+AUTH_TOKEN_SECRET="hasil-openssl-rand-base64-48"
 # Isi bila frontend dan API berbeda domain; boleh beberapa origin dipisahkan koma.
 CORS_ORIGINS="https://monopoli-wni.example.com"
 
@@ -46,6 +48,15 @@ GEMINI_MODEL="gemini-2.5-flash"
 ```
 
 Jika frontend dan backend di-host pada domain berbeda, set `VITE_API_URL` ke URL publik backend pada environment build frontend dan `CORS_ORIGINS` ke origin frontend pada backend. Untuk same-origin, variabel CORS ini tidak diperlukan.
+
+### Autentikasi dan data akun
+
+- Daftarkan akun melalui `POST /api/auth/register` dengan JSON `{"email":"pemain@example.com","password":"kata-sandi-minimal-12-karakter"}`. Login memakai format sama di `POST /api/auth/login`.
+- Respons sukses mengembalikan `accessToken` yang berlaku 12 jam. Sertakan token sebagai `Authorization: Bearer <accessToken>` pada `GET /api/auth/me` dan seluruh endpoint `/api/saves`.
+- Kata sandi disimpan menggunakan scrypt dengan salt unik. Token ditandatangani HMAC-SHA256; `AUTH_TOKEN_SECRET` hanya berada di backend.
+- Koleksi MongoDB: `users` (indeks unik email), `saves` (indeks pemilik dan waktu), dan `leaderboard`. Save baru hanya dapat diakses, diubah, atau dihapus oleh akun pemilik.
+- Data simpanan lama yang dibuat sebelum autentikasi tidak memiliki `ownerId`, sehingga tidak muncul pada akun baru. Salin atau migrasikan secara manual setelah menentukan akun pemilik; data lama tidak dihapus otomatis.
+- Tanpa MongoDB, fallback in-memory tetap mendukung login untuk pengujian lokal, tetapi akun dan simpanan hilang saat proses server berhenti.
 
 ### Menjalankan di Server / VPS
 ```bash

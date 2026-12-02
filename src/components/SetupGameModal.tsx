@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { CHARACTER_ARCHETYPES } from '../data/characters';
 import { AiDifficulty, GameMode, Player } from '../types/game';
-import { Users, Bot, User, Play, Sparkles, Check, RotateCcw, Zap, Cloud, Trash2, Globe, LogIn, LogOut } from 'lucide-react';
+import { Users, Bot, User, Play, Sparkles, Check, RotateCcw, Zap, Cloud, Trash2, Globe, LogOut, ArrowRight } from 'lucide-react';
 import { soundManager } from '../utils/sound';
 import { SavedGameSnapshot } from '../engine/persistence';
 import {
   checkBackendHealth,
-  authenticateCloudUser,
   clearCloudAuth,
   CloudSaveRecord,
   deleteCloudSave,
   getCloudAuthUser,
-  listCloudSaves
+  listCloudSaves,
+  validateCloudSession,
 } from '../engine/cloudApi';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
@@ -23,6 +23,7 @@ interface SetupGameModalProps {
   onResumeSavedGame?: () => void;
   onResumeCloudGame?: (snapshot: SavedGameSnapshot, cloudId: string) => void;
   onOpenOnlineLobby?: () => void;
+  onOpenLogin?: () => void;
 }
 
 interface PlayerConfig {
@@ -39,7 +40,8 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
   savedSnapshot,
   onResumeSavedGame,
   onResumeCloudGame,
-  onOpenOnlineLobby
+  onOpenOnlineLobby,
+  onOpenLogin,
 }) => {
   const dialogRef = useModalAccessibility<HTMLDivElement>(true, onClose ?? (() => undefined), Boolean(onClose));
   const [numPlayers, setNumPlayers] = useState<number>(3);
@@ -48,10 +50,6 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
   const [cloudMode, setCloudMode] = useState<'mongodb' | 'memory' | undefined>(undefined);
   const [cloudSaves, setCloudSaves] = useState<CloudSaveRecord[]>([]);
   const [authUser, setAuthUser] = useState(getCloudAuthUser());
-  const [authEmail, setAuthEmail] = useState('');
-  const [authPassword, setAuthPassword] = useState('');
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
 
   useEffect(() => {
@@ -61,7 +59,10 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
       if (!active) return;
       setCloudOnline(health.online);
       setCloudMode(health.mode);
-      if (health.online && getCloudAuthUser()) {
+      if (health.online) {
+        const user = await validateCloudSession();
+        if (active) setAuthUser(user);
+        if (!user) return;
         const saves = await listCloudSaves(4);
         if (active) setCloudSaves(saves);
       }
@@ -70,23 +71,6 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
       active = false;
     };
   }, []);
-
-  const handleAuthenticate = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (authBusy) return;
-    setAuthBusy(true);
-    setAuthMessage('');
-    const result = await authenticateCloudUser(authEmail, authPassword, authMode);
-    if (result.user) {
-      setAuthUser(result.user);
-      setAuthPassword('');
-      setAuthMessage(`Masuk sebagai ${result.user.email}.`);
-      setCloudSaves(await listCloudSaves(4));
-    } else {
-      setAuthMessage(result.error);
-    }
-    setAuthBusy(false);
-  };
 
   const handleSignOut = () => {
     clearCloudAuth();
@@ -378,18 +362,9 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
                   </button>
                 </div>
               ) : (
-                <form onSubmit={event => void handleAuthenticate(event)} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1.5">
-                  <label className="sr-only" htmlFor="cloud-account-email">Email akun</label>
-                  <input id="cloud-account-email" type="email" autoComplete="email" required value={authEmail} onChange={event => setAuthEmail(event.target.value)} placeholder="Email akun" className="min-w-0 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-                  <label className="sr-only" htmlFor="cloud-account-password">Kata sandi</label>
-                  <input id="cloud-account-password" type="password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} required minLength={authMode === 'register' ? 12 : undefined} value={authPassword} onChange={event => setAuthPassword(event.target.value)} placeholder={authMode === 'register' ? 'Kata sandi (min. 12 karakter)' : 'Kata sandi'} className="min-w-0 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-                  <button type="submit" disabled={authBusy} className="min-h-9 rounded-lg bg-sky-700 hover:bg-sky-600 disabled:opacity-50 px-3 text-[11px] font-bold text-white flex items-center justify-center gap-1 cursor-pointer disabled:cursor-wait">
-                    <LogIn className="w-3.5 h-3.5" /> {authBusy ? 'Memproses…' : authMode === 'login' ? 'Masuk' : 'Daftar'}
-                  </button>
-                  <button type="button" onClick={() => setAuthMode(mode => mode === 'login' ? 'register' : 'login')} className="sm:col-span-3 text-left text-[10px] text-sky-300 hover:text-sky-200 cursor-pointer">
-                    {authMode === 'login' ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Masuk'}
-                  </button>
-                </form>
+                <button type="button" onClick={onOpenLogin} className="w-full min-h-10 rounded-lg bg-sky-800/80 hover:bg-sky-700 px-3 text-xs font-bold text-white flex items-center justify-center gap-2 cursor-pointer">
+                  Masuk atau buat akun <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               ))}
               {authMessage && <p role="status" className="text-[10px] text-slate-300">{authMessage}</p>}
 
@@ -423,7 +398,7 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
                   ))}
                 </div>
               ) : !authUser ? (
-                <p className="text-[11px] text-slate-400">Masuk atau daftar untuk menyimpan sesi pribadi ke database. Kata sandi disimpan dalam bentuk hash di server.</p>
+                <p className="text-[11px] text-slate-400">Masuk untuk melihat atau menyimpan sesi pribadi Anda di database.</p>
               ) : (
                 <p className="text-[11px] text-slate-400">
                   {cloudOnline

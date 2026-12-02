@@ -90,7 +90,11 @@ describe('RESTful API routes', () => {
     const srv = await startTestServer();
     activeClose = srv.close;
     const token = await registerTestUser(srv.baseUrl);
+    const otherToken = await registerTestUser(srv.baseUrl, 'pemain-lain@example.test');
     const authHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+
+    const unauthorizedList = await fetch(`${srv.baseUrl}/api/saves`);
+    expect(unauthorizedList.status).toBe(401);
 
     // 1. Create
     const createRes = await fetch(`${srv.baseUrl}/api/saves`, {
@@ -120,6 +124,8 @@ describe('RESTful API routes', () => {
     // 3. Get by ID
     const getRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, { headers: { Authorization: `Bearer ${token}` } });
     expect(getRes.status).toBe(200);
+    const otherAccountRead = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, { headers: { Authorization: `Bearer ${otherToken}` } });
+    expect(otherAccountRead.status).toBe(404);
 
     // 4. Update
     const putRes = await fetch(`${srv.baseUrl}/api/saves/${saveId}`, {

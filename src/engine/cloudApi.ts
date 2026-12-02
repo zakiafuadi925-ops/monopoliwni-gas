@@ -38,6 +38,26 @@ export function clearCloudAuth(): void {
   cloudAuthUser = null;
 }
 
+export async function validateCloudSession(options: CloudApiOptions = {}): Promise<CloudAuthUser | null> {
+  if (!cloudAccessToken) return null;
+  try {
+    const response = await fetchWithTimeout(
+      `${getApiBaseUrl(options.baseUrl)}/api/auth/me`,
+      { method: 'GET', headers: authenticatedHeaders() },
+      options,
+    );
+    const result = await response.json() as { data?: { user?: CloudAuthUser } };
+    if (!response.ok || !result.data?.user) {
+      clearCloudAuth();
+      return null;
+    }
+    cloudAuthUser = result.data.user;
+    return cloudAuthUser;
+  } catch {
+    return cloudAuthUser;
+  }
+}
+
 function authenticatedHeaders(headers?: HeadersInit): Headers {
   const result = new Headers(headers);
   if (cloudAccessToken) result.set('Authorization', `Bearer ${cloudAccessToken}`);

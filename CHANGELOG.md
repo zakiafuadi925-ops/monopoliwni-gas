@@ -6,6 +6,12 @@ Seluruh perubahan penting pada proyek **Monopoli WNI Simulator** dicatat di doku
 
 ## [Unreleased] — Fase 1 s/d Fase 4
 
+### Keamanan Backend
+- **Autentikasi akun Cloud:** registrasi/login email di `/api/auth/*`, hash kata sandi scrypt dengan salt unik, bearer token HMAC-SHA256 berlaku 12 jam, serta Cloud Save terisolasi per pemilik.
+- Percobaan login dibatasi 30 kali per 15 menit dan pendaftaran 10 kali per jam per alamat koneksi; MongoDB memakai counter atomik dengan TTL agar batas berlaku lintas-instance.
+- Akun disimpan pada koleksi MongoDB `users` (indeks email unik); fallback in-memory tetap tersedia untuk pengembangan. Konfigurasi `AUTH_TOKEN_SECRET` wajib dan hanya berada di backend.
+- Halaman `/login` menyediakan daftar/masuk akun; panel Simpanan Cloud menaut ke halaman tersebut dan menampilkan akun aktif.
+
 ### Ditambahkan
 - **Multiplayer Online Realtime (`server/rooms.ts`, `src/engine/multiplayer.ts`, `src/components/MultiplayerLobbyModal.tsx`):**
   - Sistem Lobby & Room Code 6 karakter untuk 2–4 pemain lintas tab/perangkat.

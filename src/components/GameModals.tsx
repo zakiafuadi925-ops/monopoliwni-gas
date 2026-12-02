@@ -100,6 +100,7 @@ interface GameModalsProps {
   // Close / simple UI setters
   onCloseSetup: () => void;
   onOpenOnlineLobby: () => void;
+  onOpenLogin: () => void;
   onCloseOnlineLobby: () => void;
   onCloseQuickGuide: () => void;
   onCloseTradeModal: () => void;
@@ -185,6 +186,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   manualRentData,
   onCloseSetup,
   onOpenOnlineLobby,
+  onOpenLogin,
   onCloseOnlineLobby,
   onCloseQuickGuide,
   onCloseTradeModal,
@@ -234,6 +236,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
           onResumeSavedGame={onResumeSavedGame}
           onResumeCloudGame={onResumeCloudGame}
           onOpenOnlineLobby={onOpenOnlineLobby}
+          onOpenLogin={onOpenLogin}
         />
       )}
 

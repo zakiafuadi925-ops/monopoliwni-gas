@@ -20,6 +20,7 @@ import { useAppRouter } from '../hooks/useAppRouter';
 import { getPublicContract } from '../engine/publicContracts';
 import { takeSenayanExpress, SENAYAN_EXPRESS_FARE } from '../engine/routes';
 import { formatRupiah } from '../utils/format';
+import { getCloudAuthUser } from '../engine/cloudApi';
 import { ShieldAlert, Trophy } from 'lucide-react';
 
 import { Board } from './Board';
@@ -35,6 +36,7 @@ import { MobileActionDock } from './MobileActionDock';
 import { MobileGameWorkspace, type MobileTab } from './MobileGameWorkspace';
 import { GameModals, DrawCardEventState, RentCrisisState } from './GameModals';
 import { RentTransferData } from './ManualRentPaymentModal';
+import { LoginPage } from './LoginPage';
 
 export function GameContent() {
   const {
@@ -412,6 +414,7 @@ export function GameContent() {
 
   useAiAutomation({
     isSetupOpen,
+    isPaused: route.path === '/login',
     isGameOver,
     activePlayer,
     activePlayerIndex,
@@ -474,6 +477,8 @@ export function GameContent() {
       perimeterTiles[0]
     : perimeterTiles[0];
 
+  if (route.path === '/login') return <LoginPage onNavigate={navigate} />;
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950 overflow-x-hidden">
       <div className="sticky top-0 z-40">
@@ -498,7 +503,13 @@ export function GameContent() {
           onLeaveOnlineRoom={() => void handleLeaveOnlineRoom()}
           onOpenGuide={() => navigate('/panduan')}
           onOpenTrade={() => navigate('/dagang')}
-          onSaveToCloud={() => void handleSaveToCloud()}
+          onSaveToCloud={() => {
+            if (!getCloudAuthUser()) {
+              navigate('/login?next=/');
+              return;
+            }
+            void handleSaveToCloud();
+          }}
           onCycleSpeed={() => setGameSpeed(prev => (prev === 1 ? 2 : prev === 2 ? 4 : 1))}
           onToggleSound={() => {
             const enabled = soundManager.toggle();
@@ -760,6 +771,7 @@ export function GameContent() {
         manualRentData={manualRentData}
         onCloseSetup={() => setIsSetupOpen(false)}
         onOpenOnlineLobby={() => navigate('/lobby')}
+        onOpenLogin={() => navigate('/login?next=/')}
         onCloseOnlineLobby={() => navigate('/')}
         onCloseQuickGuide={() => navigate('/')}
         onCloseTradeModal={() => navigate('/')}

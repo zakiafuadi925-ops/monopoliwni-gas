@@ -21,7 +21,7 @@ Demo live: https://monopoliwni-gas.vercel.app/
 - **Visualisasi Data:** D3 v7 & Recharts v3
 - **Audio:** Web Audio API custom synthesizer (`src/utils/sound.ts`, tanpa aset audio eksternal)
 - **Backend & Database:** Express.js berjalan di Node.js (`server/index.ts`) dengan **MongoDB** (akun, Cloud Save per akun, dan Global Leaderboard), SSE Realtime Multiplayer, dan **Gemini API** opsional untuk *Breaking News* dinamis. Tanpa `MONGODB_URI`, API memakai penyimpanan in-memory sementara.
-- **Akun & Autentikasi:** Registrasi/login memakai email, hash kata sandi scrypt, dan bearer token HMAC berlaku 12 jam. Cloud Save hanya dapat dibaca atau diubah pemilik akun.
+- **Akun & Autentikasi:** Registrasi/login memakai email, hash kata sandi scrypt, dan bearer token HMAC berlaku 12 jam. Percobaan auth dibatasi per alamat koneksi; Cloud Save hanya dapat dibaca atau diubah pemilik akun.
 - **Testing:** Vitest (`npm test`)
 - **Runtime / Package Manager:** Node.js (v20+) atau Bun
 
@@ -80,7 +80,7 @@ npm run dev
 npm run server
 ```
 
-Frontend tetap dapat berjalan tanpa MongoDB; akun, Cloud Save, dan leaderboard hanya persisten saat API berhasil terhubung ke MongoDB. Dalam mode in-memory, akun dan simpanan hilang saat server restart. Masuk atau daftar dari panel **Simpanan Cloud** di layar setup. Token login disimpan hanya di memori tab dan perlu login ulang setelah halaman dimuat ulang.
+Frontend tetap dapat berjalan tanpa MongoDB; akun, Cloud Save, dan leaderboard hanya persisten saat API berhasil terhubung ke MongoDB. Dalam mode in-memory, akun dan simpanan hilang saat server restart. Halaman masuk/daftar ada di `/login`; panel **Simpanan Cloud** di layar setup menaut ke halaman tersebut. Token login disimpan hanya di memori tab dan perlu login ulang setelah halaman dimuat ulang.
 
 Endpoint akun tersedia di `POST /api/auth/register`, `POST /api/auth/login`, dan `GET /api/auth/me`. Endpoint Cloud Save (`/api/saves`) memerlukan header `Authorization: Bearer <accessToken>` dan setiap simpanan terikat pada akun pemilik. Siapkan `AUTH_TOKEN_SECRET` yang sama di seluruh instance backend; jangan masukkan ke variabel `VITE_*` atau kode frontend.
 Saat development, frontend memakai API di `localhost:3001`. Di production, URL API default memakai domain frontend yang sama; untuk backend terpisah, set `VITE_API_URL` ke alamat API sebelum build frontend.

@@ -19,6 +19,7 @@ import { RentTransferData } from '../components/ManualRentPaymentModal';
 
 interface UseAiAutomationParams {
   isSetupOpen: boolean;
+  isPaused: boolean;
   isGameOver: boolean;
   activePlayer: Player | null;
   activePlayerIndex: number;
@@ -56,6 +57,7 @@ interface UseAiAutomationParams {
 
 export function useAiAutomation({
   isSetupOpen,
+  isPaused,
   isGameOver,
   activePlayer,
   activePlayerIndex,
@@ -107,7 +109,7 @@ export function useAiAutomation({
 
   // Bot AI Automation effect
   useEffect(() => {
-    if (isSetupOpen || isGameOver || !activePlayer || !activePlayer.isAi || activePlayer.isBankrupt)
+    if (isPaused || isSetupOpen || isGameOver || !activePlayer || !activePlayer.isAi || activePlayer.isBankrupt)
       return;
     if (isTurnBlocked) return;
 
@@ -149,6 +151,7 @@ export function useAiAutomation({
     activePlayerIndex,
     hasRolled,
     isSetupOpen,
+    isPaused,
     isGameOver,
     activePlayer,
     isTurnBlocked,
@@ -156,7 +159,7 @@ export function useAiAutomation({
 
   // AI Turn Conclusion Watchdog
   useEffect(() => {
-    if (!activePlayer || !activePlayer.isAi || activePlayer.isBankrupt || !hasRolled) return;
+    if (isPaused || !activePlayer || !activePlayer.isAi || activePlayer.isBankrupt || !hasRolled) return;
     if (isTurnBlocked) return;
 
     const watchdogTimer = setTimeout(() => {
@@ -164,21 +167,21 @@ export function useAiAutomation({
     }, pace(2400));
 
     return () => clearTimeout(watchdogTimer);
-  }, [activePlayerIndex, hasRolled, isTurnBlocked, activePlayer]);
+  }, [activePlayerIndex, hasRolled, isTurnBlocked, activePlayer, isPaused]);
 
   // Handle AI Dilemma Card Auto-Select
   useEffect(() => {
-    if (activeDilemmaCard && activePlayer?.isAi) {
+    if (!isPaused && activeDilemmaCard && activePlayer?.isAi) {
       const timer = setTimeout(() => {
         onChooseCardOption(chooseAiDilemmaOption(activePlayer));
       }, pace(1400));
       return () => clearTimeout(timer);
     }
-  }, [activeDilemmaCard, activePlayer]);
+  }, [activeDilemmaCard, activePlayer, isPaused]);
 
   // Handle AI Parliament & Coalition Bill Auto-Passing
   useEffect(() => {
-    if (showParliament && activePlayer?.isAi) {
+    if (!isPaused && showParliament && activePlayer?.isAi) {
       const timer = setTimeout(() => {
         const decision = chooseAiParliamentProposal(activePlayer, players, LAW_PROPOSALS);
         if (decision) {
@@ -198,11 +201,11 @@ export function useAiAutomation({
 
       return () => clearTimeout(timer);
     }
-  }, [showParliament, activePlayer, players]);
+  }, [showParliament, activePlayer, players, isPaused]);
 
   // Handle AI Corruption Gate Auto-Select
   useEffect(() => {
-    if (showCorruptionGate && activePlayer?.isAi) {
+    if (!isPaused && showCorruptionGate && activePlayer?.isAi) {
       const timer = setTimeout(() => {
         if (shouldAiEnterCorruptionRoute(activePlayer)) {
           setPlayers(prev =>
@@ -231,5 +234,5 @@ export function useAiAutomation({
       }, pace(1100));
       return () => clearTimeout(timer);
     }
-  }, [showCorruptionGate, activePlayer]);
+  }, [showCorruptionGate, activePlayer, isPaused]);
 }

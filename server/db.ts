@@ -47,6 +47,7 @@ export interface DatabaseStore {
   getUserByEmail(email: string): Promise<UserRecord | null>;
   getUserById(id: string): Promise<UserRecord | null>;
   createUser(input: Omit<UserRecord, 'id' | 'createdAt'>): Promise<UserRecord>;
+  incrementRateLimitCounter(key: string, windowId: number, expiresAt: Date): Promise<number>;
   listSaves(ownerId: string, limit?: number): Promise<GameSaveRecord[]>;
   getSaveById(id: string, ownerId: string): Promise<GameSaveRecord | null>;
   createSave(input: Omit<GameSaveRecord, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<GameSaveRecord>;
@@ -63,6 +64,7 @@ export interface DatabaseStore {
 export class MemoryDatabaseStore implements DatabaseStore {
   private saves = new Map<string, GameSaveRecord>();
   private users = new Map<string, UserRecord>();
+  private rateLimitCounters = new Map<string, { count: number; expiresAt: number }>();
   private leaderboard: LeaderboardRecord[] = [];
   private dbName: string;
 
@@ -91,6 +93,18 @@ export class MemoryDatabaseStore implements DatabaseStore {
     const user: UserRecord = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     this.users.set(user.id, user);
     return user;
+  }
+
+  async incrementRateLimitCounter(key: string, windowId: number, expiresAt: Date): Promise<number> {
+    const now = Date.now();
+    for (const [counterKey, counter] of this.rateLimitCounters) {
+      if (counter.expiresAt <= now) this.rateLimitCounters.delete(counterKey);
+    }
+    const counterKey = `${key}:${windowId}`;
+    const counter = this.rateLimitCounters.get(counterKey) ?? { count: 0, expiresAt: expiresAt.getTime() };
+    counter.count += 1;
+    this.rateLimitCounters.set(counterKey, counter);
+    return counter.count;
   }
 
   async listSaves(ownerId: string, limit = 20): Promise<GameSaveRecord[]> {
@@ -164,6 +178,7 @@ export class MemoryDatabaseStore implements DatabaseStore {
   async close(): Promise<void> {
     this.saves.clear();
     this.users.clear();
+    this.rateLimitCounters.clear();
     this.leaderboard = [];
   }
 }
@@ -179,7 +194,7 @@ interface MongoCollectionLike<T> {
   findOneAndUpdate(
     filter: Record<string, unknown>,
     update: Record<string, unknown>,
-    options: { returnDocument: 'after' }
+    options: { returnDocument: 'after'; upsert?: boolean }
   ): Promise<T | null>;
   deleteOne(filter: Record<string, unknown>): Promise<{ deletedCount?: number }>;
   createIndex(spec: Record<string, 1 | -1>, options?: Record<string, unknown>): Promise<unknown>;
@@ -213,11 +228,14 @@ export class MongoDatabaseStore implements DatabaseStore {
   async initIndexes(): Promise<void> {
     const saves = this.db.collection<GameSaveRecord>('saves');
     const users = this.db.collection<UserRecord>('users');
+    const rateLimits = this.db.collection<{ key: string; windowId: number; count: number; expiresAt: Date }>('rate_limits');
     const leaderboard = this.db.collection<LeaderboardRecord>('leaderboard');
     await saves.createIndex({ id: 1 }, { unique: true });
     await saves.createIndex({ updatedAt: -1 });
     await saves.createIndex({ ownerId: 1, updatedAt: -1 });
     await users.createIndex({ email: 1 }, { unique: true });
+    await rateLimits.createIndex({ key: 1, windowId: 1 }, { unique: true });
+    await rateLimits.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
     await leaderboard.createIndex({ netWorth: -1 });
   }
 
@@ -243,6 +261,17 @@ export class MongoDatabaseStore implements DatabaseStore {
     const user: UserRecord = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     await this.db.collection<UserRecord>('users').insertOne({ ...user });
     return user;
+  }
+
+  async incrementRateLimitCounter(key: string, windowId: number, expiresAt: Date): Promise<number> {
+    const result = await this.db.collection<{ key: string; windowId: number; count: number; expiresAt: Date }>('rate_limits')
+      .findOneAndUpdate(
+        { key, windowId },
+        { $inc: { count: 1 }, $setOnInsert: { key, windowId, expiresAt } },
+        { returnDocument: 'after', upsert: true },
+      );
+    if (!result) throw new Error('Counter pembatasan laju gagal diperbarui.');
+    return result.count;
   }
 
   async listSaves(ownerId: string, limit = 20): Promise<GameSaveRecord[]> {

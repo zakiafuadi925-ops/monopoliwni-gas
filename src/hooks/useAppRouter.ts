@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type AppRoutePath = '/' | '/lobby' | '/panduan' | '/statistik' | '/log' | '/dagang';
+export type AppRoutePath = '/' | '/login' | '/lobby' | '/panduan' | '/statistik' | '/log' | '/dagang';
 
 export interface ParsedAppRoute {
   path: AppRoutePath;
@@ -16,6 +16,7 @@ export function parseAppRoute(pathname: string): ParsedAppRoute {
   }
 
   if (normalized === '/lobby') return { path: '/lobby' };
+  if (normalized === '/login' || normalized === '/masuk') return { path: '/login' };
   if (normalized === '/panduan' || normalized === '/guide') return { path: '/panduan' };
   if (normalized === '/statistik' || normalized === '/stats') return { path: '/statistik' };
   if (normalized === '/log' || normalized === '/logs') return { path: '/log' };
@@ -38,11 +39,12 @@ export function useAppRouter() {
   }, []);
 
   const navigate = useCallback((targetPath: string, replace = false) => {
-    const parsed = parseAppRoute(targetPath);
+    const targetUrl = new URL(targetPath, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    const parsed = parseAppRoute(targetUrl.pathname);
     const nextUrl =
       parsed.path === '/lobby' && parsed.roomCode
         ? `/lobby/${parsed.roomCode}`
-        : parsed.path;
+        : `${parsed.path}${parsed.path === '/login' ? targetUrl.search : ''}`;
 
     if (typeof window !== 'undefined' && window.location.pathname !== nextUrl) {
       if (replace) {
