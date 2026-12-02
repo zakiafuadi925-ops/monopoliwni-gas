@@ -81,6 +81,8 @@ Pada 768×1024 dan 820×1180 (potret), workspace mobile mempertahankan papan leb
 
 Verifikasi browser 2 Desember 2026: pada 900×768 dan 1023×768 lanskap, workspace bertab dan dock tampil tanpa overflow horizontal; pada 1024×768 layout desktop aktif dan papan berukuran sekitar 538 px. Uji browser desktop 1440×900 tidak menunjukkan overflow horizontal maupun vertikal. Uji sentuh di tablet fisik/emulator tetap diperlukan.
 
+Perubahan orientasi/breakpoint diuji pada sesi yang sama: tab Ekonomi aktif di 900×768, lalu viewport berpindah ke 1023×768 dan 1024×768 sebelum kembali ke 900×768. Tab Ekonomi, putaran, dan pemain aktif tetap terjaga; pada 1024×768 layout desktop tampil dengan papan 538×538 px. Tidak ditemukan overflow horizontal.
+
 **Kriteria selesai:**
 
 - Peralihan tab, dock, papan, dan sidebar terasa konsisten pada orientasi potret maupun lanskap.
