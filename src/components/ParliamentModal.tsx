@@ -22,6 +22,7 @@ import { soundManager } from '../utils/sound';
 import { PoliticalInfluenceGauge, getPoliticalCloutInfo } from './VitalIndicators';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { getEffectiveLawInfluenceCost } from '../engine/characters';
+import { canPassLawProposal } from '../engine/politics';
 import { useReducedMotion } from 'framer-motion';
 
 export interface ParliamentModalProps {
@@ -580,11 +581,10 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
             <div className="p-4 sm:p-5 overflow-y-auto space-y-3">
               {filteredProposals.map(proposal => {
                 const isCoalitionAct = !!proposal.isCoalitionOnly;
-                const effectiveQuorum = getEffectiveLawInfluenceCost(player, proposal.requiredInfluence);
+                const eligibility = canPassLawProposal(player, proposal, partnerPlayer || undefined);
+                const effectiveQuorum = eligibility.effectiveCost;
                 const meetsQuorum = totalInfluence >= effectiveQuorum;
-                const canPass = isCoalitionAct 
-                  ? (partnerPlayer !== null && meetsQuorum)
-                  : meetsQuorum;
+                const canPass = eligibility.allowed;
 
                 return (
                   <div
@@ -607,6 +607,9 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
                         <h4 className="font-bold text-xs sm:text-sm text-white">
                           {proposal.title}
                         </h4>
+                        <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-mono">
+                          {proposal.durationTurns > 0 ? `Berlaku ${proposal.durationTurns} Putaran` : 'Efek Instan'}
+                        </span>
                         {isCoalitionAct && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-sm">
                             <Handshake className="w-3 h-3" />
@@ -618,6 +621,23 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
                       <p className="text-xs text-slate-300 leading-relaxed">
                         {proposal.description}
                       </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px] bg-slate-950/60 border border-slate-800/80 rounded-lg p-2">
+                        <div>
+                          <span className="text-emerald-400 font-bold">Pengusul: </span>
+                          <span className="text-slate-300">{proposal.proposerImpact}</span>
+                        </div>
+                        {proposal.coalitionImpact && (
+                          <div>
+                            <span className="text-amber-300 font-bold">Koalisi: </span>
+                            <span className="text-slate-300">{proposal.coalitionImpact}</span>
+                          </div>
+                        )}
+                        <div className={proposal.coalitionImpact ? 'sm:col-span-2' : ''}>
+                          <span className="text-rose-400 font-bold">Lawan: </span>
+                          <span className="text-slate-300">{proposal.rivalImpact}</span>
+                        </div>
+                      </div>
 
                       <p className="text-[11px] text-amber-400/80 italic font-mono">
                         {proposal.fluff}

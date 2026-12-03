@@ -211,9 +211,9 @@ Modal setup kini menampilkan deskripsi trait penuh beserta ringkasan stat (`Kas`
 
 ### Prioritas 6 — Kebijakan sebagai Agenda Politik
 
-**Status: Sebagian tersedia — parlemen, koalisi, dan proposal hukum sudah ada.**
+**Status: Selesai — durasi, dampak per pihak, validasi koalisi/duplikat, dan pengujian engine diterapkan.**
 
-Tinjau biaya, syarat, durasi, dan dampak kebijakan aktif. Langkah peningkatan yang disarankan adalah memperjelas konsekuensi bagi pengusul, koalisi, dan lawan serta memberi ruang untuk respons yang dapat dipahami. Hindari menambah proposal baru sebelum tiap efek yang tersedia terasa berbeda dan seimbang.
+Setiap proposal RUU di `src/data/laws.ts` kini menyertakan durasi eksplisit (`Efek Instan` vs `3` atau `4` putaran) serta rincian dampak bagi **Pengusul**, **Koalisi**, dan **Lawan** yang tampil di `ParliamentModal` sebelum voting. Validasi kelayakan (`canPassLawProposal`, termasuk diskon lobi Daud Politisi dan pencegahan penumpukan kebijakan berdurasi aktif yang sama) serta resolusi veto (`resolveVetoInfluence`) dipusatkan di `src/engine/politics.ts` dan diuji di `src/engine/__tests__/politics.test.ts`. Kebijakan instan tidak lagi mengisi daftar `activeLaws` sebagai buff hantu.
 
 **Nilai gameplay:** membuat pengaruh politik menjadi rencana jangka menengah dan sumber persaingan, bukan hanya sumber bonus.
 

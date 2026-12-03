@@ -14,8 +14,12 @@ import {
 import { BREAKING_NEWS_TEMPLATES, LawProposal } from '../data/laws';
 import { MONTH_NAMES } from '../constants/gameAssets';
 import { FAST_MODE_MAX_ROUNDS, advanceMacroCycle, findNetWorthWinner } from '../engine/economy';
-import { computeCoalitionDeduction, findWealthiestRivalTarget } from '../engine/politics';
-import { getEffectiveLawInfluenceCost } from '../engine/characters';
+import {
+  canPassLawProposal,
+  computeCoalitionDeduction,
+  findWealthiestRivalTarget,
+  resolveVetoInfluence,
+} from '../engine/politics';
 import { applySeasonalEvent, SeasonalEvent } from '../engine/seasonalEvents';
 import { buildNarratorContext, fetchDynamicBreakingNews } from '../engine/narrator';
 import { formatRupiah } from '../utils/format';
@@ -383,6 +387,13 @@ export function usePoliticsAndTurn({
     soundManager.playGavel();
     soundManager.playBuzzer();
 
+    const vetoOutcome = activePlayer
+      ? resolveVetoInfluence(activePlayer, vetoingPlayer)
+      : {
+          proposerInfluence: 0,
+          vetoingInfluence: Math.min(100, vetoingPlayer.politicalInfluence + 15),
+        };
+
     setPlayers(prev =>
       prev.map(p => {
         if (p.id === vetoingPlayer.id) {
@@ -395,14 +406,14 @@ export function usePoliticsAndTurn({
           }
           return {
             ...p,
-            politicalInfluence: Math.min(100, p.politicalInfluence + 15),
+            politicalInfluence: vetoOutcome.vetoingInfluence,
             specialCards: updatedCards,
           };
         }
         if (activePlayer && p.id === activePlayer.id) {
           return {
             ...p,
-            politicalInfluence: Math.max(0, p.politicalInfluence - 10),
+            politicalInfluence: vetoOutcome.proposerInfluence,
           };
         }
         return p;
@@ -427,11 +438,15 @@ export function usePoliticsAndTurn({
   const handlePassLaw = (proposal: LawProposal, coalitionPartner?: Player) => {
     if (!activePlayer || activePlayer.isBankrupt) return;
 
-    const effectiveCost = getEffectiveLawInfluenceCost(activePlayer, proposal.requiredInfluence);
-    const totalInfluence =
-      activePlayer.politicalInfluence +
-      (coalitionPartner ? coalitionPartner.politicalInfluence : 0);
-    if (totalInfluence < effectiveCost) return;
+    const eligibility = canPassLawProposal(activePlayer, proposal, coalitionPartner, activeLaws);
+    if (!eligibility.allowed) {
+      if (eligibility.reason) {
+        addLog(eligibility.reason, 'INFO', activePlayer.id);
+      }
+      return;
+    }
+
+    const effectiveCost = eligibility.effectiveCost;
 
     soundManager.playCash();
 
@@ -649,17 +664,18 @@ export function usePoliticsAndTurn({
       }
     }
 
-    const newLaw: ActiveLaw = {
-      id: `${proposal.id}_${Date.now()}`,
-      name: proposal.title,
-      shortDesc: proposal.description,
-      passedByPlayerId: activePlayer.id,
-      coalitionPartnerId: coalitionPartner?.id,
-      effect: proposal.effectType as ActiveLaw['effect'],
-      durationTurns: 4,
-    };
-
-    setActiveLaws(prev => [...prev, newLaw]);
+    if (proposal.durationTurns > 0) {
+      const newLaw: ActiveLaw = {
+        id: `${proposal.id}_${Date.now()}`,
+        name: proposal.title,
+        shortDesc: proposal.description,
+        passedByPlayerId: activePlayer.id,
+        coalitionPartnerId: coalitionPartner?.id,
+        effect: proposal.effectType as ActiveLaw['effect'],
+        durationTurns: proposal.durationTurns,
+      };
+      setActiveLaws(prev => [...prev, newLaw]);
+    }
     setShowParliament(false);
     addLog(
       `PARIPURNA MENGETUK PALU: ${activePlayer.name}${coalitionPartner ? ` bersama ${coalitionPartner.name}` : ''} berhasil mengesahkan "${proposal.title}"!`,
