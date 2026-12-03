@@ -4,6 +4,8 @@ import { BoardTile, MacroEconomy, Player } from '../types/game';
 import { formatRupiah, formatRupiahShort } from '../utils/format';
 import {
   evaluateAiTradeOffer,
+  suggestAiCounterOffer,
+  summarizeTradeOffer,
   TradeOffer,
   validateTradeOffer
 } from '../engine/trade';
@@ -40,6 +42,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const [offeredCash, setOfferedCash] = useState<number>(0);
   const [requestedCash, setRequestedCash] = useState<number>(0);
   const [feedback, setFeedback] = useState<{ type: 'error' | 'info'; message: string } | null>(null);
+  const [aiCounterOffer, setAiCounterOffer] = useState<TradeOffer | null>(null);
   const [pendingHumanApproval, setPendingHumanApproval] = useState<TradeOffer | null>(null);
   const dialogRef = useModalAccessibility<HTMLDivElement>(isOpen, onClose);
 
@@ -49,42 +52,58 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const proposerTiles = perimeterTiles.filter(t => t.ownerId === proposer.id);
   const targetTiles = target ? perimeterTiles.filter(t => t.ownerId === target.id) : [];
 
+  const currentOffer: TradeOffer | null = target
+    ? {
+        proposerId: proposer.id,
+        targetId: target.id,
+        offeredTileIds,
+        requestedTileIds,
+        offeredCash,
+        requestedCash,
+      }
+    : null;
+  const liveSummary =
+    currentOffer && target
+      ? summarizeTradeOffer(currentOffer, proposer, target, perimeterTiles, macro)
+      : null;
+  const approvalSummary =
+    pendingHumanApproval && target
+      ? summarizeTradeOffer(pendingHumanApproval, proposer, target, perimeterTiles, macro)
+      : null;
+
   const toggleTile = (id: number, list: number[], setter: (v: number[]) => void) => {
     setFeedback(null);
+    setAiCounterOffer(null);
     setter(list.includes(id) ? list.filter(item => item !== id) : [...list, id]);
   };
 
   const handleSubmitOffer = () => {
-    if (!target) return;
-    const offer: TradeOffer = {
-      proposerId: proposer.id,
-      targetId: target.id,
-      offeredTileIds,
-      requestedTileIds,
-      offeredCash,
-      requestedCash
-    };
+    if (!target || !currentOffer) return;
 
-    const validation = validateTradeOffer(offer, proposer, target, perimeterTiles);
+    const validation = validateTradeOffer(currentOffer, proposer, target, perimeterTiles);
     if (!validation.valid) {
       soundManager.playBuzzer();
+      setAiCounterOffer(null);
       setFeedback({ type: 'error', message: validation.error || 'Tawaran tidak valid.' });
       return;
     }
 
     if (target.isAi) {
-      const evaluation = evaluateAiTradeOffer(offer, target, perimeterTiles, macro);
+      const evaluation = evaluateAiTradeOffer(currentOffer, target, perimeterTiles, macro);
       if (evaluation.accepted) {
         soundManager.playCash();
-        onExecuteTrade(offer);
+        onExecuteTrade(currentOffer);
       } else {
         soundManager.playBuzzer();
+        const counter = suggestAiCounterOffer(currentOffer, target, proposer, perimeterTiles, macro);
+        setAiCounterOffer(counter);
         setFeedback({ type: 'error', message: evaluation.reason });
       }
       return;
     }
 
-    setPendingHumanApproval(offer);
+    setAiCounterOffer(null);
+    setPendingHumanApproval(currentOffer);
   };
 
   return (
@@ -118,13 +137,29 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 <Handshake className="w-4 h-4" />
                 <span>Konfirmasi {target.avatar} {target.name}</span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                 <strong>{proposer.name}</strong> menawarkan{' '}
                 <strong>{pendingHumanApproval.offeredTileIds.length} properti</strong> + kas{' '}
                 <strong>{formatRupiah(pendingHumanApproval.offeredCash)}</strong> untuk ditukar dengan{' '}
                 <strong>{pendingHumanApproval.requestedTileIds.length} properti</strong> + kas{' '}
                 <strong>{formatRupiah(pendingHumanApproval.requestedCash)}</strong> milik Anda.
               </p>
+              {approvalSummary && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-amber-500/20 text-[11px]">
+                  <div className="p-2 rounded-lg bg-slate-950/70 border border-slate-800">
+                    <div className="text-slate-400">Hasil Akhir {proposer.name}:</div>
+                    <div className="font-mono font-bold text-emerald-300">
+                      {formatRupiahShort(approvalSummary.proposerAfterCash)} • {approvalSummary.proposerAfterPropsCount} aset
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-slate-950/70 border border-slate-800">
+                    <div className="text-slate-400">Hasil Akhir {target.name}:</div>
+                    <div className="font-mono font-bold text-amber-300">
+                      {formatRupiahShort(approvalSummary.targetAfterCash)} • {approvalSummary.targetAfterPropsCount} aset
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="flex gap-3 justify-end">
               <button
@@ -284,9 +319,49 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 )}
               </div>
 
+              {liveSummary && target && (
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <span className="text-slate-400">Total Nilai Tawaran Anda: </span>
+                    <span className="font-mono font-bold text-emerald-300">
+                      {formatRupiahShort(liveSummary.totalOfferedValue)}
+                    </span>
+                    <div className="text-[10px] text-slate-400 font-mono">
+                      Saldo akhir: {formatRupiahShort(liveSummary.proposerAfterCash)} ({liveSummary.proposerAfterPropsCount} aset)
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Total Nilai Diminta: </span>
+                    <span className="font-mono font-bold text-amber-300">
+                      {formatRupiahShort(liveSummary.totalRequestedValue)}
+                    </span>
+                    <div className="text-[10px] text-slate-400 font-mono">
+                      Saldo akhir {target.name}: {formatRupiahShort(liveSummary.targetAfterCash)} ({liveSummary.targetAfterPropsCount} aset)
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {feedback && (
-                <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-rose-200 text-xs">
-                  {feedback.message}
+                <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-rose-200 text-xs space-y-2">
+                  <p>{feedback.message}</p>
+                  {aiCounterOffer && target && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-rose-500/30">
+                      <span className="text-[11px] text-amber-200">
+                        Counter-offer {target.name}: ubah kas ditawarkan menjadi{' '}
+                        <strong className="font-mono">{formatRupiah(aiCounterOffer.offeredCash)}</strong>
+                      </span>
+                      <button
+                        onClick={() => {
+                          soundManager.playCash();
+                          onExecuteTrade(aiCounterOffer);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer"
+                      >
+                        Terima Counter-Offer
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

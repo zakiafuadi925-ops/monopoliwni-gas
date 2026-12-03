@@ -77,6 +77,57 @@ function estimateTileTradeValue(tile: BoardTile, macro: MacroEconomy): number {
   return Math.round(calculatePropertySellValue(tile, macro) / 0.8);
 }
 
+function getAiRequiredRatio(aiTarget: Player): number {
+  if (aiTarget.aiDifficulty === 'AGRESIF') return 1.1;
+  if (aiTarget.aiDifficulty === 'KORUPTOR') return 1.05;
+  return 0.95;
+}
+
+export interface TradeOfferSummary {
+  offeredPropertyValue: number;
+  requestedPropertyValue: number;
+  totalOfferedValue: number;
+  totalRequestedValue: number;
+  proposerAfterCash: number;
+  targetAfterCash: number;
+  proposerAfterPropsCount: number;
+  targetAfterPropsCount: number;
+}
+
+/**
+ * Compute market valuation and post-trade balances for both parties before approval.
+ */
+export function summarizeTradeOffer(
+  offer: TradeOffer,
+  proposer: Player,
+  target: Player,
+  perimeterTiles: BoardTile[],
+  macro: MacroEconomy
+): TradeOfferSummary {
+  const offeredPropertyValue = offer.offeredTileIds.reduce((sum, id) => {
+    const tile = perimeterTiles.find(t => t.id === id);
+    return sum + (tile ? estimateTileTradeValue(tile, macro) : 0);
+  }, 0);
+
+  const requestedPropertyValue = offer.requestedTileIds.reduce((sum, id) => {
+    const tile = perimeterTiles.find(t => t.id === id);
+    return sum + (tile ? estimateTileTradeValue(tile, macro) : 0);
+  }, 0);
+
+  return {
+    offeredPropertyValue,
+    requestedPropertyValue,
+    totalOfferedValue: offer.offeredCash + offeredPropertyValue,
+    totalRequestedValue: offer.requestedCash + requestedPropertyValue,
+    proposerAfterCash: proposer.cash - offer.offeredCash + offer.requestedCash,
+    targetAfterCash: target.cash + offer.offeredCash - offer.requestedCash,
+    proposerAfterPropsCount:
+      proposer.ownedProperties.length - offer.offeredTileIds.length + offer.requestedTileIds.length,
+    targetAfterPropsCount:
+      target.ownedProperties.length - offer.requestedTileIds.length + offer.offeredTileIds.length,
+  };
+}
+
 export interface AiTradeEvaluation {
   accepted: boolean;
   reason: string;
@@ -91,29 +142,15 @@ export function evaluateAiTradeOffer(
   perimeterTiles: BoardTile[],
   macro: MacroEconomy
 ): AiTradeEvaluation {
-  const incomingPropValue = offer.offeredTileIds.reduce((sum, id) => {
-    const tile = perimeterTiles.find(t => t.id === id);
-    return sum + (tile ? estimateTileTradeValue(tile, macro) : 0);
-  }, 0);
-
-  const outgoingPropValue = offer.requestedTileIds.reduce((sum, id) => {
-    const tile = perimeterTiles.find(t => t.id === id);
-    return sum + (tile ? estimateTileTradeValue(tile, macro) : 0);
-  }, 0);
-
-  const totalIncoming = offer.offeredCash + incomingPropValue;
-  const totalOutgoing = offer.requestedCash + outgoingPropValue;
+  const summary = summarizeTradeOffer(offer, aiTarget, aiTarget, perimeterTiles, macro);
+  const totalIncoming = summary.totalOfferedValue;
+  const totalOutgoing = summary.totalRequestedValue;
 
   if (totalOutgoing === 0 && totalIncoming > 0) {
     return { accepted: true, reason: `${aiTarget.name} senang menerima hibah aset/kas!` };
   }
 
-  const requiredRatio =
-    aiTarget.aiDifficulty === 'AGRESIF'
-      ? 1.1
-      : aiTarget.aiDifficulty === 'KORUPTOR'
-        ? 1.05
-        : 0.95;
+  const requiredRatio = getAiRequiredRatio(aiTarget);
 
   if (totalIncoming >= totalOutgoing * requiredRatio) {
     return {
@@ -125,6 +162,34 @@ export function evaluateAiTradeOffer(
   return {
     accepted: false,
     reason: `${aiTarget.name} menolak tawaran karena nilai aset yang diterima masih di bawah ekspektasi pasar.`
+  };
+}
+
+/**
+ * Suggest a concrete cash counter-offer when an AI rejects an offer, if the proposer can afford it.
+ */
+export function suggestAiCounterOffer(
+  offer: TradeOffer,
+  aiTarget: Player,
+  proposer: Player,
+  perimeterTiles: BoardTile[],
+  macro: MacroEconomy
+): TradeOffer | null {
+  const summary = summarizeTradeOffer(offer, proposer, aiTarget, perimeterTiles, macro);
+  const requiredRatio = getAiRequiredRatio(aiTarget);
+  const targetMinIncoming = summary.totalRequestedValue * requiredRatio;
+
+  if (summary.totalOfferedValue >= targetMinIncoming) return null;
+
+  const gap = targetMinIncoming - summary.totalOfferedValue;
+  const extraCash = Math.max(500_000, Math.ceil(gap / 500_000) * 500_000);
+  const nextOfferedCash = offer.offeredCash + extraCash;
+
+  if (nextOfferedCash > proposer.cash) return null;
+
+  return {
+    ...offer,
+    offeredCash: nextOfferedCash,
   };
 }
 

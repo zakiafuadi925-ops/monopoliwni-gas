@@ -3,6 +3,8 @@ import { BoardTile, MacroEconomy, Player } from '../../types/game';
 import {
   applyTradeOffer,
   evaluateAiTradeOffer,
+  suggestAiCounterOffer,
+  summarizeTradeOffer,
   TradeOffer,
   validateTradeOffer
 } from '../trade';
@@ -165,5 +167,31 @@ describe('trade engine', () => {
     expect(() => applyTradeOffer(offer, [p1, p2], sampleTiles)).toThrow(/melebihi saldo/);
     expect(sampleTiles.map(tile => tile.ownerId)).toEqual(['p1', 'p2']);
     expect([p1.cash, p2.cash]).toEqual([4_000_000, 20_000_000]);
+  });
+
+  it('summarizes trade valuation and generates an affordable AI counter-offer', () => {
+    const p1 = makePlayer('p1', { ownedProperties: [1], cash: 25_000_000 });
+    const aiAggressive = makePlayer('p2', { aiDifficulty: 'AGRESIF', ownedProperties: [2], cash: 30_000_000 });
+
+    const lowOffer: TradeOffer = {
+      proposerId: 'p1',
+      targetId: 'p2',
+      offeredTileIds: [1],
+      requestedTileIds: [2],
+      offeredCash: 0,
+      requestedCash: 0,
+    };
+
+    const summary = summarizeTradeOffer(lowOffer, p1, aiAggressive, sampleTiles, macro);
+    expect(summary.totalOfferedValue).toBe(11_000_000);
+    expect(summary.totalRequestedValue).toBe(11_000_000);
+    expect(summary.proposerAfterPropsCount).toBe(1);
+    expect(summary.targetAfterPropsCount).toBe(1);
+
+    const counter = suggestAiCounterOffer(lowOffer, aiAggressive, p1, sampleTiles, macro);
+    expect(counter).not.toBeNull();
+    expect(counter!.offeredCash).toBeGreaterThan(0);
+    expect(evaluateAiTradeOffer(counter!, aiAggressive, sampleTiles, macro).accepted).toBe(true);
+    expect(validateTradeOffer(counter!, p1, aiAggressive, sampleTiles).valid).toBe(true);
   });
 });

@@ -174,9 +174,9 @@ Nilai tarif dan tempo rute masih prototipe; lakukan playtest untuk menilai apaka
 
 ### Prioritas 3 — Negosiasi Aset Antarpemain
 
-**Status: Sebagian tersedia — barter dasar sudah ada; perlu evaluasi sebelum diperluas.**
+**Status: Selesai — pratinjau valuasi, hasil akhir saldo/aset, serta counter-offer AI diterapkan.**
 
-Periksa alur trade yang ada di `src/engine/trade.ts` dan modal terkait. Tingkatkan penemuan dan kemudahan negosiasi terlebih dahulu. Tahap lanjutan dapat menambahkan penawaran kombinasi kas dan beberapa properti atau counter-offer. Hindari janji masa depan sebelum sistem dapat melacak, menampilkan, dan menyelesaikan kewajiban tersebut dengan aman.
+Alur trade di `src/engine/trade.ts` dan `TradeModal` kini menyediakan `summarizeTradeOffer` (valuasi pasar serta proyeksi kas dan jumlah aset kedua pihak sebelum menyetujui) dan `suggestAiCounterOffer` (penawaran balik kas otomatis saat AI menolak jika pengusul sanggup membayar). Transaksi tetap divalidasi ulang secara atomik di `applyTradeOffer` terhadap state terkini, dan pembatalan tidak mengubah state.
 
 **Nilai gameplay:** menambah interaksi langsung, terutama ketika posisi bidak tidak mempertemukan pemain dengan aset lawan.
 
