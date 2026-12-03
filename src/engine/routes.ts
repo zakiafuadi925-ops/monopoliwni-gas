@@ -1,4 +1,5 @@
 import { Player } from '../types/game';
+import { applyKpkRiskDelta } from './characters';
 
 export const SENAYAN_EXPRESS_FARE = 35_000_000;
 export const SENAYAN_EXPRESS_DESTINATION = 21;
@@ -150,7 +151,8 @@ export function resolveCorruptionStageChoice(
     }
 
     const cashDelta = stage.cashGain - stage.mitigationFee;
-    const nextKpk = Math.min(100, player.kpkSuspicionLevel + stage.mitigatedKpkRisk);
+    const scaledRisk = applyKpkRiskDelta(player, stage.mitigatedKpkRisk);
+    const nextKpk = Math.min(100, player.kpkSuspicionLevel + scaledRisk);
     const kpkDelta = nextKpk - player.kpkSuspicionLevel;
     const nextPolitical = Math.min(100, player.politicalInfluence + stage.politicalGain);
     const politicalDelta = nextPolitical - player.politicalInfluence;
@@ -175,7 +177,8 @@ export function resolveCorruptionStageChoice(
     };
   }
 
-  const nextKpk = Math.min(100, player.kpkSuspicionLevel + stage.baseKpkRisk);
+  const scaledRisk = applyKpkRiskDelta(player, stage.baseKpkRisk);
+  const nextKpk = Math.min(100, player.kpkSuspicionLevel + scaledRisk);
   const kpkDelta = nextKpk - player.kpkSuspicionLevel;
   const nextPolitical = Math.min(100, player.politicalInfluence + stage.politicalGain);
   const politicalDelta = nextPolitical - player.politicalInfluence;

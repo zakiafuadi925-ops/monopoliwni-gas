@@ -3,6 +3,7 @@ import { CHARACTER_ARCHETYPES } from '../data/characters';
 import { AiDifficulty, GameMode, Player } from '../types/game';
 import { Users, Bot, User, Play, Sparkles, Check, RotateCcw, Zap, Cloud, Trash2, Globe, LogOut, ArrowRight } from 'lucide-react';
 import { soundManager } from '../utils/sound';
+import { formatRupiahShort } from '../utils/format';
 import { SavedGameSnapshot } from '../engine/persistence';
 import {
   checkBackendHealth,
@@ -267,9 +268,23 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
                           className="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 font-bold text-white text-xs w-full focus:outline-none focus:border-amber-400 min-h-[36px]"
                           placeholder={`Pemain ${idx + 1}`}
                         />
-                        <span className="text-[10px] text-slate-400 block truncate">
+                        <span className="text-[10px] text-slate-300 block leading-snug">
                           {currentArch.trait}
                         </span>
+                        <div className="flex flex-wrap gap-1.5 pt-0.5 text-[10px] font-mono text-slate-400">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                            Kas: {formatRupiahShort(currentArch.startingCash)}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                            Gaji: {currentArch.salaryBonusPercent >= 0 ? `+${currentArch.salaryBonusPercent}%` : `${currentArch.salaryBonusPercent}%`}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                            Stres: {Math.round(currentArch.stressResistance * 100)}%
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                            KPK: {Math.round(currentArch.kpkRiskMultiplier * 100)}%
+                          </span>
+                        </div>
                       </div>
                     </div>
 

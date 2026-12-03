@@ -15,6 +15,7 @@ import { BREAKING_NEWS_TEMPLATES, LawProposal } from '../data/laws';
 import { MONTH_NAMES } from '../constants/gameAssets';
 import { FAST_MODE_MAX_ROUNDS, advanceMacroCycle, findNetWorthWinner } from '../engine/economy';
 import { computeCoalitionDeduction, findWealthiestRivalTarget } from '../engine/politics';
+import { getEffectiveLawInfluenceCost } from '../engine/characters';
 import { applySeasonalEvent, SeasonalEvent } from '../engine/seasonalEvents';
 import { buildNarratorContext, fetchDynamicBreakingNews } from '../engine/narrator';
 import { formatRupiah } from '../utils/format';
@@ -426,10 +427,11 @@ export function usePoliticsAndTurn({
   const handlePassLaw = (proposal: LawProposal, coalitionPartner?: Player) => {
     if (!activePlayer || activePlayer.isBankrupt) return;
 
+    const effectiveCost = getEffectiveLawInfluenceCost(activePlayer, proposal.requiredInfluence);
     const totalInfluence =
       activePlayer.politicalInfluence +
       (coalitionPartner ? coalitionPartner.politicalInfluence : 0);
-    if (totalInfluence < proposal.requiredInfluence) return;
+    if (totalInfluence < effectiveCost) return;
 
     soundManager.playCash();
 
@@ -437,7 +439,7 @@ export function usePoliticsAndTurn({
       const { deductA, deductB } = computeCoalitionDeduction(
         activePlayer,
         coalitionPartner,
-        proposal.requiredInfluence
+        effectiveCost
       );
 
       setPlayers(prev =>
@@ -463,7 +465,7 @@ export function usePoliticsAndTurn({
           p.id === activePlayer.id
             ? {
                 ...p,
-                politicalInfluence: p.politicalInfluence - proposal.requiredInfluence,
+                politicalInfluence: p.politicalInfluence - effectiveCost,
               }
             : p
         )

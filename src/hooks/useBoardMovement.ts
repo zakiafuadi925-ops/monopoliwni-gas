@@ -9,6 +9,7 @@ import {
 } from '../types/game';
 import { DILEMMA_CARDS } from '../data/cards';
 import { CHARACTER_ARCHETYPES } from '../data/characters';
+import { getCommercialLandingInfluenceBonus } from '../engine/characters';
 import { MUSIBAH_EVENT_CARDS, TAKDIR_EVENT_CARDS } from '../data/eventCards';
 import {
   calculatePropertyRent,
@@ -261,6 +262,25 @@ export function useBoardMovement({
 
     switch (tile.actionType) {
       case 'PROPERTY': {
+        const viralBonus = getCommercialLandingInfluenceBonus(player, tile);
+        if (viralBonus > 0) {
+          setPlayers(prev =>
+            prev.map(p =>
+              p.id === player.id
+                ? {
+                    ...p,
+                    politicalInfluence: Math.min(100, p.politicalInfluence + viralBonus),
+                  }
+                : p
+            )
+          );
+          addLog(
+            `📱 VIRAL POWER! ${player.name} membuat konten di ${tile.shortName || tile.name} (+${viralBonus} Pengaruh Politik).`,
+            'POLITIC',
+            player.id
+          );
+        }
+
         if (tile.ownerId && tile.ownerId !== player.id) {
           const owner = players.find(p => p.id === tile.ownerId);
           if (owner && !owner.inJail && !owner.isBankrupt) {

@@ -80,16 +80,16 @@ describe('route choices', () => {
     expect(proceed.valid).toBe(true);
     if (!proceed.valid) return;
     expect(proceed.cashDelta).toBe(60_000_000);
-    expect(proceed.kpkDelta).toBe(25);
-    expect(proceed.player.kpkSuspicionLevel).toBe(55);
+    expect(proceed.kpkDelta).toBe(20); // 25 * 0.8 (bambang_umr kpkRiskMultiplier)
+    expect(proceed.player.kpkSuspicionLevel).toBe(50);
     expect(proceed.exitedRoute).toBe(false);
 
     const mitigate = resolveCorruptionStageChoice(routePlayer, 100, 'MITIGATE');
     expect(mitigate.valid).toBe(true);
     if (!mitigate.valid) return;
     expect(mitigate.cashDelta).toBe(60_000_000 - CORRUPTION_MITIGATION_FEE);
-    expect(mitigate.kpkDelta).toBe(10);
-    expect(mitigate.player.kpkSuspicionLevel).toBe(40);
+    expect(mitigate.kpkDelta).toBe(8); // 10 * 0.8 (bambang_umr kpkRiskMultiplier)
+    expect(mitigate.player.kpkSuspicionLevel).toBe(38);
     expect(mitigate.player.stats.totalCorruptionGains).toBe(60_000_000 - CORRUPTION_MITIGATION_FEE);
 
     const exit = resolveCorruptionStageChoice(routePlayer, 101, 'EXIT_ROUTE');

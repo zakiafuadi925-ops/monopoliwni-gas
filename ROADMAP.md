@@ -194,9 +194,16 @@ Rute korupsi kini menampilkan paparan risiko (`kpkSuspicionLevel`, proyeksi rada
 
 ### Prioritas 5 — Peran Karakter yang Lebih Khas
 
-**Status: Sebagian tersedia — karakter sudah memiliki statistik dan trait; dampaknya perlu ditinjau.**
+**Status: Selesai — seluruh trait aktif di engine/hooks dan tampil lengkap di setup.**
 
-Audit penggunaan trait karakter yang ada. Perkuat perbedaan gaya bermain melalui pilihan atau sinergi yang mengubah keputusan—misalnya akses negosiasi, ketahanan menghadapi tagihan, atau keunggulan lobi—bukan sekadar menambahkan bonus pasif. Hindari menambah karakter sebelum peran yang sudah ada terasa berbeda dalam permainan nyata.
+Audit menemukan trait `jessica_jaksel` (Viral Power) dan pengali `stressResistance` / `kpkRiskMultiplier` belum terhubung ke logika gameplay, sementara `daud_politisi` baru memiliki pengaruh awal tinggi. Kini seluruh efek peran dipusatkan di `src/engine/characters.ts`:
+- **Bambang UMR:** Ketahanan stres `0.75x` dan paparan KPK `0.8x` pada rute korupsi.
+- **Pak Joko ASN:** Bonus gaji `+15%` serta kebal pungli/denda KTP di Kelurahan.
+- **Jessica Jaksel:** *Viral Power* aktif (+5 pengaruh politik tiap mendarat di petak properti komersial) dengan risiko stres `1.2x`.
+- **Daud Politisi:** *Lobi Senayan* memberi diskon kuorum RUU `25%` (terintegrasi di parlemen & AI) dengan risiko KPK `1.4x`.
+- **Kevin Konglo:** Modal awal `Rp 180 Juta` dengan penalti gaji `-15%` dan paparan KPK `1.2x`.
+
+Modal setup kini menampilkan deskripsi trait penuh beserta ringkasan stat (`Kas`, `Gaji`, `Stres`, `KPK`), dan seluruh efek tercakup unit test di `src/engine/__tests__/characters.test.ts`.
 
 **Nilai gameplay:** memberi alasan untuk mencoba ulang dengan karakter dan strategi berbeda.
 

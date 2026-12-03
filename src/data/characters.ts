@@ -57,7 +57,7 @@ export const CHARACTER_ARCHETYPES: CharacterArchetype[] = [
     color: '#f59e0b', // Amber
     bgLight: 'rgba(245, 158, 11, 0.15)',
     description: 'Bicaranya penuh retorika kerakyatan, tapi punya proposal proyek APBD di tas koper.',
-    trait: 'Lobi Senayan: Memulai dengan 35 Pengaruh Politik & bebas melobi RUU.',
+    trait: 'Lobi Senayan: Mulai dengan 35 Pengaruh Politik & diskon 25% kuorum RUU.',
     startingCash: 100_000_000,
     startingStress: 15,
     startingInfluence: 35,

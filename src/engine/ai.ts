@@ -1,6 +1,7 @@
 import { LawProposal } from '../data/laws';
 import { AiDifficulty, BoardTile, MacroEconomy, Player } from '../types/game';
 import { evaluatePropertyPurchase } from './economy';
+import { getEffectiveLawInfluenceCost } from './characters';
 
 const BUY_BUFFER_BY_DIFFICULTY: Record<AiDifficulty, number> = {
   SANTAI: 1.55,
@@ -88,7 +89,9 @@ export function chooseAiParliamentProposal(
   }
 
   const affordableSolo = proposals.filter(
-    p => !p.isCoalitionOnly && activePlayer.politicalInfluence >= p.requiredInfluence
+    p =>
+      !p.isCoalitionOnly &&
+      activePlayer.politicalInfluence >= getEffectiveLawInfluenceCost(activePlayer, p.requiredInfluence)
   );
   if (affordableSolo.length > 0) {
     if (activePlayer.aiDifficulty === 'KORUPTOR' || activePlayer.kpkSuspicionLevel >= 40) {

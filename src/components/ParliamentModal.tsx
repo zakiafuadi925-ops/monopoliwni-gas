@@ -21,6 +21,7 @@ import {
 import { soundManager } from '../utils/sound';
 import { PoliticalInfluenceGauge, getPoliticalCloutInfo } from './VitalIndicators';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
+import { getEffectiveLawInfluenceCost } from '../engine/characters';
 import { useReducedMotion } from 'framer-motion';
 
 export interface ParliamentModalProps {
@@ -276,7 +277,7 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
                   )}
                 </div>
                 <div className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono font-bold text-amber-400">
-                  Kuorum Diperlukan: {activeDebateProposal.requiredInfluence} Poin
+                  Kuorum Diperlukan: {getEffectiveLawInfluenceCost(player, activeDebateProposal.requiredInfluence)} Poin
                 </div>
               </div>
 
@@ -579,7 +580,8 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
             <div className="p-4 sm:p-5 overflow-y-auto space-y-3">
               {filteredProposals.map(proposal => {
                 const isCoalitionAct = !!proposal.isCoalitionOnly;
-                const meetsQuorum = totalInfluence >= proposal.requiredInfluence;
+                const effectiveQuorum = getEffectiveLawInfluenceCost(player, proposal.requiredInfluence);
+                const meetsQuorum = totalInfluence >= effectiveQuorum;
                 const canPass = isCoalitionAct 
                   ? (partnerPlayer !== null && meetsQuorum)
                   : meetsQuorum;
@@ -625,10 +627,10 @@ export const ParliamentModal: React.FC<ParliamentModalProps> = ({
                     <div className="flex items-center sm:flex-col items-end gap-2 shrink-0">
                       <div className="text-right">
                         <span className="text-xs font-mono font-bold text-amber-300 block">
-                          Kuorum: {proposal.requiredInfluence} Poin
+                          Kuorum: {effectiveQuorum} Poin{effectiveQuorum < proposal.requiredInfluence ? ` (Diskon Lobi dari ${proposal.requiredInfluence})` : ''}
                         </span>
                         <span className={`text-[10px] font-mono block ${meetsQuorum ? 'text-emerald-400' : 'text-rose-400'}`}>
-                          Tersedia: {totalInfluence} Poin {meetsQuorum ? '✓ Cukup' : `(-${proposal.requiredInfluence - totalInfluence})`}
+                          Tersedia: {totalInfluence} Poin {meetsQuorum ? '✓ Cukup' : `(-${effectiveQuorum - totalInfluence})`}
                         </span>
                       </div>
 
