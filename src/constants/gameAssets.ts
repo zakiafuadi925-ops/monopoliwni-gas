@@ -1,6 +1,6 @@
-import bannerImage from '../assets/images/wni_monopoly_banner_1791594690701.jpg';
-import crestImage from '../assets/images/rute_korupsi_crest_1791594702879.jpg';
-import cardImage from '../assets/images/dilema_konoha_card_1791594714825.jpg';
+import bannerImage from '../assets/images/wni_monopoly_banner_1791594690701.webp';
+import crestImage from '../assets/images/rute_korupsi_crest_1791594702879.webp';
+import cardImage from '../assets/images/dilema_konoha_card_1791594714825.webp';
 
 export const BANNER_IMAGE = bannerImage;
 export const CREST_IMAGE = crestImage;

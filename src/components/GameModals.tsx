@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import {
   BoardTile,
   BreakingNewsEvent,
@@ -25,20 +25,42 @@ import {
   KPKBribeModal,
 } from './CorruptionModal';
 import { CorruptionStageAction, CorruptionStageId } from '../engine/routes';
-import { ParliamentModal } from './ParliamentModal';
 import { BreakingNewsBanner } from './BreakingNewsBanner';
-import { PlayerStatsDrawer } from './PlayerStatsDrawer';
 import { SetupGameModal } from './SetupGameModal';
-import { QuickGuideModal } from './QuickGuideModal';
-import { TradeModal } from './TradeModal';
-import { MultiplayerLobbyModal } from './MultiplayerLobbyModal';
-import { GameOverModal } from './GameOverModal';
 import { TileDetailModal } from './TileDetailModal';
-import { DrawCardModal } from './DrawCardModal';
-import { GameLogsModal } from './GameLogsModal';
 import { RentCrisisModal } from './RentCrisisModal';
-import { ManualRentPaymentModal, RentTransferData } from './ManualRentPaymentModal';
-import { MoneyLaunderingModal } from './MoneyLaunderingModal';
+import type { RentTransferData } from './ManualRentPaymentModal';
+
+const ParliamentModal = lazy(() =>
+  import('./ParliamentModal').then(m => ({ default: m.ParliamentModal }))
+);
+const PlayerStatsDrawer = lazy(() =>
+  import('./PlayerStatsDrawer').then(m => ({ default: m.PlayerStatsDrawer }))
+);
+const QuickGuideModal = lazy(() =>
+  import('./QuickGuideModal').then(m => ({ default: m.QuickGuideModal }))
+);
+const TradeModal = lazy(() =>
+  import('./TradeModal').then(m => ({ default: m.TradeModal }))
+);
+const MultiplayerLobbyModal = lazy(() =>
+  import('./MultiplayerLobbyModal').then(m => ({ default: m.MultiplayerLobbyModal }))
+);
+const GameOverModal = lazy(() =>
+  import('./GameOverModal').then(m => ({ default: m.GameOverModal }))
+);
+const DrawCardModal = lazy(() =>
+  import('./DrawCardModal').then(m => ({ default: m.DrawCardModal }))
+);
+const GameLogsModal = lazy(() =>
+  import('./GameLogsModal').then(m => ({ default: m.GameLogsModal }))
+);
+const ManualRentPaymentModal = lazy(() =>
+  import('./ManualRentPaymentModal').then(m => ({ default: m.ManualRentPaymentModal }))
+);
+const MoneyLaunderingModal = lazy(() =>
+  import('./MoneyLaunderingModal').then(m => ({ default: m.MoneyLaunderingModal }))
+);
 
 export interface RentCrisisState {
   crisisType?: 'RENT' | 'EVENT_LOSS' | 'TILE_BILL' | 'BIROKRASI' | 'PSYCHOLOGIST' | 'KPK_BRIBE' | 'DEBT';
@@ -235,7 +257,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onUseSpecialCardForManualRent,
 }) => {
   return (
-    <>
+    <Suspense fallback={null}>
       {/* 1. Pre-Game Setup Modal (hidden when routed to Lobby/Panduan/Statistik/Log so modals never stack) */}
       {isSetupOpen && !showOnlineLobby && !showQuickGuide && !isStatsOpen && !showLogsModal && (
         <SetupGameModal
@@ -453,6 +475,6 @@ export const GameModals: React.FC<GameModalsProps> = ({
           onUseSpecialCard={onUseSpecialCardForManualRent}
         />
       )}
-    </>
+    </Suspense>
   );
 };
