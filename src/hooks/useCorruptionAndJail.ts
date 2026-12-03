@@ -2,6 +2,12 @@ import React from 'react';
 import { BoardTile, GameLogItem, MacroEconomy, Player } from '../types/game';
 import { LuxuryLaunderProperty } from '../data/luxuryProperties';
 import { calculatePropertySellValue } from '../engine/economy';
+import {
+  CORRUPTION_STAGES,
+  CorruptionStageAction,
+  CorruptionStageId,
+  resolveCorruptionStageChoice,
+} from '../engine/routes';
 import { formatRupiah } from '../utils/format';
 import { soundManager } from '../utils/sound';
 import { RentCrisisState } from '../components/GameModals';
@@ -15,6 +21,7 @@ interface UseCorruptionAndJailParams {
   setPerimeterTiles: React.Dispatch<React.SetStateAction<BoardTile[]>>;
   setLuxuryTiles: React.Dispatch<React.SetStateAction<BoardTile[]>>;
   setShowCorruptionAudit: React.Dispatch<React.SetStateAction<boolean>>;
+  setActiveCorruptionStage: React.Dispatch<React.SetStateAction<CorruptionStageId | null>>;
   setShowKpkBribe: React.Dispatch<React.SetStateAction<boolean>>;
   setShowMoneyLaundering: React.Dispatch<React.SetStateAction<boolean>>;
   setRentCrisis: React.Dispatch<React.SetStateAction<RentCrisisState | null>>;
@@ -32,6 +39,7 @@ export function useCorruptionAndJail({
   setPerimeterTiles,
   setLuxuryTiles,
   setShowCorruptionAudit,
+  setActiveCorruptionStage,
   setShowKpkBribe,
   setShowMoneyLaundering,
   setRentCrisis,
@@ -428,7 +436,51 @@ export function useCorruptionAndJail({
     }
   };
 
+  const handleCorruptionStageAction = (
+    action: CorruptionStageAction,
+    stageId: CorruptionStageId
+  ) => {
+    setActiveCorruptionStage(null);
+    if (!activePlayer || activePlayer.isBankrupt) return;
+
+    const result = resolveCorruptionStageChoice(activePlayer, stageId, action);
+    if (!result.valid) {
+      addLog(result.reason, 'INFO', activePlayer.id);
+      return;
+    }
+
+    const stage = CORRUPTION_STAGES[stageId];
+    setPlayers(prev => prev.map(p => (p.id === activePlayer.id ? result.player : p)));
+
+    if (action === 'EXIT_ROUTE') {
+      soundManager.playClick();
+      addLog(
+        `${activePlayer.name} menarik diri dari Rute Korupsi (#${stage.id}) kembali ke Portal Palu (#20) tanpa tambahan risiko KPK.`,
+        'INFO',
+        activePlayer.id
+      );
+      return;
+    }
+
+    soundManager.playCash();
+    if (action === 'MITIGATE') {
+      addLog(
+        `${activePlayer.name} mengeksekusi ${stage.title} dengan mitigasi berkas (-${formatRupiah(stage.mitigationFee)}): Netto +${formatRupiah(result.cashDelta)}${result.politicalDelta > 0 ? `, +${result.politicalDelta} Politik` : ''}, Radar KPK +${result.kpkDelta}%.`,
+        'POLITIC',
+        activePlayer.id
+      );
+      return;
+    }
+
+    addLog(
+      `${activePlayer.name} mengeksekusi ${stage.title}! Mengantongi ${formatRupiah(result.cashDelta)}${result.politicalDelta > 0 ? `, +${result.politicalDelta} Politik` : ''}, Radar KPK +${result.kpkDelta}%.`,
+      'DANGER',
+      activePlayer.id
+    );
+  };
+
   return {
+    handleCorruptionStageAction,
     handleCorruptionAuditResolve,
     handlePayKpkBribe,
     handleRefuseKpkBribe,

@@ -54,6 +54,7 @@ interface UsePoliticsAndTurnParams {
   activeDrawCardEventRef: React.MutableRefObject<DrawCardEventState | null>;
   activeDilemmaCard: DilemmaCard | null;
   showCorruptionGate: boolean;
+  activeCorruptionStage: number | null;
   showCorruptionAudit: boolean;
   showKpkBribe: boolean;
   showParliament: boolean;
@@ -97,6 +98,7 @@ export function usePoliticsAndTurn({
   activeDrawCardEventRef,
   activeDilemmaCard,
   showCorruptionGate,
+  activeCorruptionStage,
   showCorruptionAudit,
   showKpkBribe,
   showParliament,
@@ -273,6 +275,7 @@ export function usePoliticsAndTurn({
       activeDrawCardEventRef.current ||
       activeDilemmaCard ||
       showCorruptionGate ||
+      activeCorruptionStage !== null ||
       showCorruptionAudit ||
       showKpkBribe ||
       showParliament ||

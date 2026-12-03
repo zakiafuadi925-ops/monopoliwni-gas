@@ -14,6 +14,11 @@ import {
   shouldAiEnterCorruptionRoute,
   shouldAiPayJailBribe,
 } from '../engine/ai';
+import {
+  CorruptionStageAction,
+  CorruptionStageId,
+  chooseAiCorruptionStageAction,
+} from '../engine/routes';
 import { DrawCardEventState, RentCrisisState } from '../components/GameModals';
 import { RentTransferData } from '../components/ManualRentPaymentModal';
 
@@ -35,6 +40,7 @@ interface UseAiAutomationParams {
   activeDrawCardEventRef: React.MutableRefObject<DrawCardEventState | null>;
   activeDilemmaCard: DilemmaCard | null;
   showCorruptionGate: boolean;
+  activeCorruptionStage: CorruptionStageId | null;
   showCorruptionAudit: boolean;
   showMoneyLaundering: boolean;
   showKpkBribe: boolean;
@@ -46,11 +52,13 @@ interface UseAiAutomationParams {
   setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
   setShowParliament: React.Dispatch<React.SetStateAction<boolean>>;
   setShowCorruptionGate: React.Dispatch<React.SetStateAction<boolean>>;
+  setActiveCorruptionStage: React.Dispatch<React.SetStateAction<CorruptionStageId | null>>;
   addLog: (message: string, type?: GameLogItem['type'], playerId?: string) => void;
   onRollDice: (d1: number, d2: number, total: number) => void;
   onBuyProperty: () => void;
   onPayJailBribe: () => void;
   onChooseCardOption: (optionKey: 'optionA' | 'optionB') => void;
+  onCorruptionStageAction: (action: CorruptionStageAction, stageId: CorruptionStageId) => void;
   onPassLaw: (proposal: LawProposal, coalitionPartner?: Player) => void;
   onEndTurn: () => void;
 }
@@ -73,6 +81,7 @@ export function useAiAutomation({
   activeDrawCardEventRef,
   activeDilemmaCard,
   showCorruptionGate,
+  activeCorruptionStage,
   showCorruptionAudit,
   showMoneyLaundering,
   showKpkBribe,
@@ -84,11 +93,13 @@ export function useAiAutomation({
   setPlayers,
   setShowParliament,
   setShowCorruptionGate,
+  setActiveCorruptionStage,
   addLog,
   onRollDice,
   onBuyProperty,
   onPayJailBribe,
   onChooseCardOption,
+  onCorruptionStageAction,
   onPassLaw,
   onEndTurn,
 }: UseAiAutomationParams) {
@@ -99,6 +110,7 @@ export function useAiAutomation({
       activeDrawCardEventRef.current ||
       activeDilemmaCard ||
       showCorruptionGate ||
+      activeCorruptionStage !== null ||
       showCorruptionAudit ||
       showMoneyLaundering ||
       showKpkBribe ||
@@ -224,15 +236,31 @@ export function useAiAutomation({
             'DANGER',
             activePlayer.id
           );
+          setShowCorruptionGate(false);
+          setActiveCorruptionStage(100);
         } else {
           addLog(`${activePlayer.name} memilih jalur aman rakyat jelata.`, 'INFO', activePlayer.id);
+          setShowCorruptionGate(false);
+          setTimeout(() => {
+            onEndTurn();
+          }, pace(1100));
         }
-        setShowCorruptionGate(false);
+      }, pace(1100));
+      return () => clearTimeout(timer);
+    }
+  }, [showCorruptionGate, activePlayer, isPaused]);
+
+  // Handle AI Corruption Stage Auto-Select (#100 / #101)
+  useEffect(() => {
+    if (!isPaused && activeCorruptionStage !== null && activePlayer?.isAi) {
+      const timer = setTimeout(() => {
+        const action = chooseAiCorruptionStageAction(activePlayer, activeCorruptionStage);
+        onCorruptionStageAction(action, activeCorruptionStage);
         setTimeout(() => {
           onEndTurn();
         }, pace(1100));
       }, pace(1100));
       return () => clearTimeout(timer);
     }
-  }, [showCorruptionGate, activePlayer, isPaused]);
+  }, [activeCorruptionStage, activePlayer, isPaused]);
 }

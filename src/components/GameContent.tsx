@@ -18,7 +18,11 @@ import { usePoliticsAndTurn, MonthNoticeState } from '../hooks/usePoliticsAndTur
 import { useAiAutomation } from '../hooks/useAiAutomation';
 import { useAppRouter } from '../hooks/useAppRouter';
 import { getPublicContract } from '../engine/publicContracts';
-import { takeSenayanExpress, SENAYAN_EXPRESS_FARE } from '../engine/routes';
+import {
+  CorruptionStageId,
+  SENAYAN_EXPRESS_FARE,
+  takeSenayanExpress,
+} from '../engine/routes';
 import { formatRupiah } from '../utils/format';
 import { getCloudAuthUser } from '../engine/cloudApi';
 import { ShieldAlert, Trophy } from 'lucide-react';
@@ -97,6 +101,7 @@ export function GameContent() {
   const [selectedTile, setSelectedTile] = useState<BoardTile | null>(null);
   const [activeDilemmaCard, setActiveDilemmaCard] = useState<DilemmaCard | null>(null);
   const [showCorruptionGate, setShowCorruptionGate] = useState<boolean>(false);
+  const [activeCorruptionStage, setActiveCorruptionStage] = useState<CorruptionStageId | null>(null);
   const [showCorruptionAudit, setShowCorruptionAudit] = useState<boolean>(false);
   const [showMoneyLaundering, setShowMoneyLaundering] = useState<boolean>(false);
   const [showKpkBribe, setShowKpkBribe] = useState<boolean>(false);
@@ -282,6 +287,7 @@ export function GameContent() {
     setManualRentData,
     setActiveDilemmaCard,
     setShowCorruptionGate,
+    setActiveCorruptionStage,
     setShowCorruptionAudit,
     setShowMoneyLaundering,
     setShowParliament,
@@ -345,6 +351,7 @@ export function GameContent() {
   });
 
   const {
+    handleCorruptionStageAction,
     handleCorruptionAuditResolve,
     handlePayKpkBribe,
     handleRefuseKpkBribe,
@@ -361,6 +368,7 @@ export function GameContent() {
     setPerimeterTiles,
     setLuxuryTiles,
     setShowCorruptionAudit,
+    setActiveCorruptionStage,
     setShowKpkBribe,
     setShowMoneyLaundering,
     setRentCrisis,
@@ -386,6 +394,7 @@ export function GameContent() {
     activeDrawCardEventRef,
     activeDilemmaCard,
     showCorruptionGate,
+    activeCorruptionStage,
     showCorruptionAudit,
     showKpkBribe,
     showParliament,
@@ -430,6 +439,7 @@ export function GameContent() {
     activeDrawCardEventRef,
     activeDilemmaCard,
     showCorruptionGate,
+    activeCorruptionStage,
     showCorruptionAudit,
     showMoneyLaundering,
     showKpkBribe,
@@ -441,11 +451,13 @@ export function GameContent() {
     setPlayers,
     setShowParliament,
     setShowCorruptionGate,
+    setActiveCorruptionStage,
     addLog,
     onRollDice: handleRollDice,
     onBuyProperty: handleBuyProperty,
     onPayJailBribe: handlePayJailBribe,
     onChooseCardOption: handleChooseCardOption,
+    onCorruptionStageAction: handleCorruptionStageAction,
     onPassLaw: handlePassLaw,
     onEndTurn: handleEndTurn,
   });
@@ -758,6 +770,7 @@ export function GameContent() {
         showTradeModal={showTradeModal}
         activeDilemmaCard={activeDilemmaCard}
         showCorruptionGate={showCorruptionGate}
+        activeCorruptionStage={activeCorruptionStage}
         showCorruptionAudit={showCorruptionAudit}
         showKpkBribe={showKpkBribe}
         activeDrawCardEvent={activeDrawCardEvent}
@@ -802,11 +815,13 @@ export function GameContent() {
             )
           );
           addLog(
-            `${activePlayer.name} nekat masuk Rute Korupsi! Berada di Petak #100 Pengadaan Fiktif.`,
+            `${activePlayer.name} nekat masuk Rute Korupsi! Memasuki Tahap #100 Pengadaan Fiktif.`,
             'DANGER',
             activePlayer.id
           );
+          setActiveCorruptionStage(100);
         }}
+        onCorruptionStageAction={handleCorruptionStageAction}
         onStayOnNormalPath={() => {
           if (!activePlayer) return;
           setShowCorruptionGate(false);

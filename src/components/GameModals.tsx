@@ -18,7 +18,13 @@ import { TradeOffer } from '../engine/trade';
 import { BANNER_IMAGE, CARD_IMAGE, CREST_IMAGE } from '../constants/gameAssets';
 
 import { CardModal } from './CardModal';
-import { CorruptionAuditModal, CorruptionGateModal, KPKBribeModal } from './CorruptionModal';
+import {
+  CorruptionAuditModal,
+  CorruptionGateModal,
+  CorruptionStageModal,
+  KPKBribeModal,
+} from './CorruptionModal';
+import { CorruptionStageAction, CorruptionStageId } from '../engine/routes';
 import { ParliamentModal } from './ParliamentModal';
 import { BreakingNewsBanner } from './BreakingNewsBanner';
 import { PlayerStatsDrawer } from './PlayerStatsDrawer';
@@ -85,6 +91,7 @@ interface GameModalsProps {
   showTradeModal: boolean;
   activeDilemmaCard: DilemmaCard | null;
   showCorruptionGate: boolean;
+  activeCorruptionStage: CorruptionStageId | null;
   showCorruptionAudit: boolean;
   showKpkBribe: boolean;
   activeDrawCardEvent: DrawCardEventState | null;
@@ -123,6 +130,7 @@ interface GameModalsProps {
   onExecuteTrade: (offer: TradeOffer) => void;
   onChooseCardOption: (optionKey: 'optionA' | 'optionB') => void;
   onEnterCorruptionRoute: () => void;
+  onCorruptionStageAction: (action: CorruptionStageAction, stageId: CorruptionStageId) => void;
   onStayOnNormalPath: () => void;
   onTakeSenayanExpress: () => void;
   onCorruptionAuditResolve: (caught: boolean) => void;
@@ -173,6 +181,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   showTradeModal,
   activeDilemmaCard,
   showCorruptionGate,
+  activeCorruptionStage,
   showCorruptionAudit,
   showKpkBribe,
   activeDrawCardEvent,
@@ -203,6 +212,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
   onExecuteTrade,
   onChooseCardOption,
   onEnterCorruptionRoute,
+  onCorruptionStageAction,
   onStayOnNormalPath,
   onTakeSenayanExpress,
   onCorruptionAuditResolve,
@@ -284,6 +294,15 @@ export const GameModals: React.FC<GameModalsProps> = ({
           onStayOnNormalPath={onStayOnNormalPath}
           onTakeSenayanExpress={onTakeSenayanExpress}
           crestImage={CREST_IMAGE}
+        />
+      )}
+
+      {/* 3b. Corruption Route Staged Decision Modal (#100 / #101) */}
+      {activeCorruptionStage !== null && activePlayer && !activePlayer.isAi && (
+        <CorruptionStageModal
+          player={activePlayer}
+          stageId={activeCorruptionStage}
+          onSelectAction={action => onCorruptionStageAction(action, activeCorruptionStage)}
         />
       )}
 

@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Player } from '../types/game';
-import { ShieldAlert, ArrowRight, Dices, AlertOctagon, Scale, Landmark, Lock, Gavel } from 'lucide-react';
+import { ShieldAlert, ArrowRight, Dices, AlertOctagon, Scale, Landmark, Lock, Gavel, ShieldCheck, LogOut } from 'lucide-react';
 import { soundManager } from '../utils/sound';
-import { formatRupiah } from '../utils/format';
-import { SENAYAN_EXPRESS_FARE } from '../engine/routes';
+import { formatRupiah, formatRupiahShort } from '../utils/format';
+import {
+  CORRUPTION_STAGES,
+  CorruptionStageAction,
+  CorruptionStageId,
+  SENAYAN_EXPRESS_FARE,
+  getCorruptionExposureSummary,
+} from '../engine/routes';
 import { CorruptionRadarScan } from './CorruptionRadarScan';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { useReducedMotion } from 'framer-motion';
@@ -24,6 +30,7 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
   crestImage
 }) => {
   const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
+  const exposure = getCorruptionExposureSummary(player.kpkSuspicionLevel);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="corruption-gate-title" tabIndex={-1} className="max-w-md w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto">
@@ -46,16 +53,16 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
               Masuk Rute Korupsi & Proyek Siluman?
             </h3>
             <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
-              Anda tiba di gerbang jalur pintas APBD. Mengambil proyek fiktif memberi puluhan juta rupiah dan diskon aset 40%, namun memicu radar penyisiran KPK yang berputar semakin kencang!
+              Anda tiba di gerbang jalur pintas APBD. Rute terdiri dari 4 tahap: potensi kas hingga {formatRupiahShort(105_000_000)}, +20 politik, dan diskon cuci uang 40%. Di setiap tahap proyek Anda bisa lanjut, bayar mitigasi, atau keluar lebih awal.
             </p>
           </div>
 
           {/* Embedded Tactical Radar Scan Display */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-slate-400">STATUS RADAR PENYADAPAN:</span>
-              <span className={`font-bold ${player.kpkSuspicionLevel > 50 ? 'text-rose-400' : 'text-amber-400'}`}>
-                {player.kpkSuspicionLevel}% SUSPICION
+              <span className="text-slate-400">PAPARAN RADAR SAAT INI:</span>
+              <span className={`font-bold ${exposure.riskTier === 'TINGGI' ? 'text-rose-400' : 'text-amber-400'}`}>
+                {exposure.suspicionLevel}% ({exposure.riskTier} • OTT {exposure.caughtChancePercent}%)
               </span>
             </div>
             <CorruptionRadarScan 
@@ -71,7 +78,7 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
               PERINGATAN HUKUMAN BERAT OTT KPK:
             </span>
             <p className="leading-snug text-slate-300 text-[10px]">
-              Jika tertangkap di petak #103: Sita 80% kas, penyitaan aset properti, vonis 4 putaran Lapas Sukamiskin, dan drop 50 poin hak politik!
+              Jika bertahan hingga #103 & tertangkap (Dadu 1-{exposure.caughtThreshold}): Sita 80% kas, penyitaan aset properti, vonis 4 putaran Lapas Sukamiskin, dan drop 50 poin hak politik!
             </p>
           </div>
 
@@ -94,7 +101,7 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
               }}
               className="w-full min-h-[44px] py-2.5 px-3 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <span>Rute proyek — 4 tahap, potensi hasil & risiko KPK</span>
+              <span>Masuk Tahap 1 (#100) — Potensi +{formatRupiahShort(60_000_000)}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
@@ -111,6 +118,128 @@ export const CorruptionGateModal: React.FC<CorruptionGateModalProps> = ({
               <p className="text-center text-[10px] text-rose-300">Kas kurang {formatRupiah(SENAYAN_EXPRESS_FARE - player.cash)} untuk jalur ekspres.</p>
             )}
           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface CorruptionStageModalProps {
+  player: Player;
+  stageId: CorruptionStageId;
+  onSelectAction: (action: CorruptionStageAction) => void;
+}
+
+export const CorruptionStageModal: React.FC<CorruptionStageModalProps> = ({
+  player,
+  stageId,
+  onSelectAction,
+}) => {
+  const dialogRef = useModalAccessibility<HTMLDivElement>(true, () => undefined, false);
+  const stage = CORRUPTION_STAGES[stageId];
+  const currentExposure = getCorruptionExposureSummary(player.kpkSuspicionLevel);
+  const proceedExposure = getCorruptionExposureSummary(player.kpkSuspicionLevel + stage.baseKpkRisk);
+  const mitigateExposure = getCorruptionExposureSummary(player.kpkSuspicionLevel + stage.mitigatedKpkRisk);
+  const canMitigate = player.cash >= stage.mitigationFee && !player.isBankrupt;
+  const netMitigateGain = stage.cashGain - stage.mitigationFee;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="corruption-stage-title"
+        tabIndex={-1}
+        className="max-w-md w-full bg-slate-900 border-2 border-amber-500 rounded-2xl shadow-2xl p-5 text-slate-100 space-y-4 max-h-[92vh] overflow-y-auto"
+      >
+        <div className="space-y-1 text-center">
+          <span className="inline-block text-[11px] font-mono text-amber-400 uppercase tracking-widest font-bold">
+            TAHAP {stage.stepNumber}/4 RUTE KORUPSI (#{stage.id})
+          </span>
+          <h3 id="corruption-stage-title" className="text-lg font-extrabold text-white">
+            {stage.title}
+          </h3>
+          <p className="text-xs text-slate-300 leading-relaxed">{stage.subtitle}</p>
+        </div>
+
+        {/* Exposure & Audit Risk Preview */}
+        <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+          <div className="flex items-center justify-between font-mono text-[11px]">
+            <span className="text-slate-400">RADAR KPK SAAT INI</span>
+            <span className={`font-bold ${currentExposure.riskTier === 'TINGGI' ? 'text-rose-400' : 'text-amber-300'}`}>
+              {currentExposure.suspicionLevel}% ({currentExposure.riskTier})
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-800">
+            <div className="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div className="text-slate-400 text-[10px]">Proyeksi Jika Lanjut</div>
+              <div className="font-mono font-bold text-rose-300 mt-0.5">
+                {proceedExposure.suspicionLevel}% • OTT {proceedExposure.caughtChancePercent}%
+              </div>
+            </div>
+            <div className="p-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div className="text-slate-400 text-[10px]">Proyeksi Dengan Mitigasi</div>
+              <div className="font-mono font-bold text-emerald-300 mt-0.5">
+                {mitigateExposure.suspicionLevel}% • OTT {mitigateExposure.caughtChancePercent}%
+              </div>
+            </div>
+          </div>
+          <p className="text-[10px] text-slate-400 leading-snug">
+            Ambang OTT KPK di petak #103: dadu 1-3 (50%) jika radar ≤50%, atau dadu 1-4 (67%) jika radar &gt;50%.
+          </p>
+        </div>
+
+        {/* Decision Buttons */}
+        <div className="space-y-2">
+          <button
+            onClick={() => {
+              soundManager.playCash();
+              onSelectAction('PROCEED');
+            }}
+            data-modal-initial-focus
+            className="w-full min-h-[44px] py-2.5 px-3 bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white text-xs font-bold rounded-xl transition-all shadow-lg flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95"
+          >
+            <span>Ambil Proyek & Lanjut</span>
+            <span className="text-[10px] font-mono text-amber-100">
+              +{formatRupiahShort(stage.cashGain)}
+              {stage.politicalGain > 0 ? ` • +${stage.politicalGain} Politik` : ''} • Radar +{stage.baseKpkRisk}%
+            </span>
+          </button>
+
+          <button
+            onClick={() => {
+              soundManager.playCash();
+              onSelectAction('MITIGATE');
+            }}
+            disabled={!canMitigate}
+            className="w-full min-h-[44px] py-2.5 px-3 bg-emerald-900/60 hover:bg-emerald-800/70 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700 text-emerald-100 text-xs font-bold rounded-xl transition-colors border border-emerald-500/50 flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Ambil + Mitigasi Berkas (Biaya {formatRupiahShort(stage.mitigationFee)})
+            </span>
+            <span className="text-[10px] font-mono text-emerald-200/90">
+              Netto +{formatRupiahShort(netMitigateGain)}
+              {stage.politicalGain > 0 ? ` • +${stage.politicalGain} Politik` : ''} • Radar +{stage.mitigatedKpkRisk}%
+            </span>
+          </button>
+          {!canMitigate && (
+            <p className="text-center text-[10px] text-rose-300">
+              Kas kurang {formatRupiah(stage.mitigationFee - player.cash)} untuk biaya mitigasi (maks 1x/tahap).
+            </p>
+          )}
+
+          <button
+            onClick={() => {
+              soundManager.playClick();
+              onSelectAction('EXIT_ROUTE');
+            }}
+            className="w-full min-h-[44px] py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition-colors border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Keluar Rute ke Portal Palu (#20) — Tanpa Risiko Tambahan</span>
+          </button>
         </div>
       </div>
     </div>

@@ -61,6 +61,7 @@ interface UseBoardMovementParams {
   setManualRentData: React.Dispatch<React.SetStateAction<RentTransferData | null>>;
   setActiveDilemmaCard: React.Dispatch<React.SetStateAction<DilemmaCard | null>>;
   setShowCorruptionGate: React.Dispatch<React.SetStateAction<boolean>>;
+  setActiveCorruptionStage: React.Dispatch<React.SetStateAction<100 | 101 | null>>;
   setShowCorruptionAudit: React.Dispatch<React.SetStateAction<boolean>>;
   setShowMoneyLaundering: React.Dispatch<React.SetStateAction<boolean>>;
   setShowParliament: React.Dispatch<React.SetStateAction<boolean>>;
@@ -96,6 +97,7 @@ export function useBoardMovement({
   setManualRentData,
   setActiveDilemmaCard,
   setShowCorruptionGate,
+  setActiveCorruptionStage,
   setShowCorruptionAudit,
   setShowMoneyLaundering,
   setShowParliament,
@@ -247,50 +249,8 @@ export function useBoardMovement({
     addLog(`${player.name} mendarat di petak #${tile.id}: ${tile.name}.`, 'INFO', player.id);
 
     if (tile.isCorruptionRoute) {
-      if (tile.id === 100) {
-        soundManager.playCash();
-        setPlayers(prev =>
-          prev.map(p =>
-            p.id === player.id
-              ? {
-                  ...p,
-                  cash: p.cash + 60_000_000,
-                  kpkSuspicionLevel: Math.min(100, p.kpkSuspicionLevel + 25),
-                  stats: {
-                    ...p.stats,
-                    totalCorruptionGains: p.stats.totalCorruptionGains + 60_000_000,
-                  },
-                }
-              : p
-          )
-        );
-        addLog(
-          `${player.name} mengeksekusi Pengadaan Fiktif APBD! Mengantongi Rp 60 Jt tapi Radar KPK +25%.`,
-          'DANGER',
-          player.id
-        );
-      } else if (tile.id === 101) {
-        soundManager.playCash();
-        setPlayers(prev =>
-          prev.map(p =>
-            p.id === player.id
-              ? {
-                  ...p,
-                  cash: p.cash + 45_000_000,
-                  politicalInfluence: Math.min(100, p.politicalInfluence + 20),
-                  stats: {
-                    ...p.stats,
-                    totalCorruptionGains: p.stats.totalCorruptionGains + 45_000_000,
-                  },
-                }
-              : p
-          )
-        );
-        addLog(
-          `${player.name} mendapat jatah Kuota Impor Pangan! Dapat Rp 45 Jt dan +20 Modal Politik.`,
-          'POLITIC',
-          player.id
-        );
+      if (tile.id === 100 || tile.id === 101) {
+        setActiveCorruptionStage(tile.id);
       } else if (tile.id === 102) {
         setShowMoneyLaundering(true);
       } else if (tile.id === 103) {
