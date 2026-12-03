@@ -184,9 +184,9 @@ Periksa alur trade yang ada di `src/engine/trade.ts` dan modal terkait. Tingkatk
 
 ### Prioritas 4 — Keputusan Bertahap pada Rute Korupsi
 
-**Status: Diusulkan — rute dan audit sudah ada.**
+**Status: Selesai — prototipe keputusan bertahap, paparan risiko, dan mitigasi diterapkan.**
 
-Rute korupsi saat ini telah memberi imbalan, menambah kecurigaan, dan membuka audit. Pengembangan berikutnya sebaiknya membuat risiko lebih terbaca sebelum pemain memilih: tampilkan tingkat paparan, potensi keuntungan, dan tindakan yang tersedia. Uji pilihan untuk keluar, melanjutkan, atau membayar biaya mitigasi pada titik yang sesuai.
+Rute korupsi kini menampilkan paparan risiko (`kpkSuspicionLevel`, proyeksi radar, serta peluang OTT dadu 1-3 vs 1-4 di `#103`) di gerbang masuk maupun pada setiap tahap proyek (`#100` Pengadaan Fiktif APBD dan `#101` Kuota Impor Pangan). Di setiap tahap proyek, pemain dapat memilih **Lanjut Ambil Proyek**, **Ambil + Mitigasi Berkas** (biaya jelas `Rp 18.000.000`, maksimal 1x/tahap, menekan kenaikan radar KPK sebesar 15% jika kas tunai mencukupi), atau **Keluar Rute ke Portal Palu (`#20`)** tanpa tambahan risiko. Seluruh aturan validasi, kalkulasi paparan, dan pilihan AI diuji di unit test engine.
 
 **Nilai gameplay:** menjadikan rute sebagai keputusan risiko yang direncanakan alih-alih kejutan yang baru terbaca setelah pemain masuk.
 
