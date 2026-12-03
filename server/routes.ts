@@ -43,7 +43,7 @@ export async function handleApiRequest(
   if (await handleAuthRoutes(method, pathname, req, res, store, authSecret)) return;
   if (await handleNarratorRoutes(method, pathname, req, res, { apiKey, model })) return;
   if (await handleSavesRoutes(method, pathname, parsedUrl, req, res, store, authSecret)) return;
-  if (await handleLeaderboardRoutes(method, pathname, parsedUrl, req, res, store)) return;
+  if (await handleLeaderboardRoutes(method, pathname, parsedUrl, req, res, store, authSecret)) return;
   if (await handleRoomRoutes(method, pathname, req, res, roomManager)) return;
 
   // 2. Jika bukan /api/* dan dist/ tersedia, sajikan frontend di port yang sama

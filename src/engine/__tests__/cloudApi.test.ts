@@ -86,6 +86,21 @@ describe('cloudApi', () => {
   });
 
   it('submits and fetches global leaderboard entries', async () => {
+    clearCloudAuth();
+    const unauth = await submitLeaderboardScore(
+      {
+        winnerName: 'Kevin Sultan',
+        archetypeId: 'kevin_sultan',
+        netWorth: 250_000_000,
+        cash: 100_000_000,
+        cycleRound: 15,
+        gameMode: 'FAST',
+        reason: 'Mode Cepat selesai'
+      },
+      { baseUrl: 'http://localhost:3001' }
+    );
+    expect(unauth).toBeNull();
+
     const entry = {
       id: 'lb_1',
       winnerName: 'Kevin Sultan',
@@ -100,8 +115,17 @@ describe('cloudApi', () => {
 
     const mockFetch = vi
       .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: { user: { id: 'user_1', email: 'pemain@example.test' }, accessToken: 'test-token' } })
+      })
       .mockResolvedValueOnce({ ok: true, json: async () => ({ data: entry }) })
       .mockResolvedValueOnce({ ok: true, json: async () => ({ data: [entry] }) }) as unknown as typeof fetch;
+
+    await authenticateCloudUser('pemain@example.test', 'kata-sandi-uji', 'login', {
+      baseUrl: 'http://localhost:3001',
+      fetchFn: mockFetch
+    });
 
     const saved = await submitLeaderboardScore(
       {
@@ -123,5 +147,6 @@ describe('cloudApi', () => {
     });
     expect(lb.online).toBe(true);
     expect(lb.entries[0].winnerName).toBe('Kevin Sultan');
+    clearCloudAuth();
   });
 });

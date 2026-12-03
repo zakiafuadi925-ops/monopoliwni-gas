@@ -158,9 +158,37 @@ describe('RESTful API routes', () => {
     });
     expect(badSave.status).toBe(400);
 
-    await fetch(`${srv.baseUrl}/api/leaderboard`, {
+    const unauthLb = await fetch(`${srv.baseUrl}/api/leaderboard`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        winnerName: 'Penipu',
+        archetypeId: 'kevin_sultan',
+        netWorth: 999_000_000,
+        cash: 100_000_000,
+        cycleRound: 5,
+        gameMode: 'FAST',
+      })
+    });
+    expect(unauthLb.status).toBe(401);
+
+    const forgedLb = await fetch(`${srv.baseUrl}/api/leaderboard`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        winnerName: 'Cheater',
+        archetypeId: 'kevin_sultan',
+        netWorth: 99_000_000_000,
+        cash: 100_000_000,
+        cycleRound: 5,
+        gameMode: 'FAST',
+      })
+    });
+    expect(forgedLb.status).toBe(400);
+
+    const lb1 = await fetch(`${srv.baseUrl}/api/leaderboard`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         winnerName: 'Kevin Sultan',
         archetypeId: 'kevin_sultan',
@@ -171,10 +199,11 @@ describe('RESTful API routes', () => {
         reason: 'Mode Cepat selesai'
       })
     });
+    expect(lb1.status).toBe(201);
 
-    await fetch(`${srv.baseUrl}/api/leaderboard`, {
+    const lb2 = await fetch(`${srv.baseUrl}/api/leaderboard`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         winnerName: 'Bambang UMR',
         archetypeId: 'bambang_umr',
@@ -185,6 +214,7 @@ describe('RESTful API routes', () => {
         reason: 'Penyintas terakhir'
       })
     });
+    expect(lb2.status).toBe(201);
 
     const lbRes = await fetch(`${srv.baseUrl}/api/leaderboard?gameMode=FAST`);
     const lbBody = (await lbRes.json()) as { data: Array<{ winnerName: string }>; count: number };

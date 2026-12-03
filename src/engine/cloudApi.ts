@@ -260,12 +260,13 @@ export async function submitLeaderboardScore(
   payload: Omit<CloudLeaderboardEntry, 'id' | 'createdAt'>,
   options: CloudApiOptions = {}
 ): Promise<CloudLeaderboardEntry | null> {
+  if (!cloudAccessToken) return null;
   try {
     const res = await fetchWithTimeout(
       `${getApiBaseUrl(options.baseUrl)}/api/leaderboard`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authenticatedHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload)
       },
       options
