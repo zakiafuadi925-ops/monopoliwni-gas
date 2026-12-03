@@ -9,7 +9,10 @@ import {
 } from '../types/game';
 import { DILEMMA_CARDS } from '../data/cards';
 import { CHARACTER_ARCHETYPES } from '../data/characters';
-import { getCommercialLandingInfluenceBonus } from '../engine/characters';
+import {
+  getCommercialLandingInfluenceBonus,
+  getCyclePassInfluenceBonus,
+} from '../engine/characters';
 import { MUSIBAH_EVENT_CARDS, TAKDIR_EVENT_CARDS } from '../data/eventCards';
 import {
   calculatePropertyRent,
@@ -836,6 +839,8 @@ export function useBoardMovement({
           depositDividends = Math.min(15_000_000, Math.max(2_000_000, Math.round(player.cash * 0.05)));
         }
 
+        const cycleInfluenceBonus = getCyclePassInfluenceBonus(player);
+
         soundManager.playCash();
         setPlayers(prev =>
           prev.map(p => {
@@ -845,18 +850,21 @@ export function useBoardMovement({
               position: nextPos,
               cash: p.cash + totalSalary + depositDividends,
               stress: Math.max(0, p.stress - 10),
+              politicalInfluence: Math.min(100, p.politicalInfluence + cycleInfluenceBonus),
             };
           })
         );
+        const cycleBonusMsg =
+          cycleInfluenceBonus > 0 ? ` +${cycleInfluenceBonus} Pengaruh Politik (Suara Rakyat)` : '';
         if (depositDividends > 0) {
           addLog(
-            `${player.name} melewati START! Gajian UMR cair ${formatRupiah(totalSalary)} + 💰 Dividen Deposito Hawkish BI ${formatRupiah(depositDividends)}! Stres turun 10%.`,
+            `${player.name} melewati START! Gajian UMR cair ${formatRupiah(totalSalary)} + 💰 Dividen Deposito Hawkish BI ${formatRupiah(depositDividends)}! Stres turun 10%.${cycleBonusMsg}`,
             'CASH',
             player.id
           );
         } else {
           addLog(
-            `${player.name} melewati START! Gajian UMR cair ${formatRupiah(totalSalary)} dan Stres turun 10%.`,
+            `${player.name} melewati START! Gajian UMR cair ${formatRupiah(totalSalary)} dan Stres turun 10%.${cycleBonusMsg}`,
             'CASH',
             player.id
           );

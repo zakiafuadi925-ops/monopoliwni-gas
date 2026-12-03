@@ -10,6 +10,9 @@ const VALID_ARCHETYPE_IDS = new Set([
   'jessica_jaksel',
   'daud_politisi',
   'kevin_sultan',
+  'raka_startup',
+  'haji_mandor',
+  'sri_aktivis',
 ]);
 
 const MAX_LEADERBOARD_NET_WORTH = 5_000_000_000;

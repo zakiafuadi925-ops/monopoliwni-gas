@@ -18,10 +18,10 @@ describe('game data integrity', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('has 5 distinct character archetypes', () => {
-    expect(CHARACTER_ARCHETYPES).toHaveLength(5);
+  it('has 8 distinct character archetypes', () => {
+    expect(CHARACTER_ARCHETYPES).toHaveLength(8);
     const ids = CHARACTER_ARCHETYPES.map(c => c.id);
-    expect(new Set(ids).size).toBe(5);
+    expect(new Set(ids).size).toBe(8);
   });
 
   it('has valid dice ranges on all musibah and takdir event cards', () => {

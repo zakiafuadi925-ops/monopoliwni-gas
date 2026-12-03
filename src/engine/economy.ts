@@ -1,4 +1,5 @@
 import { ActiveLaw, BoardTile, MacroEconomy, Player } from '../types/game';
+import { getEffectivePropertyPurchaseCost } from './characters';
 
 export const FAST_MODE_MAX_ROUNDS = 15;
 
@@ -14,7 +15,8 @@ export function evaluatePropertyPurchase(
   tile: BoardTile,
   macro: MacroEconomy
 ): { allowed: true; cost: number } | { allowed: false; cost: number; reason: PropertyPurchaseRejection } {
-  const cost = calculatePropertyPurchasePrice(tile, macro);
+  const baseCost = calculatePropertyPurchasePrice(tile, macro);
+  const cost = getEffectivePropertyPurchaseCost(player, baseCost);
   if (player.isBankrupt) return { allowed: false, cost, reason: 'BANKRUPT' };
   if (tile.actionType !== 'PROPERTY') return { allowed: false, cost, reason: 'NOT_PROPERTY' };
   if (tile.ownerId) return { allowed: false, cost, reason: 'OWNED' };

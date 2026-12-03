@@ -4,6 +4,7 @@ import { AiDifficulty, GameMode, Player } from '../types/game';
 import { Users, Bot, User, Play, Sparkles, Check, RotateCcw, Zap, Cloud, Trash2, Globe, LogOut, ArrowRight } from 'lucide-react';
 import { soundManager } from '../utils/sound';
 import { formatRupiahShort } from '../utils/format';
+import { CharacterBadge } from './CharacterBadge';
 import { SavedGameSnapshot } from '../engine/persistence';
 import {
   checkBackendHealth,
@@ -253,12 +254,7 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
                     className="p-3 bg-slate-950 border border-slate-800 rounded-xl flex flex-col gap-2.5 text-xs min-w-0"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div 
-                        className="w-10 h-10 rounded-xl flex items-center justify-center text-xl border-2 shadow shrink-0"
-                        style={{ borderColor: currentArch.color, backgroundColor: `${currentArch.color}20` }}
-                      >
-                        {currentArch.avatar}
-                      </div>
+                      <CharacterBadge archetypeId={currentArch.id} color={currentArch.color} size="md" />
 
                       <div className="space-y-1 flex-1 min-w-0">
                         <input

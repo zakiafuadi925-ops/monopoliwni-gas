@@ -5,6 +5,7 @@ import { soundManager } from '../utils/sound';
 import { RentCrisisState } from '../components/GameModals';
 import { RentTransferData } from '../components/ManualRentPaymentModal';
 import { purchaseProperty } from '../engine/economy';
+import { getEffectiveUpgradeCost } from '../engine/characters';
 
 interface UsePropertyAndRentParams {
   activePlayer: Player | null;
@@ -297,7 +298,8 @@ export function usePropertyAndRent({
       upgradeDiscount = Math.max(upgradeDiscount, 0.2);
     }
     const baseUpgrade = (currentTile.upgradeCost || 0) * inflationFactor;
-    const upgradeCost = Math.round(baseUpgrade * (1 - upgradeDiscount));
+    const discountedUpgrade = Math.round(baseUpgrade * (1 - upgradeDiscount));
+    const upgradeCost = getEffectiveUpgradeCost(activePlayer, discountedUpgrade);
 
     if (activePlayer.cash < upgradeCost) return;
 

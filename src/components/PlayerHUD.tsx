@@ -1,6 +1,7 @@
 import React from 'react';
 import { Player, BoardTile, MacroEconomy } from '../types/game';
 import { formatRupiah, formatRupiahShort } from '../utils/format';
+import { CharacterBadge } from './CharacterBadge';
 import { calculatePropertyPurchasePrice } from '../engine/economy';
 import { DiceRoller } from './DiceRoller';
 import { 
@@ -125,15 +126,12 @@ export const PlayerHUD: React.FC<PlayerHUDProps> = ({
       {/* Profile & Financial Status Row */}
       <div className={`flex ${compact ? 'flex-row items-center justify-between gap-2 mb-2 pb-2' : 'flex-col gap-3 mb-3 pb-3'} border-b border-slate-800/80`}>
         <div className={`flex items-center min-w-0 ${compact ? 'gap-2' : 'gap-3'}`}>
-          <div 
-            className={`relative ${compact ? 'h-10 w-10 rounded-xl text-xl' : 'w-12 h-12 sm:w-13 sm:h-13 rounded-2xl text-2xl sm:text-3xl'} flex items-center justify-center shadow-xl border-2 shrink-0`}
-            style={{ 
-              borderColor: player.color, 
-              backgroundColor: `${player.color}25`,
-              boxShadow: `0 0 16px ${player.color}35`
-            }}
-          >
-            {player.avatar}
+          <div className="relative shrink-0">
+            <CharacterBadge
+              archetypeId={player.archetypeId}
+              color={player.color}
+              size={compact ? 'md' : 'lg'}
+            />
             <span 
               className="absolute -bottom-1 -right-1 text-[8px] font-black font-mono text-white px-1.5 py-0 rounded-full border border-slate-950 shadow-md leading-tight bg-slate-950"
               style={{ outline: `1px solid ${player.color}` }}

@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { Player } from '../../types/game';
 import {
   JESSICA_COMMERCIAL_INFLUENCE_BONUS,
+  SRI_CYCLE_INFLUENCE_BONUS,
   applyKpkRiskDelta,
   applyStressDelta,
   getCharacterArchetype,
   getCommercialLandingInfluenceBonus,
+  getCyclePassInfluenceBonus,
   getEffectiveLawInfluenceCost,
+  getEffectivePropertyPurchaseCost,
+  getEffectiveUpgradeCost,
 } from '../characters';
 
 const makePlayer = (archetypeId: string, overrides: Partial<Player> = {}): Player => ({
@@ -81,5 +85,22 @@ describe('character archetype traits', () => {
         actionType: 'PROPERTY',
       })
     ).toBe(0);
+  });
+
+  it('applies unique traits for Raka Founder, Haji Mandor, and Mbak Sri Aktivis', () => {
+    const raka = makePlayer('raka_startup');
+    const mandor = makePlayer('haji_mandor');
+    const sri = makePlayer('sri_aktivis');
+    const bambang = makePlayer('bambang_umr');
+
+    expect(getEffectivePropertyPurchaseCost(raka, 20_000_000)).toBe(17_000_000);
+    expect(getEffectivePropertyPurchaseCost(bambang, 20_000_000)).toBe(20_000_000);
+
+    expect(getEffectiveUpgradeCost(mandor, 20_000_000)).toBe(15_000_000);
+    expect(getEffectiveUpgradeCost(bambang, 20_000_000)).toBe(20_000_000);
+
+    expect(getCyclePassInfluenceBonus(sri)).toBe(SRI_CYCLE_INFLUENCE_BONUS);
+    expect(getCyclePassInfluenceBonus(bambang)).toBe(0);
+    expect(applyKpkRiskDelta(sri, 25)).toBe(15); // 25 * 0.6
   });
 });
