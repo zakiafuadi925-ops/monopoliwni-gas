@@ -242,8 +242,10 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
               <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-slate-300 block mb-1">Nama Anda</label>
+                    <label htmlFor="lobby-player-name" className="text-xs font-bold text-slate-300 block mb-1">Nama Anda</label>
                     <input
+                      id="lobby-player-name"
+                      name="playerName"
                       type="text"
                       value={playerName}
                       onChange={e => setPlayerName(e.target.value)}
@@ -252,8 +254,10 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-300 block mb-1">Karakter</label>
+                    <label htmlFor="lobby-archetype-select" className="text-xs font-bold text-slate-300 block mb-1">Karakter</label>
                     <select
+                      id="lobby-archetype-select"
+                      name="archetypeId"
                       value={archetypeId}
                       onChange={e => setArchetypeId(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400"
@@ -309,9 +313,11 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
 
                 {/* Panel Kanan: Gabung Kode & Daftar Lobby Terbuka */}
                 <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-3">
-                  <span className="text-xs font-bold text-emerald-300 block">2. Gabung ke Room Teman</span>
+                  <label htmlFor="lobby-join-code" className="text-xs font-bold text-emerald-300 block">2. Gabung ke Room Teman</label>
                   <div className="flex gap-2">
                     <input
+                      id="lobby-join-code"
+                      name="joinCode"
                       type="text"
                       value={joinCode}
                       onChange={e => setJoinCode(e.target.value.toUpperCase())}

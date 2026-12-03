@@ -250,10 +250,12 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                     )}
                   </div>
                   <div>
-                    <label className="text-[11px] text-slate-400 block mb-1">
+                    <label htmlFor="trade-offered-cash" className="text-[11px] text-slate-400 block mb-1">
                       Tambah Kas (Rp):
                     </label>
                     <input
+                      id="trade-offered-cash"
+                      name="offeredCash"
                       type="number"
                       min={0}
                       max={proposer.cash}
@@ -302,10 +304,12 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                       )}
                     </div>
                     <div>
-                      <label className="text-[11px] text-slate-400 block mb-1">
+                      <label htmlFor="trade-requested-cash" className="text-[11px] text-slate-400 block mb-1">
                         Minta Kas (Rp):
                       </label>
                       <input
+                        id="trade-requested-cash"
+                        name="requestedCash"
                         type="number"
                         min={0}
                         max={target.cash}

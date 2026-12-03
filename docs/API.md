@@ -81,8 +81,8 @@ Manajemen lobi multiplayer online dan sinkronisasi state berbasis **Server-Sent 
 
 ## 4. Leaderboard (`server/routes/leaderboard.ts`)
 
-- **`GET /api/leaderboard?limit=10&gameMode=SURVIVAL`** — Daftar pemenang (opsional filter `gameMode`: `FAST` | `SURVIVAL`, `limit` maksimal `100`).
-- **`POST /api/leaderboard`** — Mencatat pemenang baru.
+- **`GET /api/leaderboard?limit=10&gameMode=SURVIVAL`** — Daftar pemenang publik (opsional filter `gameMode`: `FAST` | `SURVIVAL`, `limit` maksimal `100`).
+- **`POST /api/leaderboard`** — Mencatat pemenang baru (memerlukan header `Authorization: Bearer <token>`, validasi batas wajar skor `netWorth`/`cash`/`cycleRound`/`archetypeId`, serta rate limit `10` pengiriman per `15` menit per akun).
   - Body wajib: `winnerName` (`string`), `netWorth` (`number`).
   - Opsional: `archetypeId`, `cash`, `cycleRound`, `gameMode`, `reason`.
 

@@ -262,6 +262,9 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
 
                       <div className="space-y-1 flex-1 min-w-0">
                         <input
+                          id={`setup-player-name-${idx}`}
+                          name={`playerName_${idx}`}
+                          aria-label={`Nama pemain ${idx + 1}`}
                           type="text"
                           value={pCfg.name}
                           onChange={e => updateConfig(idx, { name: e.target.value })}
@@ -304,6 +307,9 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
 
                       {pCfg.isAi && (
                         <select
+                          id={`setup-ai-difficulty-${idx}`}
+                          name={`aiDifficulty_${idx}`}
+                          aria-label={`Tingkat kesulitan AI pemain ${idx + 1}`}
                           value={pCfg.aiDifficulty}
                           onChange={e => updateConfig(idx, { aiDifficulty: e.target.value as AiDifficulty })}
                           title="Kepribadian & Tingkat Kesulitan Bot AI"
@@ -317,6 +323,8 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
 
                       {/* Archetype Selector */}
                       <select
+                        id={`setup-archetype-${idx}`}
+                        name={`archetype_${idx}`}
                         value={pCfg.archetypeId}
                         onChange={e => updateConfig(idx, { archetypeId: e.target.value })}
                         aria-label={`Pilih karakter pemain ${idx + 1}`}
