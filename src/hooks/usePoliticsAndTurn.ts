@@ -20,6 +20,7 @@ import {
   findWealthiestRivalTarget,
   resolveVetoInfluence,
 } from '../engine/politics';
+import { addScaledStress } from '../engine/characters';
 import { applySeasonalEvent, SeasonalEvent } from '../engine/seasonalEvents';
 import { buildNarratorContext, fetchDynamicBreakingNews } from '../engine/narrator';
 import { formatRupiah } from '../utils/format';
@@ -248,7 +249,7 @@ export function usePoliticsAndTurn({
         } else if (news.impactType === 'SUBSIDY_CUT') {
           setPlayers(plist =>
             plist.map(p => {
-              const updated = { ...p, stress: Math.min(100, p.stress + 15) };
+              const updated = { ...p, stress: addScaledStress(p, 15) };
               checkStressThreshold(updated);
               return updated;
             })
@@ -503,7 +504,7 @@ export function usePoliticsAndTurn({
             const updatedP: Player = {
               ...p,
               cash: p.cash - tax,
-              stress: Math.min(100, p.stress + 20),
+              stress: addScaledStress(p, 20),
             };
             checkStressThreshold(updatedP);
             return updatedP;
@@ -571,7 +572,7 @@ export function usePoliticsAndTurn({
               const updatedP: Player = {
                 ...p,
                 cash: Math.max(0, p.cash - fineAmount),
-                stress: Math.min(100, p.stress + 30),
+                stress: addScaledStress(p, 30),
                 ownedProperties: updatedProps,
               };
               checkStressThreshold(updatedP);

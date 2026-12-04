@@ -5,7 +5,7 @@ import { soundManager } from '../utils/sound';
 import { RentCrisisState } from '../components/GameModals';
 import { RentTransferData } from '../components/ManualRentPaymentModal';
 import { purchaseProperty } from '../engine/economy';
-import { getEffectiveUpgradeCost } from '../engine/characters';
+import { addScaledStress, getEffectiveUpgradeCost } from '../engine/characters';
 
 interface UsePropertyAndRentParams {
   activePlayer: Player | null;
@@ -117,7 +117,7 @@ export function usePropertyAndRent({
           const updated: Player = {
             ...p,
             cash: p.cash - cost,
-            stress: Math.min(100, p.stress + 10),
+            stress: addScaledStress(p, 10),
             stats: { ...p.stats, totalRentPaid: p.stats.totalRentPaid + (rentCost || cost) },
           };
           checkStressThreshold(updated);
@@ -209,7 +209,7 @@ export function usePropertyAndRent({
           const updated: Player = {
             ...p,
             cash: p.cash - rentCost,
-            stress: Math.min(100, p.stress + 10),
+            stress: addScaledStress(p, 10),
             stats: { ...p.stats, totalRentPaid: p.stats.totalRentPaid + rentCost },
           };
           checkStressThreshold(updated);

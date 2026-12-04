@@ -10,6 +10,7 @@ import {
 import { DILEMMA_CARDS } from '../data/cards';
 import { CHARACTER_ARCHETYPES } from '../data/characters';
 import {
+  addScaledStress,
   getCommercialLandingInfluenceBonus,
   getCyclePassInfluenceBonus,
 } from '../engine/characters';
@@ -321,7 +322,7 @@ export function useBoardMovement({
                           ownedProperties: p.ownedProperties.filter(
                             id => !soldPropertyIds.includes(id)
                           ),
-                          stress: Math.min(100, p.stress + 10),
+                          stress: addScaledStress(p, 10),
                           stats: { ...p.stats, totalRentPaid: p.stats.totalRentPaid + rentCost },
                         };
                         checkStressThreshold(updated);
@@ -396,7 +397,7 @@ export function useBoardMovement({
                   const updated: Player = {
                     ...p,
                     cash: p.cash - rentCost,
-                    stress: Math.min(100, p.stress + 10),
+                    stress: addScaledStress(p, 10),
                     stats: { ...p.stats, totalRentPaid: p.stats.totalRentPaid + rentCost },
                   };
                   checkStressThreshold(updated);
@@ -504,7 +505,7 @@ export function useBoardMovement({
                         ownedProperties: p.ownedProperties.filter(
                           id => !soldPropertyIds.includes(id)
                         ),
-                        stress: Math.min(100, p.stress + 10),
+                        stress: addScaledStress(p, 10),
                       }
                     : p
                 )
@@ -535,7 +536,7 @@ export function useBoardMovement({
                       ? {
                           ...p,
                           cash: p.cash - adjustedBill,
-                          stress: Math.min(100, p.stress + 10),
+                          stress: addScaledStress(p, 10),
                         }
                       : p
                   )
@@ -557,7 +558,7 @@ export function useBoardMovement({
               const updated: Player = {
                 ...p,
                 cash: p.cash - adjustedBill,
-                stress: Math.min(100, p.stress + 10),
+                stress: addScaledStress(p, 10),
               };
               checkStressThreshold(updated);
               return updated;
@@ -624,7 +625,7 @@ export function useBoardMovement({
                           ownedProperties: p.ownedProperties.filter(
                             id => !soldPropertyIds.includes(id)
                           ),
-                          stress: Math.min(100, p.stress + 15),
+                          stress: addScaledStress(p, 15),
                         }
                       : p
                   )
@@ -656,7 +657,7 @@ export function useBoardMovement({
                         ? {
                             ...p,
                             cash: p.cash - caloFee,
-                            stress: Math.min(100, p.stress + 15),
+                            stress: addScaledStress(p, 15),
                           }
                         : p
                     )
@@ -677,7 +678,7 @@ export function useBoardMovement({
                 const updated: Player = {
                   ...p,
                   cash: p.cash - 3_000_000,
-                  stress: Math.min(100, p.stress + 15),
+                  stress: addScaledStress(p, 15),
                 };
                 checkStressThreshold(updated);
                 return updated;

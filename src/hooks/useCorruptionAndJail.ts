@@ -2,6 +2,7 @@ import React from 'react';
 import { BoardTile, GameLogItem, MacroEconomy, Player } from '../types/game';
 import { LuxuryLaunderProperty } from '../data/luxuryProperties';
 import { calculatePropertySellValue } from '../engine/economy';
+import { addScaledStress } from '../engine/characters';
 import {
   CORRUPTION_STAGES,
   CorruptionStageAction,
@@ -128,7 +129,7 @@ export function useCorruptionAndJail({
                     cash: p.cash - bribeRequired,
                     politicalInfluence: Math.max(0, p.politicalInfluence - 30),
                     kpkSuspicionLevel: 30,
-                    stress: Math.min(100, p.stress + 20),
+                    stress: addScaledStress(p, 20),
                     isInCorruptionRoute: false,
                     position: 21,
                   }
@@ -246,7 +247,7 @@ export function useCorruptionAndJail({
                       ...p,
                       cash: p.cash - bribeAmount,
                       politicalInfluence: Math.max(0, p.politicalInfluence - 30),
-                      stress: Math.min(100, p.stress + 20),
+                      stress: addScaledStress(p, 20),
                       isInCorruptionRoute: false,
                       position: 21,
                       kpkSuspicionLevel: 30,
@@ -276,7 +277,7 @@ export function useCorruptionAndJail({
               ...p,
               cash: p.cash - bribeAmount,
               politicalInfluence: Math.max(0, p.politicalInfluence - 30),
-              stress: Math.min(100, p.stress + 20),
+              stress: addScaledStress(p, 20),
               isInCorruptionRoute: false,
               position: 21,
               kpkSuspicionLevel: 30,

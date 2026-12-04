@@ -1,4 +1,5 @@
 import { DilemmaCard, Player, GameContext } from '../types/game';
+import { addScaledStress } from '../engine/characters';
 
 export const DILEMMA_CARDS: DilemmaCard[] = [
   {
@@ -12,7 +13,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       effectText: '+Rp 50.000.000 Tunai · +30% Stres',
       apply: (player: Player, state: GameContext) => {
         player.cash += 50_000_000;
-        player.stress = Math.min(100, player.stress + Math.round(30 * (player.archetypeId === 'bambang_umr' ? 0.75 : 1)));
+        player.stress = addScaledStress(player, 30);
         state.addLog(`${player.name} tergiur mencairkan Pinjol ilegal! Dapat Rp 50 Jt tapi stres melonjak ke ${player.stress}%!`, 'DANGER', player.id);
         return { summary: 'Menerima dana pinjol Rp 50 Jt, stres bertambah 30%!' };
       }
@@ -41,7 +42,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       apply: (player: Player, state: GameContext) => {
         player.cash += 65_000_000;
         player.kpkSuspicionLevel = Math.min(100, player.kpkSuspicionLevel + 20);
-        player.stress = Math.min(100, player.stress + 15);
+        player.stress = addScaledStress(player, 15);
         state.addLog(`${player.name} menerima endorsement game gacor! Rekening gendut Rp 65 Jt tapi radar hukum mengintai.`, 'DANGER', player.id);
         return { summary: 'Menerima bayaran endorse Rp 65 Jt! Radar pengawasan aparat +20%.' };
       }
@@ -69,7 +70,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       effectText: '-Rp 18.000.000 Tunai · +20% Stres',
       apply: (player: Player, state: GameContext) => {
         player.cash = Math.max(0, player.cash - 18_000_000);
-        player.stress = Math.min(100, player.stress + 20);
+        player.stress = addScaledStress(player, 20);
         state.addLog(`${player.name} terpaksa membayar denda Bea Cukai sebesar Rp 18 Jt. Emosi jiwa membuncah.`, 'CASH', player.id);
         return { summary: 'Membayar denda Bea Cukai Rp 18 Jt demi mengambil paket sendiri.' };
       }
@@ -86,7 +87,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
           state.addLog(`Viral Berhasil! Utas ${player.name} trending #BeaCukaiKocak. Paket dibebaskan bea masuk & raih simpati publik!`, 'POLITIC', player.id);
           return { summary: 'Viral di X berhasil! Paket gratis dan mendapat +20 Pengaruh Politik.' };
         } else {
-          player.stress = Math.min(100, player.stress + 35);
+          player.stress = addScaledStress(player, 35);
           player.cash = Math.max(0, player.cash - 8_000_000);
           state.addLog(`Diserang Buzzer! Utas ${player.name} dituduh provokator oleh akun buzzer. Kena denda biaya perkara Rp 8 Jt.`, 'DANGER', player.id);
           return { summary: 'Gagal viral! Diserang buzzer kementerian, stres +35% dan rugi Rp 8 Jt.' };
@@ -105,7 +106,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       effectText: '-Rp 5.000.000 (Biaya Pengurusan & Calo) · +15% Stres',
       apply: (player: Player, state: GameContext) => {
         player.cash = Math.max(0, player.cash - 5_000_000);
-        player.stress = Math.min(100, player.stress + 15);
+        player.stress = addScaledStress(player, 15);
         state.addLog(`${player.name} seharian mengurus pemulihan NIK di kelurahan. Menguras kantong Rp 5 Jt dan tenaga.`, 'INFO', player.id);
         return { summary: 'Mengurus perbaikan identitas. Biaya operasional Rp 5 Jt, stres +15%.' };
       }
@@ -159,7 +160,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       effectText: '-Rp 25.000.000 Tunai · +20% Stres',
       apply: (player: Player, state: GameContext) => {
         player.cash = Math.max(0, player.cash - 25_000_000);
-        player.stress = Math.min(100, player.stress + 20);
+        player.stress = addScaledStress(player, 20);
         state.addLog(`${player.name} membayar tagihan UKT kampus melonjak Rp 25 Jt. Berat di ongkos.`, 'CASH', player.id);
         return { summary: 'Membayar tagihan UKT Rp 25 Jt, stres bertambah 20%.' };
       }
@@ -172,7 +173,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
         player.politicalInfluence = Math.min(100, player.politicalInfluence + 15);
         const tearGas = Math.random() > 0.5;
         if (tearGas) {
-          player.stress = Math.min(100, player.stress + 25);
+          player.stress = addScaledStress(player, 25);
           state.addLog(`${player.name} orasi di depan rektorat! Berhasil raih +15 Pengaruh Politik tapi kena semprot gas air mata.`, 'DANGER', player.id);
           return { summary: 'Demo UKT: Raih +15 Pengaruh Politik, terkena gas air mata (+25% stres).' };
         } else {
@@ -194,7 +195,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       effectText: '+Rp 8.000.000 Nilai Bahan Makanan · +5% Stres',
       apply: (player: Player, state: GameContext) => {
         player.cash += 8_000_000;
-        player.stress = Math.min(100, player.stress + 5);
+        player.stress = addScaledStress(player, 5);
         state.addLog(`${player.name} menyiasati beras bansos berkutu. Hemat anggaran belanja Rp 8 Jt.`, 'INFO', player.id);
         return { summary: 'Mengolah beras bansos: Hemat Rp 8 Jt uang makan.' };
       }
@@ -249,7 +250,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       effectText: '-Rp 12.000.000 Tunai · +15% Stres',
       apply: (player: Player, state: GameContext) => {
         player.cash = Math.max(0, player.cash - 12_000_000);
-        player.stress = Math.min(100, player.stress + 15);
+        player.stress = addScaledStress(player, 15);
         state.addLog(`${player.name} menyetor potongan iuran Tapera Rp 12 Jt sambil menghela napas panjang.`, 'CASH', player.id);
         return { summary: 'Membayar iuran wajib Rp 12 Jt, stres bertambah 15%.' };
       }
@@ -266,7 +267,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
           return { summary: 'Gugatan dikabulkan! Bebas iuran dan +15 Pengaruh Politik.' };
         }
         player.cash = Math.max(0, player.cash - 6_000_000);
-        player.stress = Math.min(100, player.stress + 10);
+        player.stress = addScaledStress(player, 10);
         state.addLog(`${player.name} ikut uji materi namun tetap kena biaya administrasi Rp 6 Jt.`, 'INFO', player.id);
         return { summary: 'Uji materi butuh biaya hukum Rp 6 Jt, namun meraih +15 Pengaruh Politik.' };
       }
@@ -284,7 +285,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
       apply: (player: Player, state: GameContext) => {
         player.cash += 85_000_000;
         player.kpkSuspicionLevel = Math.min(100, player.kpkSuspicionLevel + 30);
-        player.stress = Math.min(100, player.stress + 15);
+        player.stress = addScaledStress(player, 15);
         state.addLog(`${player.name} ikut konsorsium reklamasi pesisir! Mengantongi Rp 85 Jt, namun Radar KPK +30%.`, 'DANGER', player.id);
         return { summary: 'Menerima komisi reklamasi Rp 85 Jt! Radar KPK melonjak +30%.' };
       }
@@ -318,7 +319,7 @@ export const DILEMMA_CARDS: DilemmaCard[] = [
           return { summary: 'Investasi startup sukses besar! Laba bersih +Rp 40.000.000.' };
         }
         player.cash = Math.max(0, player.cash - 20_000_000);
-        player.stress = Math.min(100, player.stress + 20);
+        player.stress = addScaledStress(player, 20);
         state.addLog(`BONCOS! Startup gagal bayar gaji dan tutup lapak. ${player.name} rugi Rp 20 Jt.`, 'DANGER', player.id);
         return { summary: 'Startup gulung tikar! Kerugian modal -Rp 20.000.000 & stres +20%.' };
       }

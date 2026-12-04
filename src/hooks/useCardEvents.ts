@@ -13,6 +13,7 @@ import {
   SpecialCardItem,
 } from '../types/game';
 import { calculatePropertySellValue } from '../engine/economy';
+import { addScaledStress } from '../engine/characters';
 import { formatRupiah } from '../utils/format';
 import { DrawCardEventState, RentCrisisState } from '../components/GameModals';
 
@@ -279,7 +280,7 @@ export function useCardEvents({
                   const updatedPlayer: Player = {
                     ...p,
                     cash: currentCash - penalty,
-                    stress: Math.min(100, Math.max(0, p.stress + card.stressChange)),
+                    stress: addScaledStress(p, card.stressChange),
                     politicalInfluence: Math.min(
                       100,
                       Math.max(0, p.politicalInfluence + (card.politicalChange || 0))
@@ -341,7 +342,7 @@ export function useCardEvents({
                     const finalPlayer: Player = {
                       ...p,
                       cash: p.cash - penalty,
-                      stress: Math.min(100, Math.max(0, p.stress + card.stressChange)),
+                      stress: addScaledStress(p, card.stressChange),
                       politicalInfluence: Math.min(
                         100,
                         Math.max(0, p.politicalInfluence + (card.politicalChange || 0))
@@ -470,7 +471,7 @@ export function useCardEvents({
           const updatedPlayer: Player = {
             ...p,
             cash: p.cash + netCashChange,
-            stress: Math.min(100, Math.max(0, p.stress + card.stressChange)),
+            stress: addScaledStress(p, card.stressChange),
             politicalInfluence: Math.min(
               100,
               Math.max(0, p.politicalInfluence + (card.politicalChange || 0))

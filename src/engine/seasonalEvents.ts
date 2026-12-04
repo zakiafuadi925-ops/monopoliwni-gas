@@ -1,4 +1,5 @@
 import { MacroEconomy, Player } from '../types/game';
+import { addScaledStress } from './characters';
 import { computeMacroTrend } from './economy';
 
 export interface SeasonalEvent {
@@ -94,7 +95,7 @@ export function applySeasonalEvent(
         return {
           ...player,
           cash: Math.max(0, player.cash - 5_000_000),
-          stress: clamp(player.stress + 8, 0, 100)
+          stress: addScaledStress(player, 8)
         };
       case 4:
         return {
@@ -124,7 +125,7 @@ export function applySeasonalEvent(
         return {
           ...player,
           cash: Math.max(0, player.cash - 4_000_000),
-          stress: clamp(player.stress + 8, 0, 100)
+          stress: addScaledStress(player, 8)
         };
       }
       default:

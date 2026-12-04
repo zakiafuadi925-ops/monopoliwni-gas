@@ -3,6 +3,7 @@ import { Player } from '../../types/game';
 import {
   JESSICA_COMMERCIAL_INFLUENCE_BONUS,
   SRI_CYCLE_INFLUENCE_BONUS,
+  addScaledStress,
   applyKpkRiskDelta,
   applyStressDelta,
   getCharacterArchetype,
@@ -55,6 +56,8 @@ describe('character archetype traits', () => {
     expect(applyStressDelta(bambang, 20)).toBe(15); // 20 * 0.75
     expect(applyStressDelta(jessica, 20)).toBe(24); // 20 * 1.2
     expect(applyStressDelta(jessica, -15)).toBe(-15);
+    expect(addScaledStress(bambang, 20)).toBe(25); // 10 + 15
+    expect(addScaledStress(makePlayer('jessica_jaksel', { stress: 90 }), 20)).toBe(100);
   });
 
   it('scales positive KPK risk increases by kpkRiskMultiplier', () => {

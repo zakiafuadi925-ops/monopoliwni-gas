@@ -22,6 +22,11 @@ export function applyStressDelta(player: Player, baseDelta: number): number {
   return Math.max(1, Math.round(baseDelta * arch.stressResistance));
 }
 
+/** Return clamped 0..100 player stress after applying character-scaled delta. */
+export function addScaledStress(player: Player, baseDelta: number): number {
+  return Math.min(100, Math.max(0, player.stress + applyStressDelta(player, baseDelta)));
+}
+
 /** Scale positive KPK suspicion increases by the character's kpkRiskMultiplier. */
 export function applyKpkRiskDelta(player: Player, baseKpkDelta: number): number {
   if (baseKpkDelta <= 0) return baseKpkDelta;

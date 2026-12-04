@@ -69,6 +69,6 @@ describe('seasonalEvents', () => {
     const result = applySeasonalEvent(12, [rich, small], baseMacro);
     expect(result.nextPlayers[0].cash).toBe(55_000_000);
     expect(result.nextPlayers[1].cash).toBe(6_000_000);
-    expect(result.nextPlayers[1].stress).toBe(18);
+    expect(result.nextPlayers[1].stress).toBe(16); // +8 * 0.75 (bambang_umr stressResistance)
   });
 });
