@@ -7,8 +7,7 @@ import { RoomManager } from '../rooms';
 
 const TEST_AUTH_SECRET = 'test-secret-long-enough-for-hmac-signatures-32';
 
-async function startTestServer() {
-  const store = new MemoryDatabaseStore('test_db');
+async function startTestServer(store = new MemoryDatabaseStore('test_db')) {
   const roomManager = new RoomManager();
   const server = http.createServer((req, res) => {
     void handleApiRequest(req, res, store, { geminiApiKey: '', authSecret: TEST_AUTH_SECRET, roomManager, serveStatic: false });
@@ -289,5 +288,120 @@ describe('RESTful API routes', () => {
       body: JSON.stringify({ clientId: 'c2' })
     });
     expect(leaveRes.status).toBe(200);
+  });
+
+  it('enforces operator-authorized legacy save claim policy and password change', async () => {
+    const srv = await startTestServer();
+    activeClose = srv.close;
+    const token = await registerTestUser(srv.baseUrl, 'klaim@example.test');
+
+    // Create a legacy save without ownerId directly in store
+    const legacy = await srv.store.createSave({
+      ownerId: '',
+      title: 'Simpanan Lama Tanpa Pemilik',
+      gameMode: 'SURVIVAL',
+      cycleRound: 4,
+      activePlayerIndex: 0,
+      players: [],
+      perimeterTiles: [],
+      macro: {},
+    });
+
+    // Without LEGACY_CLAIM_SECRET header -> 403
+    const prevSecret = process.env.LEGACY_CLAIM_SECRET;
+    process.env.LEGACY_CLAIM_SECRET = 'operator-claim-secret-32-bytes-ok';
+    try {
+      const forbiddenRes = await fetch(`${srv.baseUrl}/api/saves/${legacy.id}/claim`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(forbiddenRes.status).toBe(403);
+
+      // With matching operator secret -> 200 and now visible to owner
+      const claimRes = await fetch(`${srv.baseUrl}/api/saves/${legacy.id}/claim`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'x-legacy-claim-secret': 'operator-claim-secret-32-bytes-ok',
+        },
+      });
+      expect(claimRes.status).toBe(200);
+
+      // Re-claiming already-owned save -> 404
+      const secondToken = await registerTestUser(srv.baseUrl, 'penyusup@example.test');
+      const hijackRes = await fetch(`${srv.baseUrl}/api/saves/${legacy.id}/claim`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${secondToken}`,
+          'x-legacy-claim-secret': 'operator-claim-secret-32-bytes-ok',
+        },
+      });
+      expect(hijackRes.status).toBe(404);
+    } finally {
+      if (prevSecret === undefined) delete process.env.LEGACY_CLAIM_SECRET;
+      else process.env.LEGACY_CLAIM_SECRET = prevSecret;
+    }
+
+    // Password change flow
+    const badChange = await fetch(`${srv.baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ currentPassword: 'salah', newPassword: 'kata-sandi-baru-123' }),
+    });
+    expect(badChange.status).toBe(401);
+
+    const goodChange = await fetch(`${srv.baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        currentPassword: 'kata-sandi-uji-yang-kuat',
+        newPassword: 'kata-sandi-baru-123',
+      }),
+    });
+    expect(goodChange.status).toBe(200);
+
+    const oldLogin = await fetch(`${srv.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'klaim@example.test', password: 'kata-sandi-uji-yang-kuat' }),
+    });
+    expect(oldLogin.status).toBe(401);
+
+    const newLogin = await fetch(`${srv.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'klaim@example.test', password: 'kata-sandi-baru-123' }),
+    });
+    expect(newLogin.status).toBe(200);
+  });
+
+  it('enforces shared rate limits across two independent server instances', async () => {
+    const sharedStore = new MemoryDatabaseStore('shared_rate_limit_db');
+    const srvA = await startTestServer(sharedStore);
+    const srvB = await startTestServer(sharedStore);
+    activeClose = async () => {
+      await srvA.close();
+      await srvB.close();
+    };
+
+    // Register limit is 10/hour per connection address across sharedStore
+    for (let i = 0; i < 10; i++) {
+      const targetUrl = i % 2 === 0 ? srvA.baseUrl : srvB.baseUrl;
+      const res = await fetch(`${targetUrl}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: `multi${i}@example.test`, password: 'kata-sandi-uji-yang-kuat' }),
+      });
+      expect(res.status).toBe(201);
+    }
+
+    // 11th attempt on instance B must be blocked by shared counter
+    const blockedRes = await fetch(`${srvB.baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'multi10@example.test', password: 'kata-sandi-uji-yang-kuat' }),
+    });
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.headers.get('Retry-After')).toBeTruthy();
   });
 });

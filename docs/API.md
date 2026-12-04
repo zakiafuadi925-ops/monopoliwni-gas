@@ -41,6 +41,9 @@ Menampilkan metadata API dan daftar endpoint (saat `dist/` belum di-build; jika 
 | `GET` | `/api/saves/:id` | Mengambil detail simpanan berdasarkan ID. |
 | `PUT` | `/api/saves/:id` | Memperbarui simpanan yang sudah ada. |
 | `DELETE` | `/api/saves/:id` | Menghapus simpanan berdasarkan ID. |
+| `POST` | `/api/saves/:id/claim` | Klaim simpanan lama tanpa `ownerId` (wajib bearer token + header `x-legacy-claim-secret` sesuai `LEGACY_CLAIM_SECRET`). |
+
+**Akun (`server/auth.ts`):** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, dan `POST /api/auth/change-password`.
 
 **Field Wajib `POST /api/saves`:**
 - `players` (`array`)

@@ -120,15 +120,16 @@ Target ukuran akhir `src/App.tsx`: **~200–350 baris** yang hanya berisi:
 - REST API menyediakan `POST /api/auth/register`, `POST /api/auth/login`, dan `GET /api/auth/me`. Login menghasilkan bearer token HMAC-SHA256 dengan masa berlaku 12 jam.
 - Semua operasi `/api/saves` memerlukan token valid dan dibatasi ke `ownerId`; akun lain tidak dapat membaca, mengubah, atau menghapus simpanan tersebut.
 - Halaman terpisah `/login` mendukung masuk/daftar, dan panel Simpanan Cloud menaut ke halaman tersebut. Token disimpan di memori tab agar halaman perlu login ulang setelah dimuat ulang.
-- Endpoint login dibatasi 30 percobaan per alamat koneksi per 15 menit; pendaftaran dibatasi 10 percobaan per alamat per jam. Hitungan MongoDB atomik, dibagi antar-instance, serta kedaluwarsa lewat TTL index. Fallback memory tetap memberi batas per proses. Kunci penyimpanan adalah HMAC alamat koneksi; IP mentah tidak disimpan.
+- Endpoint login dibatasi 30 percobaan per alamat koneksi per 15 menit; pendaftaran dibatasi 10 percobaan per alamat per jam. Hitungan MongoDB atomik, dibagi antar-instance, serta kedaluwarsa lewat TTL index. Fallback memory tetap memberi batas per proses. Kunci penyimpanan adalah HMAC alamat koneksi; IP mentah tidak disimpan. Teruji integrasi lintas-instance pada `server/__tests__/api.test.ts`.
+- Penggantian kata sandi terautentikasi (`POST /api/auth/change-password`) tersedia untuk memperbarui hash scrypt & salt akun.
+- Kebijakan klaim simpanan lama tanpa `ownerId` (`POST /api/saves/:id/claim` & `DatabaseStore.claimLegacySave`) melarang klaim otomatis dan mewajibkan header `x-legacy-claim-secret` (`LEGACY_CLAIM_SECRET`) yang diverifikasi operator; simpanan yang sudah berpemilik tidak dapat diklaim ulang.
 - Penulisan `POST /api/leaderboard` dilindungi autentikasi bearer token, validasi batas wajar skor (`0 <= netWorth <= 5 Miliar`, `0 <= cash <= netWorth`, `archetypeId` valid, `cycleRound 1..500`), serta rate limit per akun; pembacaan `GET /api/leaderboard` tetap publik.
 - `AUTH_TOKEN_SECRET` wajib dikonfigurasi dan tidak boleh diekspos melalui variabel `VITE_*`. Fallback memory tetap mendukung alur auth untuk pengembangan, tetapi data hilang saat server restart.
 
 ### Berikutnya
 
-1. Tentukan kebijakan klaim dan migrasi record `saves` lama tanpa `ownerId`; jangan mengaitkannya ke akun tanpa pemilik yang disetujui.
-2. Pertimbangkan verifikasi email dan pemulihan kata sandi sebelum akun dipakai untuk data penting.
-3. Tambahkan integrasi test untuk rate limit lintas-instance dan MongoDB staging.
+1. Pertimbangkan verifikasi email dan pemulihan kata sandi berbasis SMTP apabila akun dipakai untuk data produksi jangka panjang.
+2. Uji integrasi langsung terhadap instance MongoDB staging saat deployment.
 
 ### Konfigurasi deployment
 

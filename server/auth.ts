@@ -152,5 +152,30 @@ export async function handleAuthRoutes(
     return true;
   }
 
+  if (method === 'POST' && pathname === '/api/auth/change-password') {
+    try {
+      const identity = authenticateRequest(req, explicitSecret);
+      const user = await store.getUserById(identity.id);
+      if (!user) throw new ApiRequestError('Akun tidak ditemukan.', 401);
+
+      const body = await parseJsonBody(req);
+      const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+      if (!(await verifyPassword(currentPassword, user))) {
+        throw new ApiRequestError('Kata sandi saat ini tidak cocok.', 401);
+      }
+      if (newPassword.length < 12 || newPassword.length > 128) {
+        throw new ApiRequestError('Kata sandi baru harus terdiri dari 12–128 karakter.', 400);
+      }
+
+      const nextPassword = await hashPassword(newPassword);
+      await store.updateUserPassword(user.id, nextPassword.hash, nextPassword.salt);
+      sendJson(res, 200, { updated: true });
+    } catch (error) {
+      sendRequestError(res, error);
+    }
+    return true;
+  }
+
   return false;
 }

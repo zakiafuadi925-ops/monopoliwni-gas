@@ -1,7 +1,17 @@
+import crypto from 'node:crypto';
 import http from 'node:http';
 import { DatabaseStore } from '../db';
 import { parseJsonBody, sendJson, sendRequestError } from '../utils/http';
 import { authenticateRequest } from '../auth';
+
+function isValidClaimSecret(req: http.IncomingMessage): boolean {
+  const configured = process.env.LEGACY_CLAIM_SECRET;
+  const provided = req.headers['x-legacy-claim-secret'];
+  if (!configured || typeof provided !== 'string') return false;
+  const a = Buffer.from(configured);
+  const b = Buffer.from(provided);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 export async function handleSavesRoutes(
   method: string,
@@ -12,7 +22,7 @@ export async function handleSavesRoutes(
   store: DatabaseStore,
   authSecret?: string,
 ): Promise<boolean> {
-  if (pathname === '/api/saves' || /^\/api\/saves\/[^/]+$/.test(pathname)) {
+  if (pathname === '/api/saves' || /^\/api\/saves\/[^/]+(\/claim)?$/.test(pathname)) {
     let ownerId: string;
     try {
       ownerId = authenticateRequest(req, authSecret).id;
@@ -20,6 +30,22 @@ export async function handleSavesRoutes(
       sendRequestError(res, error);
       return true;
     }
+
+  const claimMatch = pathname.match(/^\/api\/saves\/([^/]+)\/claim$/);
+  if (method === 'POST' && claimMatch) {
+    if (!isValidClaimSecret(req)) {
+      sendJson(res, 403, { error: 'Klaim simpanan lama memerlukan otorisasi operator yang sah.' });
+      return true;
+    }
+    const saveId = decodeURIComponent(claimMatch[1]);
+    const claimed = await store.claimLegacySave(saveId, ownerId);
+    if (!claimed) {
+      sendJson(res, 404, { error: 'Simpanan lama tanpa pemilik tidak ditemukan atau sudah diklaim.' });
+      return true;
+    }
+    sendJson(res, 200, { data: claimed });
+    return true;
+  }
 
   if (method === 'GET' && pathname === '/api/saves') {
     const limitParam = Number(parsedUrl.searchParams.get('limit') ?? 20);

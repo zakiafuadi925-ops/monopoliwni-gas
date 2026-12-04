@@ -47,12 +47,14 @@ export interface DatabaseStore {
   getUserByEmail(email: string): Promise<UserRecord | null>;
   getUserById(id: string): Promise<UserRecord | null>;
   createUser(input: Omit<UserRecord, 'id' | 'createdAt'>): Promise<UserRecord>;
+  updateUserPassword(id: string, passwordHash: string, passwordSalt: string): Promise<boolean>;
   incrementRateLimitCounter(key: string, windowId: number, expiresAt: Date): Promise<number>;
   listSaves(ownerId: string, limit?: number): Promise<GameSaveRecord[]>;
   getSaveById(id: string, ownerId: string): Promise<GameSaveRecord | null>;
   createSave(input: Omit<GameSaveRecord, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<GameSaveRecord>;
   updateSave(id: string, ownerId: string, input: Partial<Omit<GameSaveRecord, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>>): Promise<GameSaveRecord | null>;
   deleteSave(id: string, ownerId: string): Promise<boolean>;
+  claimLegacySave(id: string, targetOwnerId: string): Promise<GameSaveRecord | null>;
   listLeaderboard(options?: { limit?: number; gameMode?: 'SURVIVAL' | 'FAST' }): Promise<LeaderboardRecord[]>;
   addLeaderboardEntry(input: Omit<LeaderboardRecord, 'id' | 'createdAt'>): Promise<LeaderboardRecord>;
   close(): Promise<void>;
@@ -93,6 +95,13 @@ export class MemoryDatabaseStore implements DatabaseStore {
     const user: UserRecord = { ...input, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     this.users.set(user.id, user);
     return user;
+  }
+
+  async updateUserPassword(id: string, passwordHash: string, passwordSalt: string): Promise<boolean> {
+    const existing = this.users.get(id);
+    if (!existing) return false;
+    this.users.set(id, { ...existing, passwordHash, passwordSalt });
+    return true;
   }
 
   async incrementRateLimitCounter(key: string, windowId: number, expiresAt: Date): Promise<number> {
@@ -155,6 +164,20 @@ export class MemoryDatabaseStore implements DatabaseStore {
   async deleteSave(id: string, ownerId: string): Promise<boolean> {
     const existing = this.saves.get(id);
     return existing?.ownerId === ownerId ? this.saves.delete(id) : false;
+  }
+
+  async claimLegacySave(id: string, targetOwnerId: string): Promise<GameSaveRecord | null> {
+    const targetUser = this.users.get(targetOwnerId);
+    if (!targetUser) return null;
+    const existing = this.saves.get(id);
+    if (!existing || existing.ownerId) return null;
+    const claimed: GameSaveRecord = {
+      ...existing,
+      ownerId: targetOwnerId,
+      updatedAt: new Date().toISOString(),
+    };
+    this.saves.set(id, claimed);
+    return claimed;
   }
 
   async listLeaderboard(options: { limit?: number; gameMode?: 'SURVIVAL' | 'FAST' } = {}): Promise<LeaderboardRecord[]> {
@@ -263,6 +286,13 @@ export class MongoDatabaseStore implements DatabaseStore {
     return user;
   }
 
+  async updateUserPassword(id: string, passwordHash: string, passwordSalt: string): Promise<boolean> {
+    const result = await this.db
+      .collection<UserRecord>('users')
+      .findOneAndUpdate({ id }, { $set: { passwordHash, passwordSalt } }, { returnDocument: 'after' });
+    return Boolean(result);
+  }
+
   async incrementRateLimitCounter(key: string, windowId: number, expiresAt: Date): Promise<number> {
     const result = await this.db.collection<{ key: string; windowId: number; count: number; expiresAt: Date }>('rate_limits')
       .findOneAndUpdate(
@@ -326,6 +356,25 @@ export class MongoDatabaseStore implements DatabaseStore {
   async deleteSave(id: string, ownerId: string): Promise<boolean> {
     const result = await this.db.collection<GameSaveRecord>('saves').deleteOne({ id, ownerId });
     return (result.deletedCount ?? 0) > 0;
+  }
+
+  async claimLegacySave(id: string, targetOwnerId: string): Promise<GameSaveRecord | null> {
+    const targetUser = await this.getUserById(targetOwnerId);
+    if (!targetUser) return null;
+    const claimed = await this.db.collection<GameSaveRecord>('saves').findOneAndUpdate(
+      {
+        id,
+        $or: [{ ownerId: { $exists: false } }, { ownerId: '' }],
+      },
+      {
+        $set: {
+          ownerId: targetOwnerId,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+      { returnDocument: 'after' }
+    );
+    return claimed ? stripMongoId(claimed) : null;
   }
 
   async listLeaderboard(options: { limit?: number; gameMode?: 'SURVIVAL' | 'FAST' } = {}): Promise<LeaderboardRecord[]> {
