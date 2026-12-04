@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { CharacterBadge } from './CharacterBadge';
 import { Player } from '../types/game';
 import { formatRupiahShort } from '../utils/format';
 
@@ -103,7 +104,13 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
 
         {/* Pawn Avatar */}
         <span className="relative z-10 drop-shadow-sm leading-none flex items-center justify-center">
-          {player.avatar}
+          <CharacterBadge
+            archetypeId={player.archetypeId}
+            color={player.color}
+            size="xs"
+            rounded="full"
+            className="border-white/70"
+          />
         </span>
 
         {/* Always-Visible Player Tag Badge (e.g., P1, P2) */}
@@ -141,7 +148,7 @@ export const PlayerToken: React.FC<PlayerTokenProps> = ({
               style={{ borderColor: player.color }}
             >
               <div className="flex items-center gap-1">
-                <span>{player.avatar}</span>
+                <CharacterBadge archetypeId={player.archetypeId} color={player.color} size="xs" rounded="full" />
                 <span className="font-extrabold">{player.name}</span>
                 <span className="bg-black/40 px-1 rounded text-[8px] font-mono">[{playerTag}]</span>
                 {isActive && <span className="bg-white/30 px-1 rounded text-[8px]">Giliran</span>}

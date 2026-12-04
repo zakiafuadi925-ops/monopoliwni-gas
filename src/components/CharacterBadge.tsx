@@ -15,6 +15,7 @@ interface CharacterBadgeProps {
   archetypeId: string;
   color: string;
   size?: 'xs' | 'sm' | 'md' | 'lg';
+  rounded?: 'default' | 'full';
   className?: string;
 }
 
@@ -29,9 +30,11 @@ export const CharacterBadge: React.FC<CharacterBadgeProps> = ({
   archetypeId,
   color,
   size = 'md',
+  rounded = 'default',
   className = '',
 }) => {
   const { box, icon } = SIZE_CLASSES[size];
+  const shapeClass = rounded === 'full' ? box.replace(/rounded-\S+/, 'rounded-full') : box;
 
   const renderIcon = () => {
     const props = { className: `${icon} text-white drop-shadow-sm`, strokeWidth: 2.4 };
@@ -59,7 +62,7 @@ export const CharacterBadge: React.FC<CharacterBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center justify-center border-2 shadow-md shrink-0 ${box} ${className}`}
+      className={`inline-flex items-center justify-center border-2 shadow-md shrink-0 ${shapeClass} ${className}`}
       style={{
         borderColor: color,
         backgroundColor: color,

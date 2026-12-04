@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Player, BoardTile, MacroEconomy, GameMode } from '../types/game';
+import { CharacterBadge } from './CharacterBadge';
 import { formatRupiah } from '../utils/format';
 import { Trophy, RotateCcw, Crown, Globe } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -110,7 +111,11 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             Sang Penyintas Terkuat (The Ultimate Survivor):
           </span>
           <h3 className="text-xl font-extrabold text-white mt-1 flex items-center justify-center gap-2">
-            <span>{winner?.avatar || '👑'}</span>
+            {winner ? (
+              <CharacterBadge archetypeId={winner.archetypeId} color={winner.color} size="sm" />
+            ) : (
+              <span>👑</span>
+            )}
             <span>{winner?.name || 'Pemenang'}</span>
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -136,7 +141,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                   <span className="font-mono font-bold text-slate-400 w-4">
                     #{idx + 1}
                   </span>
-                  <span>{p.avatar}</span>
+                  <CharacterBadge archetypeId={p.archetypeId} color={p.color} size="xs" />
                   <div>
                     <span className="font-bold text-white block">
                       {p.name} {p.isBankrupt && '(Bangkrut)'}

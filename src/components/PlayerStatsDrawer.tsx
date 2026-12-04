@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
+import { CharacterBadge } from './CharacterBadge';
 import { Player, BoardTile, MacroEconomy, GameLogItem, MacroHistoryPoint, PlayerCorruptionHistoryPoint } from '../types/game';
 import { formatRupiah, formatRupiahShort, formatPercent } from '../utils/format';
 import { MacroHistoryChart } from './MacroHistoryChart';
@@ -199,11 +200,8 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
                             {rank + 1}
                           </span>
 
-                          <div 
-                            className="relative w-8 h-8 rounded-xl flex items-center justify-center text-base border shrink-0"
-                            style={{ borderColor: p.color, backgroundColor: `${p.color}20` }}
-                          >
-                            {p.avatar}
+                          <div className="relative shrink-0">
+                            <CharacterBadge archetypeId={p.archetypeId} color={p.color} size="sm" />
                             {p.id === activePlayerId && (
                               <span 
                                 className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border border-white animate-ping"
@@ -312,7 +310,11 @@ export const PlayerStatsDrawer: React.FC<PlayerStatsDrawerProps> = ({
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">{selectedPlayer.avatar}</span>
+                    <CharacterBadge
+                      archetypeId={selectedPlayer.archetypeId}
+                      color={selectedPlayer.color}
+                      size="sm"
+                    />
                     <div>
                       <h4 className="font-extrabold text-sm text-white">
                         Detail Status & Indikator Vital: {selectedPlayer.name}

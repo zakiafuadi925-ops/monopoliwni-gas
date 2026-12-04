@@ -1,5 +1,6 @@
 import React from 'react';
 import { Player, BoardTile, MacroEconomy } from '../types/game';
+import { CharacterBadge } from './CharacterBadge';
 import { formatRupiah, formatRupiahShort } from '../utils/format';
 import { calculatePropertyPurchasePrice } from '../engine/economy';
 import {
@@ -89,9 +90,11 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/97 backdrop-blur-md border-t border-slate-700/70 shadow-2xl pb-[env(safe-area-inset-bottom)]">
       {/* Player badge + quick vitals row */}
       {!hideStatus && <div className="flex items-center gap-1.5 px-3 pt-2 pb-1.5">
-        <span
-          className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-          style={{ backgroundColor: activePlayer.color }}
+        <CharacterBadge
+          archetypeId={activePlayer.archetypeId}
+          color={activePlayer.color}
+          size="xs"
+          rounded="full"
         />
         <span className="text-xs font-semibold text-slate-200 truncate max-w-[96px]">
           {activePlayer.name}

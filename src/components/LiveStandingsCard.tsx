@@ -1,5 +1,6 @@
 import React from 'react';
 import { Player, GameLogItem } from '../types/game';
+import { CharacterBadge } from './CharacterBadge';
 import { formatRupiahShort } from '../utils/format';
 import { BarChart3, History, Trophy, Skull } from 'lucide-react';
 
@@ -67,10 +68,7 @@ export const LiveStandingsCard: React.FC<LiveStandingsCardProps> = ({
               >
                 {p.isBankrupt ? <Skull size={10} className="text-red-500 mx-auto" /> : `#${rank + 1}`}
               </span>
-              <span
-                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{ backgroundColor: p.color }}
-              />
+              <CharacterBadge archetypeId={p.archetypeId} color={p.color} size="xs" rounded="full" />
               <span className={`flex-1 truncate font-medium ${p.isBankrupt ? 'text-slate-400 line-through' : isActive ? 'text-amber-200' : 'text-slate-200'}`}>
                 {p.name}
               </span>
