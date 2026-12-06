@@ -6,93 +6,19 @@ Rencana khusus antarmuka lintas perangkat: [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
 
 ## Jalur A — Modularisasi Kode
 
-Bagian ini menjadi panduan bertahap untuk memecah [src/App.tsx](src/App.tsx) (~3.383 baris saat roadmap ini disusun) menjadi modul-modul yang lebih kecil, terfokus, dan mudah diuji tanpa mematahkan alur permainan.
+**Status: Selesai.** `src/App.tsx` kini hanya menjadi root wrapper `GameProvider` dan `GameContent` (15 baris). Konstanta, modal, lifecycle permainan, domain giliran, persistensi/multiplayer, serta otomasi AI sudah dipisahkan ke modul masing-masing.
 
----
+### Struktur utama saat ini
 
-## 1. Status Saat Ini
+- **State global:** `src/context/GameContext.tsx`.
+- **Aturan murni:** `src/engine/` mencakup ekonomi, politik, AI, trade, event musiman, narasi, persistensi, cloud API, dan multiplayer.
+- **Lifecycle dan aksi giliran:** `src/hooks/useGameLifecycle.ts`, `useBoardMovement.ts`, `usePropertyAndRent.ts`, `useCardEvents.ts`, `useCorruptionAndJail.ts`, `usePoliticsAndTurn.ts`.
+- **Efek penyimpanan dan jaringan:** `src/hooks/usePersistenceAndMultiplayer.ts`.
+- **Otomasi bot:** `src/hooks/useAiAutomation.ts`.
+- **UI dan modal:** `src/components/GameContent.tsx`, `GameModals.tsx`, shell desktop, dan workspace mobile.
+- **Konstanta aset:** `src/constants/gameAssets.ts`.
 
-### Sudah Termodularisasi
-- **State Global & Reducer:** [src/context/GameContext.tsx](src/context/GameContext.tsx)
-- **Domain Engine:**
-  - [src/engine/economy.ts](src/engine/economy.ts) — perhitungan sewa, valuasi aset, likuidasi, siklus makro
-  - [src/engine/politics.ts](src/engine/politics.ts) — efek RUU parlemen & koalisi
-  - [src/engine/ai.ts](src/engine/ai.ts) — keputusan bot AI (suap penjara, rute korupsi, kartu dilema, parlemen)
-  - [src/engine/trade.ts](src/engine/trade.ts) — barter & negosiasi properti
-  - [src/engine/seasonalEvents.ts](src/engine/seasonalEvents.ts) — event musiman bulanan
-  - [src/engine/narrator.ts](src/engine/narrator.ts) — konteks narasi & *breaking news*
-  - [src/engine/persistence.ts](src/engine/persistence.ts) — simpan/muat `localStorage`
-  - [src/engine/cloudApi.ts](src/engine/cloudApi.ts) — simpan/muat sesi ke backend API
-  - [src/engine/multiplayer.ts](src/engine/multiplayer.ts) — room online, sinkronisasi state, `clientId`
-- **UI Shell & Mobile (Baru Diekstrak):**
-  - [src/components/GameHeader.tsx](src/components/GameHeader.tsx)
-  - [src/components/GameNoticesBanner.tsx](src/components/GameNoticesBanner.tsx)
-  - [src/components/LiveStandingsCard.tsx](src/components/LiveStandingsCard.tsx)
-  - [src/components/MobileActionDock.tsx](src/components/MobileActionDock.tsx)
-
-### Peta Anatomi `src/App.tsx` Saat Ini
-
-| Rentang Baris (Perkiraan) | Tanggung Jawab | Target Modul |
-|---|---|---|
-| `1–195` | Import, konstanta aset (`BANNER_IMAGE`, `CREST_IMAGE`, `CARD_IMAGE`), `MONTH_NAMES`, helper sisa | `src/constants/gameAssets.ts` |
-| `440–653` | Persistensi lokal, cloud save, dan sinkronisasi room multiplayer (`useEffect` & `handleEnterOnlineGame`, `handleLeaveOnlineRoom`, `handleSaveToCloud`) | `src/hooks/usePersistenceAndMultiplayer.ts` |
-| `654–832` | Siklus permainan: start/restart, trade, dan eliminasi/kebangkrutan (`handleStartGame`, `handleRestartNewRound`, `handleQuickRestart`, `handleExecuteTrade`, `handlePlayerBankruptcy`) | `src/hooks/useGameLifecycle.ts` |
-| `833–1458` | Cek stres psikolog, lempar dadu, animasi langkah bidak, dan resolusi petak mendarat (`checkStressThreshold`, `handleRollDice`, `executePlayerMove`, `resolveLandingTile`) | `src/hooks/useBoardMovement.ts` |
-| `1459–1689` | Krisis sewa, pembayaran sewa manual, jual/beli/upgrade properti | `src/hooks/usePropertyAndRent.ts` |
-| `1690–2081` | Kartu dilema & event Musibah/Takdir 3-tier (`handleChooseCardOption`, `handleConfirmDrawCardOutcome`) | `src/hooks/useCardEvents.ts` |
-| `2082–2383` | Rute korupsi, audit BPK/KPK, suap KPK, suap penjara, dan pencucian uang properti mewah | `src/hooks/useCorruptionAndJail.ts` |
-| `2384–2815` | Parlemen DPR Senayan (`handleVetoLaw`, `handlePassLaw`) dan pergantian giliran/siklus (`handleEndTurn`, `advanceCycle`) | `src/hooks/usePoliticsAndTurn.ts` |
-| `2816–3017` | Otomasi turn AI (`useEffect` bot AI, auto-select dilema/parlemen/event) & auto-dismiss toast | `src/hooks/useAiAutomation.ts` |
-| `3155–3375` | Kumpulan render 14+ modal permainan | `src/components/GameModals.tsx` |
-
----
-
-## 2. Rencana Eksekusi Bertahap
-
-Kerjakan satu fase dalam satu PR/sesi agar mudah di-review dan diverifikasi.
-
-### Fase 1 — Ekstrak Konstanta & Wadah Modal (`Low Risk`)
-**Tujuan:** Mengurangi ~250 baris JSX & konstanta statis dari `App.tsx` tanpa menyentuh logika bisnis.
-1. Buat `src/constants/gameAssets.ts`:
-   - Pindahkan `BANNER_IMAGE`, `CREST_IMAGE`, `CARD_IMAGE`, `MONTH_NAMES`.
-   - Hapus konstanta duplikat `_INITIAL_MACRO_HISTORY`, `_createInitialCorruptionHistory`, `_createDefaultPlayers` jika sudah tidak dipakai (pakai langsung dari `src/context/GameContext.tsx`).
-2. Buat `src/components/GameModals.tsx`:
-   - Pindahkan blok render modal (baris `3155–3375`: `SetupGameModal`, `TradeModal`, `CardModal`, `CorruptionGateModal`, `CorruptionAuditModal`, `KPKBribeModal`, `DrawCardModal`, `ParliamentModal`, `MoneyLaunderingModal`, `PlayerStatsDrawer`, `TileDetailModal`, `GameLogsModal`, `GameOverModal`, `RentCrisisModal`, `ManualRentPaymentModal`, `MultiplayerLobbyModal`, `QuickGuideModal`).
-   - Kelompokkan props berdasarkan domain (`modalState`, `handlers`) agar rapi.
-
-### Fase 2 — Ekstrak Persistensi & Multiplayer (`src/hooks/usePersistenceAndMultiplayer.ts`)
-**Tujuan:** Memisahkan efek sinkronisasi jaringan/storage dari logika papan permainan.
-- Pindahkan:
-  - Auto-save `localStorage` & restore `savedSnapshot`
-  - `subscribeToOnlineRoom`, `syncOnlineRoomState`, `handleEnterOnlineGame`, `handleLeaveOnlineRoom`
-  - `handleSaveToCloud` & `cloudSaveStatus`
-- Kembalikan `{ clientId, onlineRoomCode, cloudSaveStatus, savedSnapshot, handleSaveToCloud, handleEnterOnlineGame, handleLeaveOnlineRoom, handleResumeSavedGame, handleResumeCloudGame }`.
-
-### Fase 3 — Ekstrak Handler Domain ke Custom Hooks (`src/hooks/`)
-Urutan disarankan dari yang paling mandiri ke yang paling terhubung:
-1. `src/hooks/useCorruptionAndJail.ts`
-   - Pindahkan `handleCorruptionAuditResolve`, `handlePayKpkBribe`, `handleRefuseKpkBribe`, `handlePayJailBribe`, `handleLaunderBuyLuxury`, `handleLaunderBuyPerimeter`, `handleSkipLaundering`.
-2. `src/hooks/usePropertyAndRent.ts`
-   - Pindahkan `handleBuyProperty`, `handleUpgradeProperty`, `handleSellPropertyForRent`, `handleSellAllPropertiesForRent`, `handlePayRentFromCrisis`, `handleBankruptcyFromRentCrisis`, `handleUseSpecialCardForRent`, `handleConfirmManualRentPayment`, `handleUseSpecialCardForManualRent`.
-3. `src/hooks/useCardEvents.ts`
-   - Pindahkan `handleChooseCardOption` dan `handleConfirmDrawCardOutcome` (termasuk logika murni efek buff Konoha ke `src/engine/cardEffects.ts` bila memungkinkan agar bisa di-unit-test).
-4. `src/hooks/usePoliticsAndTurn.ts`
-   - Pindahkan `handleVetoLaw`, `handlePassLaw`, `handleEndTurn`, `advanceCycle`.
-5. `src/hooks/useBoardMovement.ts`
-   - Pindahkan `checkStressThreshold`, `handleRollDice`, `handleRollAnimationComplete`, `executePlayerMove`, `resolveLandingTile`.
-
-### Fase 4 — Ekstrak Otomasi Bot AI (`src/hooks/useAiAutomation.ts`)
-**Tujuan:** Memisahkan seluruh `useEffect` timer bot AI (`2816–2994`) dari UI utama.
-- Pindahkan timer giliran AI, auto-pilih kartu dilema, auto-sidang parlemen, auto-pilih event Musibah/Takdir, dan watchdog anti-macet AI.
-- Pastikan seluruh `clearTimeout` tetap dibersihkan pada cleanup `useEffect`.
-
-### Fase 5 — Final Cleanup `src/App.tsx`
-Target ukuran akhir `src/App.tsx`: **~200–350 baris** yang hanya berisi:
-- Komposisi hooks (`usePersistenceAndMultiplayer`, `useBoardMovement`, `useAiAutomation`, dll.)
-- Layout utama (`GameHeader`, `DrasticLawBanner`, `GameNoticesBanner`, `MacroIndicator`, `Board`, `PlayerHUD`, `CorruptionD3AreaChart`, `LiveStandingsCard`, `MobileActionDock`)
-- Render `<GameModals />`
-
----
+Perubahan selanjutnya tetap mengikuti batas engine/hook/UI di [AGENTS.md](AGENTS.md). Jika `GameContent.tsx` atau hook kembali membesar, pecah berdasarkan tanggung jawab tanpa mengubah perilaku permainan dalam refactor yang sama.
 
 ## 3. Aturan Kerja & Verifikasi
 
@@ -159,7 +85,7 @@ Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk mere
 
 ### Prioritas 2 — Pilihan Strategis di Petak
 
-**Status: Tahap beli/lewati selesai; prototipe percabangan rute tersedia untuk playtest.**
+**Status: Tahap beli/lewati selesai; prototipe percabangan rute menunggu playtest dan keputusan balans.**
 
 Saat mendarat pada properti netral, pemain dapat membeli atau mengakhiri giliran untuk melewatinya. Harga final setelah inflasi terlihat penuh di tombol desktop dan mobile; kekurangan kas ditampilkan sebelum pemain melewati kesempatan. Engine memvalidasi kelayakan dan menghasilkan perubahan saldo, kepemilikan, serta level petak sebagai satu transaksi murni. AI memakai harga dan validasi yang sama. Aksi beli hanya diproses setelah dadu dilempar dan pada giliran klien yang berhak di mode online. Pembelian dicatat di log permainan. Unit test engine mencakup harga, penolakan pembelian, dan hasil transaksi.
 
@@ -171,7 +97,7 @@ Nilai tarif dan tempo rute masih prototipe; lakukan playtest untuk menilai apaka
 
 **Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
 
-**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log. Tahap ini belum selesai sampai percabangan rute atau opsi tindakan tambahan diputuskan dan diprototipekan.
+**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log. Percabangan rute sudah diprototipekan; prioritas tersisa adalah playtest untuk memutuskan balans sebelum status ditutup.
 
 ### Prioritas 3 — Negosiasi Aset Antarpemain
 
@@ -222,10 +148,9 @@ Setiap proposal RUU di `src/data/laws.ts` kini menyertakan durasi eksplisit (`Ef
 
 ### Urutan Pengerjaan
 
-1. Ukur dan tinjau mekanik yang sudah aktif: trade, karakter, parlemen, serta jalur korupsi.
-2. Prototipe kontrak/tujuan putaran sebagai fitur gameplay baru pertama.
-3. Iterasi pilihan tindakan pada petak; baru kemudian uji percabangan rute kecil.
-4. Tingkatkan trade berdasarkan temuan penggunaan dan kebutuhan sesi multiplayer.
-5. Perdalam risiko korupsi, karakter, dan kebijakan setelah data permainan menunjukkan titik yang kurang menarik atau terlalu kuat.
+1. Playtest Jalur Ekspres Ordal: nilai apakah biaya Rp35 juta sepadan dengan lompatan empat tahap dan akses langsung ke Senayan; catat pilihan pemain dan dampaknya pada tempo permainan.
+2. Putuskan balans rute berdasarkan hasil playtest, lalu perbarui status Prioritas 2.
+3. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
+4. Pilih fitur gameplay berikutnya berdasarkan temuan sesi bermain; kontrak, trade, karakter, parlemen, dan risiko korupsi sudah memiliki implementasi, jadi jangan mengulang tahap prototipe yang selesai.
 
-Urutan ini mengutamakan mekanik yang menambah keputusan secara langsung dan dapat diprototipekan tanpa merombak sistem ekonomi inti. Untuk setiap fitur, catat perubahan status, keputusan balans, dan hasil verifikasi di sini.
+Untuk setiap fitur atau playtest, catat keputusan balans, hasil sesi, serta perubahan status di sini. Catatan verifikasi perangkat tetap berada di roadmap UI/UX.
