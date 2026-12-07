@@ -107,7 +107,7 @@ export interface RentCalculationResult {
   combinedRentMultiplier: number;
 }
 
-export const ISLAND_MONOPOLY_RENT_MULTIPLIER = 1.5;
+export const ISLAND_MONOPOLY_RENT_MULTIPLIER = 2;
 
 export function getIslandControl(
   tile: BoardTile,

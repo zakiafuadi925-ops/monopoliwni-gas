@@ -153,7 +153,7 @@ describe('calculatePropertyRent', () => {
     expect(result.rentCost).toBe(Math.round(5_500_000 * 1.35 * 1.25));
   });
 
-  it('adds a 1.5x rent bonus when the owner controls every property on the island', () => {
+  it('doubles rent when the owner controls every property on the island', () => {
     const islandTiles: BoardTile[] = [
       { ...sampleTile, island: 'JAWA' },
       { ...sampleTile, id: 2, island: 'JAWA', ownerId: 'owner_1' },
@@ -162,8 +162,8 @@ describe('calculatePropertyRent', () => {
 
     const result = calculatePropertyRent(islandTiles[0], baseOwner, baseMacro, [], islandTiles);
 
-    expect(result.combinedRentMultiplier).toBe(1.5);
-    expect(result.rentCost).toBe(8_250_000);
+    expect(result.combinedRentMultiplier).toBe(2);
+    expect(result.rentCost).toBe(11_000_000);
   });
 
   it('does not grant the island bonus while another property on the island is unowned', () => {

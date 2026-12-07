@@ -152,11 +152,11 @@ Setiap proposal RUU di `src/data/laws.ts` kini menyertakan durasi eksplisit (`Ef
 
 **Status: Aturan inti diterapkan; playtest balans masih diperlukan.**
 
-Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa `1,5x` untuk properti di pulau itu. Bonus bertumpuk secara multiplikatif dengan RUU subsidi UMKM dan buff ekonomi. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel. Aturan deterministik berada di `src/engine/economy.ts` dan diuji melalui seam `calculatePropertyRent`.
+Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa `2x` untuk properti di pulau itu. Bonus bertumpuk secara multiplikatif dengan RUU subsidi UMKM dan buff ekonomi. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel. Aturan deterministik berada di `src/engine/economy.ts` dan diuji melalui seam `calculatePropertyRent`.
 
 **Nilai gameplay:** memberi insentif untuk mengejar satu set pulau dan membuka keputusan baru antara membeli properti yang tersebar atau mengunci satu kawasan untuk menaikkan pendapatan sewa.
 
-**Verifikasi awal:** uji engine memastikan full-set memberi bonus 1,5x dan satu properti yang belum dimiliki meniadakan bonus. Perlu playtest untuk menilai apakah lonjakan sewa terlalu kuat ketika digabungkan dengan upgrade, RUU, dan buff.
+**Verifikasi awal:** uji engine memastikan full-set menggandakan sewa dan satu properti yang belum dimiliki meniadakan bonus. Perlu playtest untuk menilai apakah lonjakan sewa terlalu kuat ketika digabungkan dengan upgrade, RUU, dan buff.
 
 ### Urutan Pengerjaan
 

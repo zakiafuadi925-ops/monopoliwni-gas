@@ -106,7 +106,7 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
             {adjRent && (
               <div className="flex justify-between items-center">
                 <span className="text-slate-400">
-                  {hasIslandMonopoly ? 'Sewa Saat Ini (Kartel Pulau +50%):' : 'Biaya Sewa Saat Ini:'}
+                  {hasIslandMonopoly ? 'Sewa Saat Ini (Kartel Pulau 2×):' : 'Biaya Sewa Saat Ini:'}
                 </span>
                 <span className="font-mono font-bold text-emerald-400">+{formatRupiah(adjRent)} / Singgah</span>
               </div>
@@ -117,7 +117,7 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
                 <span className="text-slate-400">Kendali pulau pemilik:</span>
                 <span className="text-right font-bold text-amber-300">
                   {islandControl.ownedPropertyCount}/{islandControl.propertyCount} properti
-                  {hasIslandMonopoly ? ' · Kartel aktif (+50% sewa)' : ' · kuasai semua untuk +50% sewa'}
+                  {hasIslandMonopoly ? ' · Kartel aktif (sewa 2×)' : ' · kuasai semua untuk sewa 2×'}
                 </span>
               </div>
             )}
