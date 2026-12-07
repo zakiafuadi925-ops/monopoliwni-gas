@@ -152,6 +152,31 @@ describe('calculatePropertyRent', () => {
     expect(result.combinedRentMultiplier).toBeCloseTo(1.35 * 1.25);
     expect(result.rentCost).toBe(Math.round(5_500_000 * 1.35 * 1.25));
   });
+
+  it('adds a 1.5x rent bonus when the owner controls every property on the island', () => {
+    const islandTiles: BoardTile[] = [
+      { ...sampleTile, island: 'JAWA' },
+      { ...sampleTile, id: 2, island: 'JAWA', ownerId: 'owner_1' },
+      { ...sampleTile, id: 3, island: 'SUMATRA', ownerId: null },
+    ];
+
+    const result = calculatePropertyRent(islandTiles[0], baseOwner, baseMacro, [], islandTiles);
+
+    expect(result.combinedRentMultiplier).toBe(1.5);
+    expect(result.rentCost).toBe(8_250_000);
+  });
+
+  it('does not grant the island bonus while another property on the island is unowned', () => {
+    const islandTiles: BoardTile[] = [
+      { ...sampleTile, island: 'JAWA' },
+      { ...sampleTile, id: 2, island: 'JAWA', ownerId: null },
+    ];
+
+    const result = calculatePropertyRent(islandTiles[0], baseOwner, baseMacro, [], islandTiles);
+
+    expect(result.combinedRentMultiplier).toBe(1);
+    expect(result.rentCost).toBe(5_500_000);
+  });
 });
 
 describe('liquidatePropertiesForDebt', () => {

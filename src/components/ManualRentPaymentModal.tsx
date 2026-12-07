@@ -295,7 +295,7 @@ export const ManualRentPaymentModal: React.FC<ManualRentPaymentModalProps> = ({
 
             {multiplier > 1 && (
               <div className="flex items-center justify-between text-xs text-amber-300 font-semibold">
-                <span>Pengali RUU Subsidi / Kebijakan Monopoli:</span>
+                <span>Pengali RUU / Kartel Pulau:</span>
                 <span className="font-mono">x{multiplier.toFixed(2)}</span>
               </div>
             )}

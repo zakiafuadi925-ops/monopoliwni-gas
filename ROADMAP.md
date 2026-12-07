@@ -148,11 +148,21 @@ Setiap proposal RUU di `src/data/laws.ts` kini menyertakan durasi eksplisit (`Ef
 
 **Selesai jika:** syarat serta durasi terlihat sebelum voting; dampak kebijakan dapat diprediksi; interaksi veto/koalisi tidak mengunci permainan; efek inti dicakup pengujian engine.
 
+### Prioritas 7 — Kartel Properti Satu Pulau
+
+**Status: Aturan inti diterapkan; playtest balans masih diperlukan.**
+
+Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa `1,5x` untuk properti di pulau itu. Bonus bertumpuk secara multiplikatif dengan RUU subsidi UMKM dan buff ekonomi. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel. Aturan deterministik berada di `src/engine/economy.ts` dan diuji melalui seam `calculatePropertyRent`.
+
+**Nilai gameplay:** memberi insentif untuk mengejar satu set pulau dan membuka keputusan baru antara membeli properti yang tersebar atau mengunci satu kawasan untuk menaikkan pendapatan sewa.
+
+**Verifikasi awal:** uji engine memastikan full-set memberi bonus 1,5x dan satu properti yang belum dimiliki meniadakan bonus. Perlu playtest untuk menilai apakah lonjakan sewa terlalu kuat ketika digabungkan dengan upgrade, RUU, dan buff.
+
 ### Urutan Pengerjaan
 
 1. Playtest langsung Jalur Ekspres Ordal: nilai apakah biaya Rp35 juta sepadan dengan empat giliran yang dihemat, potensi pendapatan/pengaruh yang dilepas, dan risiko KPK yang dihindari; catat pilihan pemain dan dampaknya pada tempo permainan.
 2. Putuskan balans rute berdasarkan hasil playtest, lalu perbarui status Prioritas 2.
 3. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
-4. Pilih fitur gameplay berikutnya berdasarkan temuan sesi bermain; kontrak, trade, karakter, parlemen, dan risiko korupsi sudah memiliki implementasi, jadi jangan mengulang tahap prototipe yang selesai.
+4. Playtest Kartel Properti Satu Pulau dan ukur dampaknya pada likuiditas pemain serta nilai upgrade sebelum menetapkan balans final.
 
 Untuk setiap fitur atau playtest, catat keputusan balans, hasil sesi, serta perubahan status di sini. Catatan verifikasi perangkat tetap berada di roadmap UI/UX.

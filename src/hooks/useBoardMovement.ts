@@ -292,7 +292,8 @@ export function useBoardMovement({
               tile,
               owner,
               macro,
-              activeLaws
+              activeLaws,
+              perimeterTiles,
             );
 
             soundManager.playBuzzer();

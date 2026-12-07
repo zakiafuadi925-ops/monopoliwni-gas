@@ -412,6 +412,7 @@ export const GameModals: React.FC<GameModalsProps> = ({
         <TileDetailModal
           tile={selectedTile}
           players={players}
+          perimeterTiles={perimeterTiles}
           macro={macro}
           onClose={onCloseTileDetail}
         />

@@ -2,12 +2,17 @@ import React from 'react';
 import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { BoardTile, Player, MacroEconomy } from '../types/game';
 import { formatRupiah } from '../utils/format';
-import { calculatePropertyPurchasePrice } from '../engine/economy';
+import {
+  calculatePropertyPurchasePrice,
+  getIslandControl,
+  ISLAND_MONOPOLY_RENT_MULTIPLIER,
+} from '../engine/economy';
 import { Building2, X, AlertTriangle, ShieldCheck, Coins } from 'lucide-react';
 
 interface TileDetailModalProps {
   tile: BoardTile | null;
   players: Player[];
+  perimeterTiles: BoardTile[];
   macro: MacroEconomy;
   onClose: () => void;
 }
@@ -15,6 +20,7 @@ interface TileDetailModalProps {
 export const TileDetailModal: React.FC<TileDetailModalProps> = ({
   tile,
   players,
+  perimeterTiles,
   macro,
   onClose
 }) => {
@@ -25,8 +31,15 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
   const adjPrice = tile.price ? calculatePropertyPurchasePrice(tile, macro) : null;
   const level = tile.level || 1;
   const levelMultiplier = 1 + (level * 0.75);
-  const adjRent = tile.rent ? Math.round(tile.rent * inflationFactor * levelMultiplier) : null;
   const owner = tile.ownerId ? players.find(p => p.id === tile.ownerId) : null;
+  const islandControl = owner ? getIslandControl(tile, owner, perimeterTiles) : null;
+  const hasIslandMonopoly = islandControl?.ownsEntireIsland ?? false;
+  const adjRent = tile.rent
+    ? Math.round(
+        tile.rent * inflationFactor * levelMultiplier *
+          (hasIslandMonopoly ? ISLAND_MONOPOLY_RENT_MULTIPLIER : 1),
+      )
+    : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
@@ -92,8 +105,20 @@ export const TileDetailModal: React.FC<TileDetailModalProps> = ({
 
             {adjRent && (
               <div className="flex justify-between items-center">
-                <span className="text-slate-400">Biaya Sewa Saat Ini:</span>
+                <span className="text-slate-400">
+                  {hasIslandMonopoly ? 'Sewa Saat Ini (Kartel Pulau +50%):' : 'Biaya Sewa Saat Ini:'}
+                </span>
                 <span className="font-mono font-bold text-emerald-400">+{formatRupiah(adjRent)} / Singgah</span>
+              </div>
+            )}
+
+            {islandControl && islandControl.propertyCount > 1 && (
+              <div className="flex justify-between items-center gap-3">
+                <span className="text-slate-400">Kendali pulau pemilik:</span>
+                <span className="text-right font-bold text-amber-300">
+                  {islandControl.ownedPropertyCount}/{islandControl.propertyCount} properti
+                  {hasIslandMonopoly ? ' · Kartel aktif (+50% sewa)' : ' · kuasai semua untuk +50% sewa'}
+                </span>
               </div>
             )}
 

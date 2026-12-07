@@ -107,6 +107,31 @@ export interface RentCalculationResult {
   combinedRentMultiplier: number;
 }
 
+export const ISLAND_MONOPOLY_RENT_MULTIPLIER = 1.5;
+
+export function getIslandControl(
+  tile: BoardTile,
+  owner: Player,
+  perimeterTiles: BoardTile[],
+): { ownedPropertyCount: number; propertyCount: number; ownsEntireIsland: boolean } {
+  if (!tile.island || tile.island === 'SPECIAL') {
+    return { ownedPropertyCount: 0, propertyCount: 0, ownsEntireIsland: false };
+  }
+
+  const islandProperties = perimeterTiles.filter(
+    candidate => candidate.actionType === 'PROPERTY' && candidate.island === tile.island,
+  );
+  const ownedPropertyCount = islandProperties.filter(
+    candidate => candidate.ownerId === owner.id && owner.ownedProperties.includes(candidate.id),
+  ).length;
+
+  return {
+    ownedPropertyCount,
+    propertyCount: islandProperties.length,
+    ownsEntireIsland: islandProperties.length > 1 && ownedPropertyCount === islandProperties.length,
+  };
+}
+
 /**
  * Calculate rent owed when landing on another player's property, factoring in inflation,
  * building level, active UMKM subsidy laws, and Konoha inflation boom buffs.
@@ -115,7 +140,8 @@ export function calculatePropertyRent(
   tile: BoardTile,
   owner: Player,
   macro: MacroEconomy,
-  activeLaws: ActiveLaw[]
+  activeLaws: ActiveLaw[],
+  perimeterTiles: BoardTile[] = [],
 ): RentCalculationResult {
   const inflationFactor = 1 + (macro.inflationRate / 100);
   const levelMultiplier = 1 + ((tile.level || 1) * 0.75);
@@ -126,7 +152,11 @@ export function calculatePropertyRent(
   const rentBonus = hasUmkmSubsidy ? 1.35 : 1;
   const hasKonohaBoom = owner.konohaBuffs?.some(b => b.type === 'INFLATION_BOOM');
   const konohaRentMultiplier = hasKonohaBoom ? 1.25 : 1;
-  const combinedRentMultiplier = rentBonus * konohaRentMultiplier;
+  const islandControl = getIslandControl(tile, owner, perimeterTiles);
+  const islandMonopolyMultiplier = islandControl.ownsEntireIsland
+    ? ISLAND_MONOPOLY_RENT_MULTIPLIER
+    : 1;
+  const combinedRentMultiplier = rentBonus * konohaRentMultiplier * islandMonopolyMultiplier;
   const rentCost = Math.round((tile.rent || 0) * inflationFactor * levelMultiplier * combinedRentMultiplier);
 
   return { rentCost, combinedRentMultiplier };
