@@ -1,7 +1,7 @@
 import { Player } from '../types/game';
 import { applyKpkRiskDelta } from './characters';
 
-export const SENAYAN_EXPRESS_FARE = 35_000_000;
+export const SENAYAN_EXPRESS_FARE = 15_000_000;
 export const SENAYAN_EXPRESS_DESTINATION = 21;
 
 export const CORRUPTION_EXIT_POSITION = 20;
