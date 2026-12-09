@@ -108,6 +108,7 @@ export interface RentCalculationResult {
 }
 
 export const ISLAND_MONOPOLY_RENT_MULTIPLIER = 2;
+export const MAX_COMBINED_RENT_MULTIPLIER = 2.75;
 
 export function getIslandControl(
   tile: BoardTile,
@@ -156,7 +157,10 @@ export function calculatePropertyRent(
   const islandMonopolyMultiplier = islandControl.ownsEntireIsland
     ? ISLAND_MONOPOLY_RENT_MULTIPLIER
     : 1;
-  const combinedRentMultiplier = rentBonus * konohaRentMultiplier * islandMonopolyMultiplier;
+  const combinedRentMultiplier = Math.min(
+    MAX_COMBINED_RENT_MULTIPLIER,
+    rentBonus * konohaRentMultiplier * islandMonopolyMultiplier
+  );
   const rentCost = Math.round((tile.rent || 0) * inflationFactor * levelMultiplier * combinedRentMultiplier);
 
   return { rentCost, combinedRentMultiplier };

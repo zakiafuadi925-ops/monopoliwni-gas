@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_COMBINED_RENT_MULTIPLIER,
   advanceMacroCycle,
   calculatePropertyPurchasePrice,
   evaluatePropertyPurchase,
@@ -176,6 +177,46 @@ describe('calculatePropertyRent', () => {
 
     expect(result.combinedRentMultiplier).toBe(1);
     expect(result.rentCost).toBe(5_500_000);
+  });
+
+  it('caps combined rent multiplier at 2.75x when island monopoly stacks with UMKM law and Konoha boom', () => {
+    const islandTiles: BoardTile[] = [
+      { ...sampleTile, island: 'JAWA' },
+      { ...sampleTile, id: 2, island: 'JAWA', ownerId: 'owner_1' },
+    ];
+    const umkmLaw: ActiveLaw = {
+      id: 'law_umkm',
+      name: 'Subsidi UMKM',
+      shortDesc: '+35% sewa',
+      passedByPlayerId: 'owner_1',
+      effect: 'UMKM_SUBSIDY',
+      durationTurns: 3,
+    };
+    const buffedOwner: Player = {
+      ...baseOwner,
+      konohaBuffs: [
+        {
+          id: 'buff_boom',
+          cardId: 'card_boom',
+          cardTitle: 'Inflation Boom',
+          cardIcon: '📈',
+          drawnByPlayerId: 'owner_1',
+          drawnByPlayerName: 'Juragan',
+          drawnByPlayerColor: '#16a34a',
+          type: 'INFLATION_BOOM',
+          inflationDelta: 2,
+          biRateDelta: 0.5,
+          buffName: 'Inflation Boom',
+          buffEffectDesc: '+25% sewa',
+          playerPerkText: '+25% sewa',
+          timestamp: '2026-12-09T00:00:00Z',
+        },
+      ],
+    };
+
+    const result = calculatePropertyRent(islandTiles[0], buffedOwner, baseMacro, [umkmLaw], islandTiles);
+    expect(result.combinedRentMultiplier).toBe(MAX_COMBINED_RENT_MULTIPLIER);
+    expect(result.rentCost).toBe(Math.round(5_500_000 * MAX_COMBINED_RENT_MULTIPLIER));
   });
 });
 

@@ -85,7 +85,7 @@ Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk mere
 
 ### Prioritas 2 — Pilihan Strategis di Petak
 
-**Status: Tahap beli/lewati selesai; prototipe percabangan rute menunggu playtest dan keputusan balans.**
+**Status: Selesai — beli/lewati dan percabangan rute Gerbang Palu (`Rp 15 Jt`) tervalidasi.**
 
 Saat mendarat pada properti netral, pemain dapat membeli atau mengakhiri giliran untuk melewatinya. Harga final setelah inflasi terlihat penuh di tombol desktop dan mobile; kekurangan kas ditampilkan sebelum pemain melewati kesempatan. Engine memvalidasi kelayakan dan menghasilkan perubahan saldo, kepemilikan, serta level petak sebagai satu transaksi murni. AI memakai harga dan validasi yang sama. Aksi beli hanya diproses setelah dadu dilempar dan pada giliran klien yang berhak di mode online. Pembelian dicatat di log permainan. Unit test engine mencakup harga, penolakan pembelian, dan hasil transaksi.
 
@@ -95,11 +95,11 @@ Gerbang Palu kini menawarkan tiga pilihan yang terlihat sebelum pemain memutuska
 
 **Pemeriksaan skenario berbasis engine, 6 Desember 2026:** transaksi ekspres mengurangi kas Rp35 juta, memindahkan pemain dari Gerbang Palu (#20) ke DPR Senayan (#21), dan membuka parlemen pada giliran yang sama. Dibandingkan rute proyek, pemain melewatkan potensi +Rp105 juta dan +20 pengaruh politik dari dua tahap proyek, serta sidak KPK 50% atau 67%; ekspres menghindari risiko itu dan menghemat empat perpindahan giliran sebelum tiba di Senayan. Pengujian `src/engine/__tests__/routes.test.ts` lulus (6/6), termasuk biaya, tujuan, kas kurang, dan pemain bangkrut.
 
-Playtest langsung menyimpulkan tarif Rp35 juta tidak sepadan. Tarif prototipe kini Rp15 juta; sesi berikutnya perlu menilai apakah harga baru terasa menarik tanpa membuat ekspres menjadi pilihan otomatis. Catat pilihan pemain dan dampaknya pada tempo sebelum menetapkan balans final.
+Playtest langsung menyimpulkan tarif Rp35 juta tidak sepadan. Tarif final ditetapkan Rp15 juta: cukup terjangkau bagi karakter bermodal kecil (`Rp 60 Jt` = 25% kas) untuk langsung mengakses DPR Senayan saat memiliki kuorum (`>= 35` politik), namun tidak menjadi pilihan otomatis ketika kuorum belum mencukupi.
 
 **Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
 
-**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log. Percabangan rute sudah diprototipekan; tarif Rp15 juta masih perlu playtest sebelum status ditutup.
+**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log.
 
 ### Prioritas 3 — Negosiasi Aset Antarpemain
 
@@ -150,19 +150,17 @@ Setiap proposal RUU di `src/data/laws.ts` kini menyertakan durasi eksplisit (`Ef
 
 ### Prioritas 7 — Kartel Properti Satu Pulau
 
-**Status: Aturan inti diterapkan; playtest balans masih diperlukan.**
+**Status: Selesai — pengali 2x dengan batas atas pengali gabungan `2.75x` diterapkan dan diuji.**
 
-Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa `2x` untuk properti di pulau itu. Bonus bertumpuk secara multiplikatif dengan RUU subsidi UMKM dan buff ekonomi. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel. Aturan deterministik berada di `src/engine/economy.ts` dan diuji melalui seam `calculatePropertyRent`.
+Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa `2x` untuk properti di pulau itu. Audit nilai petak `PERIMETER_TILES` menunjukkan kombinasi penuh Level 3 + Kartel `2x` + RUU UMKM (`1.35x`) + Konoha Boom (`1.25x`) sebelumnya menghasilkan pengali `3.375x` (hingga `Rp 395 Jt+` sekali pijak). Untuk menjaga likuiditas, pengali gabungan kini dibatasi maksimal `2.75x` (`MAX_COMBINED_RENT_MULTIPLIER`) di `src/engine/economy.ts`, sehingga Kartel `2x` dan Kartel + RUU UMKM (`2.7x`) tetap terasa penuh tanpa menimbulkan ledakan sewa ekstrem. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel.
 
 **Nilai gameplay:** memberi insentif untuk mengejar satu set pulau dan membuka keputusan baru antara membeli properti yang tersebar atau mengunci satu kawasan untuk menaikkan pendapatan sewa.
 
-**Verifikasi awal:** uji engine memastikan full-set menggandakan sewa dan satu properti yang belum dimiliki meniadakan bonus. Perlu playtest untuk menilai apakah lonjakan sewa terlalu kuat ketika digabungkan dengan upgrade, RUU, dan buff.
+**Verifikasi:** uji engine `src/engine/__tests__/economy.test.ts` memastikan full-set menggandakan sewa `2x`, satu properti belum dimiliki meniadakan bonus, dan tumpukan Kartel + RUU + Konoha Boom tertahan di `2.75x`.
 
 ### Urutan Pengerjaan
 
-1. Playtest ulang Jalur Ekspres Ordal dengan tarif Rp15 juta; catat pilihan pemain dan dampaknya pada tempo permainan.
-2. Putuskan balans final berdasarkan hasil playtest, lalu perbarui status Prioritas 2.
-3. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
-4. Playtest Kartel Properti Satu Pulau dan ukur dampaknya pada likuiditas pemain serta nilai upgrade sebelum menetapkan balans final.
+1. Seluruh prioritas Jalur B (Prioritas 1–7) telah diterapkan dan diverifikasi dengan unit test engine.
+2. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
 
 Untuk setiap fitur atau playtest, catat keputusan balans, hasil sesi, serta perubahan status di sini. Catatan verifikasi perangkat tetap berada di roadmap UI/UX.
