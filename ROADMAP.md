@@ -73,7 +73,7 @@ Meningkatkan jumlah keputusan bermakna per giliran dan membuat strategi pemain t
 
 ### Prioritas 1 — Kontrak dan Tujuan Putaran
 
-**Status: Selesai — prototipe dasar diterapkan.**
+**Status: Selesai — implementasi dan skenario UI browser tervalidasi; tarif Rp15 juta dipertahankan.**
 
 Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk merencanakan pembelian dan rute. Contoh: kuasai dua properti di pulau yang sama, kumpulkan pendapatan sewa tertentu, atau akhiri putaran dengan kas minimum. Tampilkan sasaran, progres, hadiah, dan sisa waktunya dengan jelas.
 
@@ -89,13 +89,15 @@ Tambahkan sasaran publik berdurasi singkat yang memberi pemain alasan untuk mere
 
 Saat mendarat pada properti netral, pemain dapat membeli atau mengakhiri giliran untuk melewatinya. Harga final setelah inflasi terlihat penuh di tombol desktop dan mobile; kekurangan kas ditampilkan sebelum pemain melewati kesempatan. Engine memvalidasi kelayakan dan menghasilkan perubahan saldo, kepemilikan, serta level petak sebagai satu transaksi murni. AI memakai harga dan validasi yang sama. Aksi beli hanya diproses setelah dadu dilempar dan pada giliran klien yang berhak di mode online. Pembelian dicatat di log permainan. Unit test engine mencakup harga, penolakan pembelian, dan hasil transaksi.
 
-Opsi pembiayaan/penawaran belum dibuat. Langkah gameplay berikutnya adalah menguji satu percabangan rute berbiaya: rute langsung yang mahal dibanding rute biasa yang lebih panjang atau berisiko. Tampilkan tujuan, biaya, dan konsekuensi sebelum pemain memilih.
-
 Gerbang Palu kini menawarkan tiga pilihan yang terlihat sebelum pemain memutuskan: jalur rakyat tanpa biaya (giliran berakhir), rute proyek empat tahap dengan potensi hasil dan risiko KPK, atau Jalur Ekspres Ordal seharga Rp15 juta yang langsung menuju DPR Senayan. Tarif diturunkan dari Rp35 juta setelah playtest menyimpulkan harga awal tidak sepadan. Biaya, tujuan, serta konsekuensi waktu/risiko ditampilkan; kelayakan biaya divalidasi oleh engine. Pilihan ekspres membuka aksi parlemen pada giliran yang sama.
 
 **Pemeriksaan skenario berbasis engine, 6 Desember 2026:** transaksi ekspres mengurangi kas Rp15 juta, memindahkan pemain dari Gerbang Palu (#20) ke DPR Senayan (#21), dan membuka parlemen pada giliran yang sama. Dibandingkan rute proyek, pemain melewatkan potensi +Rp105 juta dan +20 pengaruh politik dari dua tahap proyek, sekaligus menghindari tambahan paparan KPK. Peluang OTT bergantung pada level radar akhir: 50% pada radar maksimal 50 dan 67% di atas 50. Pengujian `src/engine/__tests__/routes.test.ts` lulus (6/6), termasuk biaya, tujuan, kas kurang, dan pemain bangkrut.
 
 Playtest langsung menyimpulkan tarif Rp35 juta tidak sepadan. Tarif saat ini diturunkan menjadi Rp15 juta: cukup terjangkau bagi karakter bermodal kecil (`Rp 60 Jt` = 25% kas) untuk langsung mengakses DPR Senayan saat memiliki kuorum (`>= 35` politik), namun dampaknya pada pilihan dan tempo permainan masih perlu dinilai.
+
+**Skenario UI browser terarah, 10 Desember 2026:** pada sesi tiga pemain, pemain pertama dengan kas Rp60 juta dan pengaruh 5 melihat tarif, tujuan, serta radar OTT 50%. Setelah memilih ekspres, kas menjadi Rp45 juta, posisi pindah ke #21, dan sidang terbuka pada giliran yang sama; seluruh RUU tidak memenuhi kuorum dan dapat ditutup sebelum mengakhiri giliran. Pada sesi baru dengan Daud Politisi (kas awal Rp100 juta, pengaruh 35), ekspres menyisakan Rp85 juta dan membuka empat proposal yang memenuhi kuorum setelah diskon Lobi Senayan. RUU Dana Aspirasi Dapil berhasil disahkan pada giliran itu juga, menaikkan kas menjadi Rp130 juta. Lemparan dadu dikendalikan untuk mencapai portal; ini uji alur browser, bukan sesi preferensi dengan kelompok pemain manusia.
+
+**Keputusan balans:** pertahankan tarif Rp15 juta. Biayanya 25% dari kas awal Rp60 juta ketika pengaruh politik belum cukup sehingga pilihan tidak otomatis; untuk Daud, biayanya 15% dari modal dan membuka agenda parlemen yang dapat dipakai. Bandingkan lagi jika sesi multiplayer menunjukkan ekspres selalu dipilih atau selalu dihindari.
 
 **Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
 
@@ -150,7 +152,7 @@ Setiap proposal RUU di `src/data/laws.ts` kini menyertakan durasi eksplisit (`Ef
 
 ### Prioritas 7 — Kartel Properti Satu Pulau
 
-**Status: Selesai — pengali 2x dengan batas atas pengali gabungan `2.75x` diterapkan dan diuji.**
+**Status: Implementasi dan uji engine selesai; balans sewa menunggu playtest.**
 
 Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa `2x` untuk properti di pulau itu. Audit nilai petak `PERIMETER_TILES` menunjukkan kombinasi penuh Level 3 + Kartel `2x` + RUU UMKM (`1.35x`) + Konoha Boom (`1.25x`) sebelumnya menghasilkan pengali `3.375x` (hingga `Rp 395 Jt+` sekali pijak). Untuk menjaga likuiditas, pengali gabungan kini dibatasi maksimal `2.75x` (`MAX_COMBINED_RENT_MULTIPLIER`) di `src/engine/economy.ts`, sehingga Kartel `2x` dan Kartel + RUU UMKM (`2.7x`) tetap terasa penuh tanpa menimbulkan ledakan sewa ekstrem. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel.
 
@@ -158,11 +160,11 @@ Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa
 
 **Verifikasi:** uji engine `src/engine/__tests__/economy.test.ts` memastikan full-set menggandakan sewa `2x`, satu properti belum dimiliki meniadakan bonus, dan tumpukan Kartel + RUU + Konoha Boom tertahan di `2.75x`.
 
+**Simulasi skenario engine, 10 Desember 2026:** set Jawa berisi empat properti dengan harga dasar total Rp365 juta. Pada inflasi 10%, tanpa RUU/buff tambahan, kartel level 1 menghasilkan sewa DKI Jakarta Rp103,95 juta, Surabaya Rp80,85 juta, Bandung Rp69,3 juta, dan Semarang Rp57,75 juta. Pada level 3 rentangnya Rp107,25–193,05 juta. Artinya satu pendaratan dapat melampaui kas awal karakter bermodal Rp60 juta; ini perlu diuji bersama mekanisme krisis dan likuidasi, bukan disimpulkan dari angka sewa saja. Balans kartel masih menunggu playtest manusia.
+
 ### Urutan Pengerjaan
 
-1. Playtest ulang Jalur Ekspres Ordal dengan tarif Rp15 juta; catat pilihan pemain dan dampaknya pada tempo permainan.
-2. Putuskan balans final berdasarkan hasil playtest, lalu perbarui status Prioritas 2.
-3. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
-4. Playtest Kartel Properti Satu Pulau dan ukur dampaknya pada likuiditas pemain serta nilai upgrade sebelum menetapkan balans final.
+1. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
+2. Playtest Kartel Properti Satu Pulau dan ukur apakah rent level 1 yang dapat melampaui kas awal tetap memberi peluang bertahan lewat likuidasi; catat dampaknya pada likuiditas dan nilai upgrade sebelum menetapkan balans final.
 
 Untuk setiap fitur atau playtest, catat keputusan balans, hasil sesi, serta perubahan status di sini. Catatan verifikasi perangkat tetap berada di roadmap UI/UX.
