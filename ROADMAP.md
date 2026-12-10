@@ -93,21 +93,13 @@ Opsi pembiayaan/penawaran belum dibuat. Langkah gameplay berikutnya adalah mengu
 
 Gerbang Palu kini menawarkan tiga pilihan yang terlihat sebelum pemain memutuskan: jalur rakyat tanpa biaya (giliran berakhir), rute proyek empat tahap dengan potensi hasil dan risiko KPK, atau Jalur Ekspres Ordal seharga Rp15 juta yang langsung menuju DPR Senayan. Tarif diturunkan dari Rp35 juta setelah playtest menyimpulkan harga awal tidak sepadan. Biaya, tujuan, serta konsekuensi waktu/risiko ditampilkan; kelayakan biaya divalidasi oleh engine. Pilihan ekspres membuka aksi parlemen pada giliran yang sama.
 
-**Pemeriksaan skenario berbasis engine, 6 Desember 2026:** transaksi ekspres mengurangi kas Rp35 juta, memindahkan pemain dari Gerbang Palu (#20) ke DPR Senayan (#21), dan membuka parlemen pada giliran yang sama. Dibandingkan rute proyek, pemain melewatkan potensi +Rp105 juta dan +20 pengaruh politik dari dua tahap proyek, serta sidak KPK 50% atau 67%; ekspres menghindari risiko itu dan menghemat empat perpindahan giliran sebelum tiba di Senayan. Pengujian `src/engine/__tests__/routes.test.ts` lulus (6/6), termasuk biaya, tujuan, kas kurang, dan pemain bangkrut.
+**Pemeriksaan skenario berbasis engine, 6 Desember 2026:** transaksi ekspres mengurangi kas Rp15 juta, memindahkan pemain dari Gerbang Palu (#20) ke DPR Senayan (#21), dan membuka parlemen pada giliran yang sama. Dibandingkan rute proyek, pemain melewatkan potensi +Rp105 juta dan +20 pengaruh politik dari dua tahap proyek, sekaligus menghindari tambahan paparan KPK. Peluang OTT bergantung pada level radar akhir: 50% pada radar maksimal 50 dan 67% di atas 50. Pengujian `src/engine/__tests__/routes.test.ts` lulus (6/6), termasuk biaya, tujuan, kas kurang, dan pemain bangkrut.
 
-<<<<<<< HEAD
-Playtest langsung menyimpulkan tarif Rp35 juta tidak sepadan. Tarif final ditetapkan Rp15 juta: cukup terjangkau bagi karakter bermodal kecil (`Rp 60 Jt` = 25% kas) untuk langsung mengakses DPR Senayan saat memiliki kuorum (`>= 35` politik), namun tidak menjadi pilihan otomatis ketika kuorum belum mencukupi.
-
-**Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
-
-**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log.
-=======
-Playtest langsung menyimpulkan tarif Rp35 juta tidak sepadan. Tarif prototipe kini Rp15 juta; sesi berikutnya perlu menilai apakah harga baru terasa menarik tanpa membuat ekspres menjadi pilihan otomatis. Catat pilihan pemain dan dampaknya pada tempo sebelum menetapkan balans final.
+Playtest langsung menyimpulkan tarif Rp35 juta tidak sepadan. Tarif saat ini diturunkan menjadi Rp15 juta: cukup terjangkau bagi karakter bermodal kecil (`Rp 60 Jt` = 25% kas) untuk langsung mengakses DPR Senayan saat memiliki kuorum (`>= 35` politik), namun dampaknya pada pilihan dan tempo permainan masih perlu dinilai.
 
 **Nilai gameplay:** mengubah hasil lemparan menjadi situasi yang perlu ditanggapi secara taktis.
 
-**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log. Percabangan rute sudah diprototipekan; tarif Rp15 juta masih perlu playtest sebelum status ditutup.
->>>>>>> 9e72b695a674ce6f0ef64dc739228cdb42798fe2
+**Selesai jika:** UI membedakan beli dan lewati; biaya tampil sebelum membeli; pilihan legal divalidasi di engine; AI dapat mengambil keputusan yang sah; aksi tercatat di log. Implementasi dan validasi engine selesai; balans tarif Rp15 juta tetap perlu playtest sebelum prioritas ditutup.
 
 ### Prioritas 3 — Negosiasi Aset Antarpemain
 
@@ -168,14 +160,9 @@ Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa
 
 ### Urutan Pengerjaan
 
-<<<<<<< HEAD
-1. Seluruh prioritas Jalur B (Prioritas 1–7) telah diterapkan dan diverifikasi dengan unit test engine.
-2. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
-=======
 1. Playtest ulang Jalur Ekspres Ordal dengan tarif Rp15 juta; catat pilihan pemain dan dampaknya pada tempo permainan.
 2. Putuskan balans final berdasarkan hasil playtest, lalu perbarui status Prioritas 2.
 3. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
 4. Playtest Kartel Properti Satu Pulau dan ukur dampaknya pada likuiditas pemain serta nilai upgrade sebelum menetapkan balans final.
->>>>>>> 9e72b695a674ce6f0ef64dc739228cdb42798fe2
 
 Untuk setiap fitur atau playtest, catat keputusan balans, hasil sesi, serta perubahan status di sini. Catatan verifikasi perangkat tetap berada di roadmap UI/UX.
