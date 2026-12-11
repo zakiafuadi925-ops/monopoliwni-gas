@@ -89,7 +89,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
   return (
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/97 backdrop-blur-md border-t border-slate-700/70 shadow-2xl pb-[env(safe-area-inset-bottom)]">
       {/* Player badge + quick vitals row */}
-      {!hideStatus && <div className="flex items-center gap-1.5 px-3 pt-2 pb-1.5">
+      {!hideStatus && <div className="flex min-h-[44px] items-center gap-1.5 px-3">
         <CharacterBadge
           archetypeId={activePlayer.archetypeId}
           color={activePlayer.color}
@@ -141,7 +141,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
 
       {/* Action buttons row */}
       {!isOnlineTurnLocked && (
-        <div className={`flex items-center gap-2 px-3 ${hideStatus ? 'pt-2 pb-2.5' : 'pb-2.5'}`}>
+        <div className="flex items-center gap-2 px-3 py-1">
           {/* Roll dice */}
           {!hasRolled && !activePlayer.inJail && (
             <button

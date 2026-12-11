@@ -60,6 +60,8 @@ Verifikasi browser 2 Desember 2026: workspace permainan diperiksa pada 360×800,
 
 Uji alur tab 2 Desember 2026 pada 390×844 mencakup Papan → Giliran → Klasemen → Ekonomi. Isi tab berganti tanpa mengubah pemain aktif, dock tetap di bawah layar, dan tidak ada overflow horizontal. Tab mendukung Panah Kiri/Kanan dengan fokus dan pilihan mengikuti tab baru serta Home/End untuk menuju tab pertama/terakhir. Hasil ini belum mencakup sesi sentuh pada perangkat fisik.
 
+Verifikasi browser 11 Desember 2026 pada 360×800, 390×844, 600×360, dan 900×768: dock tetap di bawah viewport setinggi 97 px, tanpa overflow horizontal; tombol Statistik dan aksi utama masing-masing 44×44 px atau lebih. Pada 1024×768, layout desktop aktif tanpa dock mobile. Emulasi sentuh aktif dan `prefers-reduced-motion: reduce` terdeteksi pada semua ukuran; durasi animasi dekoratif yang diperiksa menjadi 0,00001 detik. Pemeriksaan accessibility tree mobile menemukan tujuh tombol bernama dan tidak menemukan tombol tanpa nama. Ini pemeriksaan browser, belum mencakup sentuhan fisik atau pembaca layar.
+
 Utamakan aksi giliran di dock dan gunakan ruang aman perangkat (`safe-area-inset`). Jangan memaksakan seluruh informasi muat tanpa scroll jika akibatnya teks atau kontrol menjadi terlalu kecil; informasi sekunder dapat berada di tab atau panel gulir.
 
 Tuas geser pembayaran sewa menghitung jarak gerak dari lebar track dan ukuran gagang. Interaksi mouse dan sentuh disatukan dengan Pointer Events dan pointer capture agar drag tetap terlacak saat pointer keluar dari gagang; pembatalan pointer mengembalikan tuas ke posisi awal. Uji browser langsung pada 360×800, 390×844, dan 430×932 berhasil menggeser tuas hingga lunas, mengumumkan status pembayaran, dan memanggil konfirmasi tanpa overflow horizontal. Emulasi `prefers-reduced-motion` aktif sepanjang uji. Uji sentuh pada perangkat fisik tetap diperlukan.
@@ -91,7 +93,7 @@ Perubahan orientasi/breakpoint diuji pada sesi yang sama: tab Ekonomi aktif di 9
 
 ### 4. Samakan pola komponen dan aksesibilitas
 
-**Status: Fondasi fokus dan 21 dialog/drawer sudah diperbaiki; audit menyeluruh masih berjalan.**
+**Status: Fondasi fokus dan 21 dialog/drawer sudah diperbaiki; dock mobile memenuhi target 44×44 px; audit fisik dan pembaca layar masih berjalan.**
 
 Rapikan pola judul panel, badge status, tombol utama/sekunder, jarak, dan pesan kosong. Pastikan kontrol interaktif memiliki label yang jelas, urutan fokus masuk akal, fokus keyboard terlihat, dan status tidak disampaikan lewat warna saja.
 
