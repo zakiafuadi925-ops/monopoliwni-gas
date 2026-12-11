@@ -124,7 +124,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
         </span>
         <button
           onClick={onOpenStats}
-          className="p-1 text-slate-400 hover:text-amber-400 transition-colors shrink-0"
+          className="min-h-[44px] min-w-[44px] p-1 flex items-center justify-center text-slate-400 hover:text-amber-400 transition-colors shrink-0"
           title="Statistik"
           aria-label="Statistik"
         >
@@ -147,7 +147,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
             <button
               onClick={handleMobileRoll}
               disabled={!canRoll}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 text-slate-950 text-sm font-black shadow-lg transition-all active:scale-95"
+              className="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 text-slate-950 text-sm font-black shadow-lg transition-all active:scale-95"
             >
               <Dices size={17} /> {isRolling ? 'Mengocok…' : isMoving ? 'Melangkah…' : 'Kocok Dadu'}
             </button>
@@ -157,7 +157,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
           {canPayJail && (
             <button
               onClick={onPayJailBribe}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition-colors active:scale-95"
+              className="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition-colors active:scale-95"
             >
               <Key size={16} /> Suap Penjara
             </button>
@@ -169,7 +169,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
               onClick={onBuyProperty}
               title={`Harga beli final: ${formatRupiah(adjustedPrice)}`}
               aria-label={`Beli ${currentLandingTile.certificateTitle || currentLandingTile.name} seharga ${formatRupiah(adjustedPrice)}. Sisa kas ${formatRupiah(activePlayer.cash - adjustedPrice)}`}
-              className="flex-1 min-w-0 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
+              className="flex-1 min-w-0 min-h-[44px] flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
             >
               <Building2 size={15} className="shrink-0" />
               <span className="min-w-0 flex flex-col items-start leading-tight">
@@ -190,7 +190,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
           {canUpgrade && onUpgradeProperty && (
             <button
               onClick={onUpgradeProperty}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
+              className="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
             >
               <TrendingUp size={15} /> Upgrade ({formatRupiahShort(adjustedUpgrade)})
             </button>
@@ -201,7 +201,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
             <button
               onClick={onEndTurn}
               title={isOpenPropertyOpportunity ? 'Lewati kesempatan membeli properti ini dan akhiri giliran' : 'Akhiri giliran'}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
+              className="flex-1 min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors active:scale-95"
             >
               <ArrowRight size={15} /> {isOpenPropertyOpportunity ? 'Lewati' : 'Akhiri'}
             </button>
