@@ -152,19 +152,21 @@ Setiap proposal RUU di `src/data/laws.ts` kini menyertakan durasi eksplisit (`Ef
 
 ### Prioritas 7 — Kartel Properti Satu Pulau
 
-**Status: Implementasi dan uji engine selesai; balans sewa menunggu playtest.**
+**Status: Implementasi dan uji engine selesai; skenario likuiditas/upgrade sudah dihitung, balans final menunggu playtest pemain.**
 
-Pemilik yang menguasai semua properti pada pulau yang sama menerima pengali sewa `2x` untuk properti di pulau itu. Audit nilai petak `PERIMETER_TILES` menunjukkan kombinasi penuh Level 3 + Kartel `2x` + RUU UMKM (`1.35x`) + Konoha Boom (`1.25x`) sebelumnya menghasilkan pengali `3.375x` (hingga `Rp 395 Jt+` sekali pijak). Untuk menjaga likuiditas, pengali gabungan kini dibatasi maksimal `2.75x` (`MAX_COMBINED_RENT_MULTIPLIER`) di `src/engine/economy.ts`, sehingga Kartel `2x` dan Kartel + RUU UMKM (`2.7x`) tetap terasa penuh tanpa menimbulkan ledakan sewa ekstrem. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel.
+Pemilik yang menguasai semua properti pada pulau yang sama menerima bonus sewa `2x`. Pengali bonus dari Kartel, RUU UMKM (`1.35x`), dan Konoha Boom (`1.25x`) dibatasi maksimal `2.75x` (`MAX_COMBINED_RENT_MULTIPLIER`) di `src/engine/economy.ts`; batas ini tidak mencakup pengali level properti. Pada level 3, pengali level `3.25x` masih berlaku terpisah, sehingga tumpukan maksimal setara `8.9375x` sewa dasar sebelum inflasi. Rincian petak menampilkan progres kendali pulau, syarat bonus, dan sewa setelah bonus; modal pembayaran sewa mencantumkan pengali kebijakan/kartel.
 
 **Nilai gameplay:** memberi insentif untuk mengejar satu set pulau dan membuka keputusan baru antara membeli properti yang tersebar atau mengunci satu kawasan untuk menaikkan pendapatan sewa.
 
 **Verifikasi:** uji engine `src/engine/__tests__/economy.test.ts` memastikan full-set menggandakan sewa `2x`, satu properti belum dimiliki meniadakan bonus, dan tumpukan Kartel + RUU + Konoha Boom tertahan di `2.75x`.
 
-**Simulasi skenario engine, 10 Desember 2026:** set Jawa berisi empat properti dengan harga dasar total Rp365 juta. Pada inflasi 10%, tanpa RUU/buff tambahan, kartel level 1 menghasilkan sewa DKI Jakarta Rp103,95 juta, Surabaya Rp80,85 juta, Bandung Rp69,3 juta, dan Semarang Rp57,75 juta. Pada level 3 rentangnya Rp107,25–193,05 juta. Artinya satu pendaratan dapat melampaui kas awal karakter bermodal Rp60 juta; ini perlu diuji bersama mekanisme krisis dan likuidasi, bukan disimpulkan dari angka sewa saja. Balans kartel masih menunggu playtest manusia.
+**Simulasi skenario engine, 11 Desember 2026:** set Jawa berisi empat properti dengan harga dasar total Rp365 juta. Pada inflasi 10%, tanpa RUU/buff tambahan, sewa level 1 dengan Kartel adalah Rp57,75–103,95 juta (tanpa bonus Kartel: Rp28,875–51,975 juta); level 3 dengan Kartel menjadi Rp107,25–193,05 juta. Pemain dengan kas Rp60 juta tanpa aset tidak mampu membayar sewa DKI Rp103,95 juta. Jika memiliki satu properti Medan level 1, likuidasi menjualnya seharga Rp68,64 juta; pemain bertahan dan tersisa Rp24,69 juta setelah membayar sewa, tetapi kehilangan seluruh sertifikat Medan. Jadi mekanisme likuidasi memberi jalan bertahan dengan biaya kehilangan aset.
+
+Upgrade dari level 1 ke 2 menambah sewa per pendaratan sebesar Rp24,75–44,55 juta di kelompok Jawa, dibanding biaya upgrade Rp35–60 juta. Secara hitungan statis, biaya satu level terbayar setelah sekitar 1,35–1,41 pendaratan pada petak yang sama. Hasil ini menunjukkan Kartel membuat upgrade sangat menguntungkan dan sewa level 1 dapat menghabiskan likuiditas; perlu diamati di sesi pemain sebelum mengubah bonus `2x`.
 
 ### Urutan Pengerjaan
 
 1. Lanjutkan validasi UI/UX pada perangkat fisik dan pembaca layar sesuai daftar terbuka di [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md).
-2. Playtest Kartel Properti Satu Pulau dan ukur apakah rent level 1 yang dapat melampaui kas awal tetap memberi peluang bertahan lewat likuidasi; catat dampaknya pada likuiditas dan nilai upgrade sebelum menetapkan balans final.
+2. Playtest Kartel Properti Satu Pulau dengan beberapa pemain; ukur apakah kehilangan satu aset saat likuidasi terasa sebagai konsekuensi yang bisa dipulihkan dan apakah payback upgrade 1,35–1,41 pendaratan terlalu cepat sebelum menetapkan balans final.
 
 Untuk setiap fitur atau playtest, catat keputusan balans, hasil sesi, serta perubahan status di sini. Catatan verifikasi perangkat tetap berada di roadmap UI/UX.
