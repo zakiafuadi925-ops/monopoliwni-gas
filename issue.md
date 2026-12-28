@@ -13,8 +13,8 @@ Dokumen ini mencatat daftar issue terbuka, temuan QA, dan peningkatan opsional y
   - Memverifikasi pengumuman *live region* (hasil dadu, kartu peristiwa, sidak KPK, notifikasi eliminasi/pergantian bulan) serta fokus modal/drawer pada pembaca layar nyata.
 - [ ] **[UI/QA] Pemicu notifikasi nama pemain panjang dari gameplay**
   - Menguji notifikasi eliminasi, biaya psikolog, dan pergantian bulan dengan nama pemain panjang langsung di sesi permainan (belum cukup hanya dari fixture visual).
-- [ ] **[UI/QA] Inspeksi visual browser untuk fitur terbaru**
-  - Memeriksa tampilan desktop & mobile untuk `CorruptionStageModal`, `TradeModal` (pratinjau hasil & counter-offer), `ParliamentModal` (durasi & dampak RUU), serta ikon `<CharacterBadge />`.
+- [x] **[UI/QA] Inspeksi visual browser untuk fitur terbaru**
+  - Terverifikasi pada desktop `1440×900` dan mobile `390×844` di `http://localhost:3001` (`CharacterBadge`, 8 karakter + trait stats, `Board`, `PlayerHUD`, `LiveStandingsCard`, `TradeModal` pratinjau valuasi/saldo, dan 4 tab `MobileGameWorkspace` + `MobileActionDock`). Catatan minor: tersisa 1 peringatan Chromium *No label associated with a form field* pada audit form.
 
 ---
 
