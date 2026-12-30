@@ -87,7 +87,7 @@ export const MobileActionDock: React.FC<MobileActionDockProps> = ({
   };
 
   return (
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/97 backdrop-blur-md border-t border-slate-700/70 shadow-2xl pb-[env(safe-area-inset-bottom)]">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/97 backdrop-blur-md border-t border-slate-700/70 shadow-2xl pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       {/* Player badge + quick vitals row */}
       {!hideStatus && <div className="flex min-h-[44px] items-center gap-1.5 px-3">
         <CharacterBadge

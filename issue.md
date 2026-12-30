@@ -7,10 +7,10 @@ Dokumen ini mencatat daftar issue terbuka, temuan QA, dan peningkatan opsional y
 ## 1. UI/UX, Aksesibilitas, & Perangkat Fisik
 
 - [ ] **[UI/Mobile] Uji perangkat fisik & area aman (*notch*)**
-  - Memastikan `MobileGameWorkspace`, `MobileActionDock`, overlay logbook, dan warta kilat aman dari poni/takik serta gesture bar sistem di perangkat ponsel dan tablet fisik (sebelumnya baru diuji lewat emulasi browser).
+  - `index.html` sudah diperbarui dengan `viewport-fit=cover` dan `MobileActionDock.tsx` memakai inset kiri/kanan/bawah (`env(safe-area-inset-*)`). Masih menunggu verifikasi langsung di perangkat ponsel bertakik & tablet fisik.
   - Rujukan: [IU_UX_ROADMAP.md](IU_UX_ROADMAP.md)
 - [ ] **[A11y] Uji pembaca layar (*screen reader*)**
-  - Memverifikasi pengumuman *live region* (hasil dadu, kartu peristiwa, sidak KPK, notifikasi eliminasi/pergantian bulan) serta fokus modal/drawer pada pembaca layar nyata.
+  - Seluruh kontrol form di `SetupGameModal.tsx` dan `GameLogsModal.tsx` sudah dilengkapi `<label htmlFor>`, `id`, dan `name` untuk menghilangkan peringatan label form Chromium. Masih menunggu uji pembaca layar nyata untuk pengumuman *live region* dan fokus modal/drawer.
 - [ ] **[UI/QA] Pemicu notifikasi nama pemain panjang dari gameplay**
   - Menguji notifikasi eliminasi, biaya psikolog, dan pergantian bulan dengan nama pemain panjang langsung di sesi permainan (belum cukup hanya dari fixture visual).
 - [x] **[UI/QA] Inspeksi visual browser untuk fitur terbaru**

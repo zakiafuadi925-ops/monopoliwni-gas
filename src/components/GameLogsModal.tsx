@@ -226,8 +226,13 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
         <div className="logbook-modal-toolbar p-3 sm:p-4 bg-slate-900/90 border-b border-slate-800 flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between shrink-0">
           {/* Search Box */}
           <div className="relative flex-1">
+            <label htmlFor="logbook-search-input" className="sr-only">
+              Cari log permainan
+            </label>
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
+              id="logbook-search-input"
+              name="logSearch"
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
@@ -246,7 +251,12 @@ export const GameLogsModal: React.FC<GameLogsModalProps> = ({
 
           {/* Player and Sort Selectors */}
           <div className="flex items-center gap-2">
+            <label htmlFor="logbook-player-filter" className="sr-only">
+              Filter pemain pada log
+            </label>
             <select
+              id="logbook-player-filter"
+              name="logPlayerFilter"
               value={selectedPlayerId}
               onChange={e => setSelectedPlayerId(e.target.value)}
               className="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-400 cursor-pointer"

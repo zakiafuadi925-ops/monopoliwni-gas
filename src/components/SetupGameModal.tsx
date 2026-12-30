@@ -257,10 +257,12 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
                       <CharacterBadge archetypeId={currentArch.id} color={currentArch.color} size="md" />
 
                       <div className="space-y-1 flex-1 min-w-0">
+                        <label htmlFor={`setup-player-name-${idx}`} className="sr-only">
+                          Nama pemain {idx + 1}
+                        </label>
                         <input
                           id={`setup-player-name-${idx}`}
                           name={`playerName_${idx}`}
-                          aria-label={`Nama pemain ${idx + 1}`}
                           type="text"
                           value={pCfg.name}
                           onChange={e => updateConfig(idx, { name: e.target.value })}
@@ -302,28 +304,34 @@ export const SetupGameModal: React.FC<SetupGameModalProps> = ({
                       </button>
 
                       {pCfg.isAi && (
-                        <select
-                          id={`setup-ai-difficulty-${idx}`}
-                          name={`aiDifficulty_${idx}`}
-                          aria-label={`Tingkat kesulitan AI pemain ${idx + 1}`}
-                          value={pCfg.aiDifficulty}
-                          onChange={e => updateConfig(idx, { aiDifficulty: e.target.value as AiDifficulty })}
-                          title="Kepribadian & Tingkat Kesulitan Bot AI"
-                          className="min-h-[40px] bg-slate-900 border border-purple-800/70 rounded-lg px-2 py-1.5 text-xs text-purple-200 focus:outline-none focus:border-amber-400 shrink-0"
-                        >
-                          <option value="SANTAI">AI: Santai</option>
-                          <option value="AGRESIF">AI: Agresif</option>
-                          <option value="KORUPTOR">AI: Koruptor</option>
-                        </select>
+                        <>
+                          <label htmlFor={`setup-ai-difficulty-${idx}`} className="sr-only">
+                            Tingkat kesulitan AI pemain {idx + 1}
+                          </label>
+                          <select
+                            id={`setup-ai-difficulty-${idx}`}
+                            name={`aiDifficulty_${idx}`}
+                            value={pCfg.aiDifficulty}
+                            onChange={e => updateConfig(idx, { aiDifficulty: e.target.value as AiDifficulty })}
+                            title="Kepribadian & Tingkat Kesulitan Bot AI"
+                            className="min-h-[40px] bg-slate-900 border border-purple-800/70 rounded-lg px-2 py-1.5 text-xs text-purple-200 focus:outline-none focus:border-amber-400 shrink-0"
+                          >
+                            <option value="SANTAI">AI: Santai</option>
+                            <option value="AGRESIF">AI: Agresif</option>
+                            <option value="KORUPTOR">AI: Koruptor</option>
+                          </select>
+                        </>
                       )}
 
                       {/* Archetype Selector */}
+                      <label htmlFor={`setup-archetype-${idx}`} className="sr-only">
+                        Pilih karakter pemain {idx + 1}
+                      </label>
                       <select
                         id={`setup-archetype-${idx}`}
                         name={`archetype_${idx}`}
                         value={pCfg.archetypeId}
                         onChange={e => updateConfig(idx, { archetypeId: e.target.value })}
-                        aria-label={`Pilih karakter pemain ${idx + 1}`}
                         className="min-h-[40px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400 flex-1 min-w-[180px] max-w-full"
                       >
                         {CHARACTER_ARCHETYPES.map(arch => (
